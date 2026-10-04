@@ -122,6 +122,22 @@ th{font-weight:600;color:var(--muted);font-size:11.5px}
 <div class="grid" id="exp_now" style="margin-top:10px"></div>
 </div>
 
+<div class="card" id="rent">
+<h2>2d · 未来 12 个月：伦敦租金往哪走</h2>
+<p class="sub">用和房价完全相同的检验：每月重新拟合、只用当时已公布的数据、锁住 2019 年起的留出样本、按一个标准误规则选模型、分位数回归给区间。租金序列是 ONS 私人租金指数（伦敦），2015 年起为 PIPR，2005–2014 年是 ONS 自己接上的旧指数（IPHRP）。</p>
+<div class="grid" id="rt_tiles"></div>
+<div class="cols" style="margin-top:10px">
+ <div><h3 style="margin-top:0">租金同比（历史）与每个月当时的 12 个月预测区间</h3><canvas id="rt_band" height="230"></canvas><p class="note" id="rt_band_n"></p></div>
+ <div><h3 style="margin-top:0">输入与结果的相关性</h3><div class="scroll"><table id="rt_in"></table></div><p class="note" id="rt_in_n"></p></div>
+</div>
+<h3>模型比较（样本外，选择期到 2017-12，留出期 2019-01 起）</h3>
+<div class="scroll"><table id="rt_models"></table></div>
+<p class="note" id="rt_models_n"></p>
+<h3>分位数回归的区间有多可靠</h3>
+<div class="scroll"><table id="rt_q"></table></div>
+<p class="note" id="rt_q_n"></p>
+</div>
+
 <div class="card">
 <h2>3 · 什么时候买：利率、季节和价格一起算</h2>
 <p class="sub">按揭利率取央行的 2 年期固定（75% LTV）当前水平，之后每个月按<b>掉期远期曲线</b>（市场对未来利率的定价）推算；价格用上面模型的区间，再叠加季节因素。</p>
@@ -168,6 +184,7 @@ th{font-weight:600;color:var(--muted);font-size:11.5px}
 <div class="card">
 <h2>5 · 数据与局限</h2>
 <div class="warn"><b>预测的天花板。</b>没有一个模型在选择期（2005–2017）和锁住的留出期（2019 年起）都显著赢过「和去年一样」。选中的简单模型在前一个时期明显更好，后一个时期反而更差（见 2b）：这些指标在拐点（2008、2022）有用，在平稳期没有额外信息。区间预测比点预测靠谱一些——它在两个时期都比「只看历史分布」好，80% 区间覆盖率接近 80%，但中间 50% 部分偏窄。</div>
+<div class="warn"><b>租金预测比房价预测更不可靠。</b>只有约 19 个互相独立的 12 个月结果，最近一次大波动（2023–25 年同比冲到 11%）在之前的训练数据里没有先例；分位数回归的 80% 区间在留出期只装住了约四成结果（见 2d）。选中的「近三个月年化」在两个时期都小幅好于「和去年一样」，但差异不显著，而且是 21 个模型里挑出来的。ONS 最近几个月的租金会被修订，近三个月涨速因此最容易变。</div>
 <div class="warn"><b>最新的数据都是临时的。</b>房价指数滞后约三个月，最近几个月的成交会被上修；按揭批贷和 Nationwide 比官方早，但不是伦敦专属（伦敦以外的全国数据）。RICS 的伦敦分项只以图表发布，这里只能读到文字部分。</div>
 <div class="warn"><b>利率对房价的传导无法从历史里干净地估出来。</b>利率和房价都受经济状况同时推动，直接回归得出的符号是反的。所以情景里的「传导比例」是你设定的假设，而不是估计值；上面的例子（2021–23 年利率暴涨，可借额骤降，伦敦名义房价几乎没动）说明实际传导往往很小，但那一次通胀也很高。</div>
 <div class="warn"><b>没有挂牌量和成交周期。</b>Land Registry 不记录，Rightmove、Zoopla 要买授权，抓取违反条款，所以这里没有。</div>
@@ -392,7 +409,7 @@ function sources(){
   const ap = c.approvals ? (c.approvals.chg12 < 0 ? `按揭批贷同比减少 ${fmt(-c.approvals.chg12 / (c.approvals.value - c.approvals.chg12) * 100, 0)}%` : `按揭批贷同比增加 ${fmt(c.approvals.chg12 / (c.approvals.value - c.approvals.chg12) * 100, 0)}%`) : '';
   const nw = c.nw_sa ? `Nationwide 近三个月 ${sg(c.nw_sa.chg3 / c.nw_sa.value * 100, 1)}%` : '';
   const beat = T[S.selection.chosen].rmse_hold < T['same as last year'].rmse_hold;
-  $('oneline').innerHTML = `<b>一句话：</b>2 年固定按揭利率 ${fmt(R.mort_now, 2)}%，${rateWord}；${ap}；${nw}。简单模型对未来 12 个月伦敦房价的中位预测是 <b>${sg(q['0.5'], 0)}%</b>，80% 区间 ${sg(q['0.1'], 0)}% 到 ${sg(q['0.9'], 0)}%；旧的 8 项模型是 ${sg(f.p50, 0)}%。各种读法的中位数相差好几个百分点，${beat ? '' : '而且在 2019 年以来的留出样本里，没有任何模型显著赢过「和去年一样」，'}所以更该看区间而不是中位数。租金同比 ${sg(R.london.rent_yoy, 1)}%，公寓毛收益率约 ${fmt(R.london.yield_flat, 1)}%。`;
+  $('oneline').innerHTML = `<b>一句话：</b>2 年固定按揭利率 ${fmt(R.mort_now, 2)}%，${rateWord}；${ap}；${nw}。简单模型对未来 12 个月伦敦房价的中位预测是 <b>${sg(q['0.5'], 0)}%</b>，80% 区间 ${sg(q['0.1'], 0)}% 到 ${sg(q['0.9'], 0)}%；旧的 8 项模型是 ${sg(f.p50, 0)}%。各种读法的中位数相差好几个百分点，${beat ? '' : '而且在 2019 年以来的留出样本里，没有任何模型显著赢过「和去年一样」，'}所以更该看区间而不是中位数。租金同比 ${sg(R.london.rent_yoy, 1)}%${R.rent && R.rent.now ? `，未来 12 个月租金中位预测 <b>${sg(R.rent.now.quantiles['0.5'], 0)}%</b>（区间 ${sg(R.rent.now.quantiles['0.1'], 0)}% 到 ${sg(R.rent.now.quantiles['0.9'], 0)}%，偏窄）` : ''}，公寓毛收益率约 ${fmt(R.london.yield_flat, 1)}%。`;
 }
 
 function experiments(){
@@ -424,7 +441,65 @@ function experiments(){
     <div class="tile"><div class="l">月供 ÷ 收入 · ${vnow.month}</div><div class="v">${sg(vnow.pti_gap, 1)}%</div><div class="d">相对自 2000 年以来平均：${sgn(vnow.pti_gap)}。利率比过去二十年的平均高，月供压力比房价本身显示的更大。</div></div>`;
 }
 
-function draw(){ tiles(); rics(); forecast(); backtest(); experiments(); simple(); timing(); five(); sources(); }
+function rent(){
+  const X = R.rent; if (!X){ $('rent').hidden = true; return; }
+  const nm = {rmom12: '租金过去一年涨幅', rmom3: '租金近三个月（年化）', hp12: '房价一年涨幅', awe12: '工资一年涨幅', mort: '按揭利率', mort_chg6: '利率半年变', rea_gap: '租金÷收入（偏离均值）', rp_gap: '租金÷房价（偏离均值）'};
+  const zh = {'same as last year': '和去年一样（基准）', 'zero': '不变（0%）', 'long-run mean': '历史平均涨幅', 'last 3 months, annualised': '近三个月年化（不拟合任何参数）', 'momentum (12m + 3m)': '租金动量（12 月 + 3 月）',
+    'momentum + earnings': '动量 + 工资', 'momentum + rent/earnings gap': '动量 + 租金÷收入', 'momentum + house prices': '动量 + 房价', 'momentum + earnings + mortgage': '动量 + 工资 + 按揭利率',
+    'average of the 2- and 3-input models': '上面几个组合取平均', 'lasso (8 inputs)': 'Lasso（8 项）', '2 principal components': '2 个主成分（8 项）', 'ridge (8 inputs)': '岭回归（8 项）'};
+  const label = n => n.startsWith('only ') ? '只用「' + nm[n.slice(5)] + '」' : (zh[n] || n);
+  const T = X.models, ch = X.selection.chosen, nv = T['same as last year'], c = T[ch], S = X.series, N = X.now;
+  const pp = x => x == null ? '—' : x < 0.01 ? '<0.01' : fmt(x, 2);
+  const Lr = R.london.rent;
+  if (N){
+    const q = N.quantiles, un = N.unconditional, at = p => gbp(Lr * (1 + p / 100));
+    $('rt_tiles').innerHTML = `<div class="tile"><div class="l">现在 · ${S.to}</div><div class="v">${gbp(Lr)}</div><div class="d">同比 ${sg(S.yoy_now, 1)}%；最近三个月年化 ${sg(S.mom3_now, 1)}%（比同比快 ${fmt(S.mom3_now - S.yoy_now, 1)} 个点：租金在重新加速）</div></div>
+      <div class="tile"><div class="l">未来 12 个月中位（分位数回归）</div><div class="v">${sg(q['0.5'], 1)}%</div><div class="d">≈ ${at(q['0.5'])}/月；10–90% 区间 ${sg(q['0.1'], 1)}% 到 ${sg(q['0.9'], 1)}%（${at(q['0.1'])} 到 ${at(q['0.9'])}）</div></div>
+      <div class="tile"><div class="l">对照：和去年一样</div><div class="v">${sg(X.naive_now, 1)}%</div><div class="d">历史上任意 12 个月：中位 ${sg(un['0.5'], 1)}%（${sg(un['0.1'], 1)} … ${sg(un['0.9'], 1)}）</div></div>`;
+  } else $('rt_tiles').innerHTML = '<div class="note">最新输入缺项，不能给出预测。</div>';
+  // history + band
+  const rec = X.record, hist = X.history.filter(h => h.yoy != null), {g, w, h} = canvas('rt_band'), mg = {l: 40, r: 10, t: 24, b: 22};
+  const all = hist.map(a => a.yoy).concat(rec.flatMap(r => [r.q10, r.q90])), lo = Math.floor(Math.min(...all) / 4) * 4, hi = Math.ceil(Math.max(...all) / 4) * 4;
+  const months = hist.map(a => a.ym), mi = new Map(months.map((m, i) => [m, i]));
+  axes(g, w, h, mg, 0, months.length - 1, lo, hi, v => (months[Math.round(v)] || '').slice(0, 4), v => v + '%', 5, (hi - lo) / 4);
+  const px = i => mg.l + i / (months.length - 1) * (w - mg.l - mg.r), py = v => h - mg.b - (v - lo) / (hi - lo) * (h - mg.t - mg.b);
+  // the band of the forecast made at origin s is drawn at s+12, where it can be compared with what happened
+  const pts = rec.map(r => [mi.get(addM(r.s, 12)), r]).filter(a => a[0] != null);
+  g.fillStyle = css('--blue'); g.globalAlpha = .2; g.beginPath(); pts.forEach(([i, r], k) => k ? g.lineTo(px(i), py(r.q90)) : g.moveTo(px(i), py(r.q90)));
+  for (let k = pts.length - 1; k >= 0; k--) g.lineTo(px(pts[k][0]), py(pts[k][1].q10)); g.closePath(); g.fill(); g.globalAlpha = 1;
+  g.strokeStyle = css('--blue'); g.lineWidth = 1.4; g.beginPath(); pts.forEach(([i, r], k) => k ? g.lineTo(px(i), py(r.q50)) : g.moveTo(px(i), py(r.q50))); g.stroke();
+  g.strokeStyle = css('--ink'); g.lineWidth = 2; g.beginPath(); hist.forEach((a, i) => i ? g.lineTo(px(mi.get(a.ym)), py(a.yoy)) : g.moveTo(px(mi.get(a.ym)), py(a.yoy))); g.stroke();
+  g.textAlign = 'left'; [['实际同比', css('--ink')], ['当时预测中位', css('--blue')], ['10–90% 区间', css('--blue')]].forEach(([t, col], i) => { g.fillStyle = col; g.fillText('— ' + t, mg.l + 8 + i * 105, 12); });
+  $('rt_band_n').innerHTML = `预测区间画在它要预测的那个月，所以能直接和黑线对比。2023–2025 年租金同比冲到 ${fmt(Math.max(...hist.map(a => a.yoy)), 0)}%，是 2022 年之前的任何训练数据里都没有过的水平，区间跟不上。`;
+  // inputs
+  const I = X.inputs, cur = X.now_inputs;
+  $('rt_in').innerHTML = '<tr><th>输入</th><th>现值</th><th>与之后 12 个月租金涨幅的相关</th><th>VIF</th></tr>'
+    + I.names.map(n => `<tr><td>${nm[n]}</td><td>${cur[n] == null ? '—' : sg(cur[n], 1)}</td><td>${sg(I.corr_with_y[n], 2)}</td><td>${fmt(I.vif[n], 1)}</td></tr>`).join('');
+  $('rt_in_n').innerHTML = `${I.n_rows} 个月，但只有约 <b>${I.n_outcomes_independent} 个互相独立的 12 个月结果</b>（比房价的 ~28 个更少）。最大 VIF ${fmt(Math.max(...Object.values(I.vif)), 1)}，条件数 ${Math.round(I.condition)}：重复不严重，但样本太少。单看相关，近三个月租金走势（${sg(I.corr_with_y.rmom3, 2)}）和「租金÷收入」偏离（${sg(I.corr_with_y.rea_gap, 2)}，租金相对工资越贵，之后涨得越慢）最强——但相关不等于样本外有用，见下表。`;
+  // models
+  const order = Object.keys(T).sort((a, b) => T[a].rmse_sel - T[b].rmse_sel);
+  $('rt_models').innerHTML = '<tr><th>模型</th><th>输入数</th><th>选择期误差</th><th>留出期误差</th><th>方向对<br>选择/留出</th><th>对「和去年一样」p<br>选择/留出</th></tr>'
+    + order.map(n => { const v = T[n], isNv = n === 'same as last year', isCh = n === ch;
+      return `<tr${isNv ? ' style="color:var(--muted)"' : isCh ? ' style="font-weight:600"' : ''}><td>${label(n)}${isCh ? '（选中）' : ''}</td><td>${v.k}</td><td style="color:${!isNv && v.rmse_sel < nv.rmse_sel ? 'var(--pos)' : 'inherit'}">${fmt(v.rmse_sel, 2)}</td><td style="color:${!isNv && v.rmse_hold < nv.rmse_hold ? 'var(--pos)' : !isNv ? 'var(--neg)' : 'inherit'}">${fmt(v.rmse_hold, 2)}</td><td>${n === 'zero' ? '—' : Math.round(v.hit_sel * 100) + '% / ' + Math.round(v.hit_hold * 100) + '%'}</td><td>${isNv ? '—' : pp(v.dm_sel_p) + ' / ' + pp(v.dm_hold_p)}</td></tr>`; }).join('');
+  const both = c.rmse_sel < nv.rmse_sel && c.rmse_hold < nv.rmse_hold, r8 = T['ridge (8 inputs)'], gap = T['momentum + rent/earnings gap'];
+  const winBoth = Object.keys(T).filter(n => n !== 'same as last year' && T[n].rmse_sel < nv.rmse_sel && T[n].rmse_hold < nv.rmse_hold);
+  $('rt_models_n').innerHTML = `共 ${X.n_common} 个月（${X.common_from} 至 ${X.common_to}）：选择期 ${X.n_sel} 个月，留出期 ${X.n_hold} 个月；训练最少 36 个月（房价是 60），因为租金记录只有 21 年。<b>读法：</b>`
+    + `1）按规则选出的是「${label(ch)}」：直接拿最近三个月的涨速当作未来 12 个月的涨幅，不拟合任何参数。选择期误差 ${fmt(c.rmse_sel, 2)} 对「和去年一样」${fmt(nv.rmse_sel, 2)}，留出期 ${fmt(c.rmse_hold, 2)} 对 ${fmt(nv.rmse_hold, 2)}${both ? '，<b>两个时期都更准</b>' : ''}，但差异都<b>不显著</b>（p = ${pp(c.dm_sel_p)} / ${pp(c.dm_hold_p)}）。`
+    + `2）8 项岭回归 ${fmt(r8.rmse_sel, 2)} / ${fmt(r8.rmse_hold, 2)}，更多输入没有更准。「租金÷收入」偏离和结果的相关最强，加进去的模型在选择期却明显更差（${fmt(gap.rmse_sel, 2)}，p = ${pp(gap.dm_sel_p)}），留出期好一些（${fmt(gap.rmse_hold, 2)}）。样本内的强相关没有变成稳定的样本外收益。`
+    + `3）两个时期都比「和去年一样」更准的共有 ${winBoth.length} 个（${winBoth.map(label).join('、')}），它们几乎都是「看最近三个月」这一个想法的变体。<b>选择是在 21 个模型里挑最好的一个，所以选择期的成绩本来就偏乐观；留出期是对它的唯一独立检验，只算弱支持。</b>`;
+  const Q = X.quantile, mq = ['quantile regression', 'OLS + residual quantiles', 'unconditional history'], zq = {'quantile regression': '分位数回归', 'OLS + residual quantiles': '线性回归 + 残差分位数', 'unconditional history': '只用历史分布'};
+  $('rt_q').innerHTML = `<tr><th>方法</th><th colspan="4">选择期（${X.n_sel} 个月）</th><th colspan="4">留出期（${X.n_hold} 个月）</th></tr><tr><th></th>` + ['分位损失', '80% 覆盖', '50% 覆盖', '80% 宽度'].concat(['分位损失', '80% 覆盖', '50% 覆盖', '80% 宽度']).map(t => `<th>${t}</th>`).join('') + '</tr>'
+    + mq.map(m => { const a = Q.selection[m], b = Q.holdout[m];
+      return `<tr${m === 'quantile regression' ? ' style="font-weight:600"' : ''}><td>${zq[m]}</td><td>${fmt(a.pinball_mean, 2)}</td><td>${Math.round(a.cov80 * 100)}%</td><td>${Math.round(a.cov50 * 100)}%</td><td>${fmt(a.width80, 1)}</td><td>${fmt(b.pinball_mean, 2)}</td><td>${Math.round(b.cov80 * 100)}%</td><td>${Math.round(b.cov50 * 100)}%</td><td>${fmt(b.width80, 1)}</td></tr>`; }).join('');
+  const qa = Q.selection['quantile regression'], qb = Q.holdout['quantile regression'], ub = Q.holdout['unconditional history'], ua = Q.selection['unconditional history'];
+  $('rt_q_n').innerHTML = `输入：${X.quantile_inputs.map(n => nm[n]).join('、')}（选中的那个「不拟合」模型的拟合版本）。<b>读法：</b>`
+    + `1）<b>区间明显偏窄。</b>理想的 80% 区间应该装住 80% 的结果，实际是 ${Math.round(qa.cov80 * 100)}%（选择期）和 ${Math.round(qb.cov80 * 100)}%（留出期）；50% 区间只装住 ${Math.round(qa.cov50 * 100)}% 和 ${Math.round(qb.cov50 * 100)}%。比房价的区间（80% 区间覆盖 77–80%）差得多。`
+    + `2）留出期分位损失比「只看历史分布」低 ${Math.round((1 - qb.pinball_mean / ub.pinball_mean) * 100)}%，选择期低 ${Math.round((1 - qa.pinball_mean / ua.pinball_mean) * 100)}%，中位数有一点信息，但<b>把上面的区间当作「至少这么宽」</b>，真实的不确定性更大。`
+    + `3）原因是租金变化是<b>按体制发生的</b>：2021 年前伦敦租金同比从没超过 ${fmt(Math.max(...X.history.filter(a => a.ym < '2021-01' && a.yoy != null).map(a => a.yoy)), 0)}%，然后 2023–25 年冲到 11%。这种跳跃不在任何训练数据里，也不是工资、利率、房价这几个输入能提前报出来的；供给侧（房东退出、租客权益法案、新建出租房）没有免费的月度数据。`;
+}
+function addM(ym, k){ const [y, m] = ym.split('-').map(Number), t = y * 12 + m - 1 + k; return Math.floor(t / 12) + '-' + String(t % 12 + 1).padStart(2, '0'); }
+
+function draw(){ tiles(); rics(); forecast(); backtest(); experiments(); simple(); rent(); timing(); five(); sources(); }
 fetch('radar.json').then(r => r.json()).then(d => { R = d; draw();
   for (const id of ['price', 'dep', 'term']) $(id).addEventListener('input', timing);
   for (const id of ['eg', 'r5', 'pt', 'rx']) $(id).addEventListener('input', five);

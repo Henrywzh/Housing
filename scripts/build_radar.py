@@ -226,6 +226,8 @@ def main():
     out["experiments"] = json.loads(ex.read_text()) if ex.exists() else None
     sx = PROC / "radar_simple.json"
     out["simple"] = json.loads(sx.read_text()) if sx.exists() else None
+    rx = PROC / "radar_rent.json"
+    out["rent"] = json.loads(rx.read_text()) if rx.exists() else None
     out["record"] = [{"s": s, "pred": round(r.pred, 2), "y": round(r.y, 2), "naive": round(r.naive, 2)} for s, r in all_bt.iterrows()]
     out["ois"] = json.loads((PROC / "ois_path.json").read_text())
     # --- what a higher mortgage rate does, arithmetically, and what it did last time
