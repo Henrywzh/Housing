@@ -164,6 +164,20 @@ def awe(refresh):
     return pd.Series(out, name="awe").to_frame()
 
 
+def cpi(refresh):
+    """ONS CPI annual rate, all items (D7G7), monthly from 1989: the rate of price rises over the last 12
+    months, published in the middle of the following month -- the same day as the rent index."""
+    f = RAW / "cpi_d7g7.json"
+    if refresh or not f.exists():
+        f.write_bytes(get("https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7g7/mm23/data"))
+    mon = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
+    out = {}
+    for r in json.loads(f.read_text())["months"]:
+        y, m = r["date"].split()
+        out[f"{y}-{mon.index(m) + 1:02d}"] = float(r["value"])
+    return pd.Series(out, name="cpi").to_frame()
+
+
 def rics_latest():
     """The headline readings in the most recent RICS narrative (net balances, %). Hand-checkable and
     dated; there is no machine-readable series, and the London figures are only drawn as a chart."""
@@ -175,7 +189,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--refresh", action="store_true")
     a = ap.parse_args()
-    parts = {"boe": boe(a.refresh), "curves": curves(a.refresh), "nationwide": nationwide(a.refresh), "hmrc": hmrc(a.refresh), "awe": awe(a.refresh)}
+    parts = {"boe": boe(a.refresh), "curves": curves(a.refresh), "nationwide": nationwide(a.refresh), "hmrc": hmrc(a.refresh), "awe": awe(a.refresh), "cpi": cpi(a.refresh)}
     for k, v in parts.items():
         print(f"{k:11s} {len(v):4d} months  {v.index.min()} .. {v.index.max()}  cols {list(v.columns)[:6]}")
     m = pd.concat(parts.values(), axis=1).sort_index()

@@ -14,6 +14,8 @@ rents, ~2-3 for the house-price index and earnings, ~1 for the lenders' data):
   rmom3      the last 3 months, annualised (what rents are doing now, against a year ago)
   hp12       London house-price growth over 12 months, known at s-2
   awe12      average weekly earnings growth over 12 months (Great Britain), known at s-2
+  cpi12      CPI inflation (annual rate, all items), known at s-1: landlords pass costs on, and rents are
+             contracts that are re-priced a year at a time, so inflation a year ago still reaches rents now
   mort       2-year fixed mortgage rate, 75% LTV, known at s-1  (dearer to buy -> more renters -> rent demand up)
   mort_chg6  its change over the preceding 6 months
   rea_gap    rent against earnings, relative to its own average to date (rents cannot outrun pay for ever)
@@ -35,7 +37,7 @@ H = br.H
 es.MIN_TRAIN = 36            # shorter than the price model's 60: the rent record is only 21 years
 FIRST = "2010-01"
 SEL_END, HOLD_START = "2017-12", "2019-01"          # same split as the price model
-ALL = ["rmom12", "rmom3", "hp12", "awe12", "mort", "mort_chg6", "rea_gap", "rp_gap"]
+ALL = ["rmom12", "rmom3", "hp12", "awe12", "cpi12", "mort", "mort_chg6", "rea_gap", "rp_gap"]
 HIST = br.RAW / "pipr_hist_2025-03.xlsx"
 HIST_URL = ("https://www.ons.gov.uk/file?uri=/economy/inflationandpriceindices/datasets/"
             "priceindexofprivaterentsukhistoricalseries/26march2025/priceindexofprivaterentsukhistoricalseries.xlsx")
@@ -71,11 +73,13 @@ def frame():
     lp = np.log(L["price_index"].reindex(idx))
     aw = np.log(m["awe"].reindex(idx))
     mo = m["mort2y75"].reindex(idx)
+    cp = m["cpi"].reindex(idx)
     f = pd.DataFrame(index=idx)
     f["rmom12"] = (lr - lr.shift(12)) * 100
     f["rmom3"] = (lr - lr.shift(3)) * 400
     f["hp12"] = ((lp - lp.shift(12)) * 100).shift(2)
     f["awe12"] = ((aw - aw.shift(12)) * 100).shift(2)
+    f["cpi12"] = cp.shift(1)
     f["mort"] = mo.shift(1)
     f["mort_chg6"] = (mo - mo.shift(6)).shift(1)
     g1 = pd.Series((lr - aw.shift(2)) * 100, index=idx)
@@ -99,9 +103,11 @@ def make_models():
     mdl["momentum + earnings"] = dict(k=2, kind="ols", cols=["rmom12", "awe12"])
     mdl["momentum + rent/earnings gap"] = dict(k=2, kind="ols", cols=["rmom12", "rea_gap"])
     mdl["momentum + house prices"] = dict(k=2, kind="ols", cols=["rmom12", "hp12"])
+    mdl["momentum + CPI"] = dict(k=2, kind="ols", cols=["rmom12", "cpi12"])
+    mdl["momentum + earnings + CPI"] = dict(k=3, kind="ols", cols=["rmom12", "awe12", "cpi12"])
     mdl["momentum + earnings + mortgage"] = dict(k=3, kind="ols", cols=["rmom12", "awe12", "mort"])
     mdl["average of the 2- and 3-input models"] = dict(k=3, kind="combo", parts=[
-        "momentum + earnings", "momentum + rent/earnings gap", "momentum + house prices", "momentum + earnings + mortgage"])
+        "momentum + earnings", "momentum + rent/earnings gap", "momentum + house prices", "momentum + CPI", "momentum + earnings + mortgage"])
     mdl["lasso (8 inputs)"] = dict(k=8, kind="lasso", cols=ALL)
     mdl["2 principal components"] = dict(k=2, kind="pca", cols=ALL)
     mdl["ridge (8 inputs)"] = dict(k=8, kind="ridge", cols=ALL)
@@ -147,6 +153,10 @@ def main():
     res["inputs"] = {"names": ALL, "corr": X.corr().round(2).values.tolist(), "vif": vif, "condition": float(ev.max() / ev.min()),
                      "n_rows": int(len(X)), "n_outcomes_independent": int(len(X) // H),
                      "corr_with_y": f[ALL + ["y"]].dropna().corr()["y"].drop("y").round(2).to_dict()}
+    # does each input relate to the outcome in the same way in both halves? (origins whose outcome is known)
+    fy = f[ALL + ["y"]].dropna()
+    for lab, rows in (("sel", fy.index[(fy.index >= FIRST) & (fy.index <= SEL_END)]), ("hold", fy.index[fy.index >= HOLD_START])):
+        res["inputs"]["corr_" + lab] = fy.loc[rows].corr()["y"].drop("y").round(2).to_dict()
     # ---- scores
     table = {}
     for name in models:
@@ -214,6 +224,16 @@ def main():
                       "unconditional": dict(zip(map(str, taus), np.quantile(yt, taus).tolist())), "n_train": int(len(tr))}
     else:
         res["now"] = None
+    # other readings of the same moment: the fitted linear models, each on all history
+    alt = {}
+    for nme in ("only rmom3", "momentum + CPI", "momentum + earnings + CPI", "only cpi12", "momentum + earnings"):
+        cols = models[nme]["cols"]
+        t2 = f.iloc[: len(f) - H].dropna(subset=cols + ["y"])
+        xn = f.loc[last, cols].to_numpy(float)
+        if not np.isnan(xn).any():
+            fn2, _ = es.ols_fit(t2[cols].to_numpy(float), t2["y"].to_numpy(float))
+            alt[nme] = fn2(xn)
+    res["alt_now"] = alt
     res["now_inputs"] = {c: (None if np.isnan(f.at[last, c]) else float(f.at[last, c])) for c in ALL}
     res["naive_now"] = float(f.at[last, "rmom12"])
     res["record"] = [{"s": s, "y": round(float(f.at[s, "y"]), 2), "naive": round(float(pred.at[s, "same as last year"]), 2),
