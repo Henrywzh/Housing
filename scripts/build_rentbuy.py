@@ -56,6 +56,39 @@ def newbuild_penalty(start_year=2010):
     return {"from": start_year, "pairs_new": int((x.grp == "new").sum()), "pairs_resale": int((x.grp == "resale").sum()), "rows": rows}
 
 
+def markets(boroughs):
+    """Where one-bed-sized flats sell, from Price Paid matched to EPC floor areas (the new-build developments the map already tracks):
+    33-58 sq m, sold since 2024. 'existing' here is a resale of a flat in one of those developments, i.e. a recent second-hand flat."""
+    d = pd.read_parquet(PROC / "ppd_epc_psf.parquet")
+    d = d[(d.date >= "2024-01-01") & d.area_sqm.between(33, 58) & ~d.shared_ownership_likely.fillna(False)]
+    sch = pd.read_csv(PROC / "schemes.csv", usecols=["lat", "lon", "sector", "station", "zone", "station_m"])
+    com = json.loads((RAW / "commute_gp_0840.json").read_text())
+    stn = {s_["n"]: (com.get(f"{s_['y']:.5f},{s_['x']:.5f}") or {}).get("min") for s_ in json.loads((WEB / "stations.json").read_text())}
+    # door to Green Park by 08:40 = the station's TfL time + the walk to it (80 m a minute)
+    sch["gp"] = [(stn.get(n) + m_ / 80.0) if stn.get(n) is not None else None for n, m_ in zip(sch.station, sch.station_m)]
+    sec2mk = d.drop_duplicates("sector").set_index("sector")["market"]
+    sch["market"] = sch.sector.map(sec2mk)
+    sch = sch.dropna(subset=["market", "gp"])
+    rent1 = {b["name"].upper().replace("&", "AND"): b["rent1"] for b in boroughs}
+    allx = pd.read_parquet(PROC / "ppd_epc_psf.parquet")
+    allx = allx[allx.area_sqm.between(33, 58) & ~allx.shared_ownership_likely.fillna(False) & (allx.build == "existing")].copy()
+    allx["y"] = pd.to_datetime(allx.date).dt.year
+    out = []
+    for mk, g in d.groupby("market"):
+        ex, nw = g[g.build == "existing"], g[g.build == "new"]
+        if len(g) < 12:
+            continue
+        sm = sch[sch.market == mk]
+        dist = g.district.mode().iloc[0]
+        a, b = allx[(allx.market == mk) & allx.y.between(2016, 2018)].psf, allx[(allx.market == mk) & allx.y.between(2025, 2026)].psf
+        out.append({"psf_early": float(a.median()) if len(a) >= 10 else None, "psf_late": float(b.median()) if len(b) >= 10 else None, "psf_n": [int(len(a)), int(len(b))],
+                    "market": mk, "district": dist.title().replace(" And ", " and "), "rent1_ons": rent1.get(dist),
+                    "ex_n": int(len(ex)), "ex_price": float(ex.price.median()) if len(ex) else None, "ex_p25": float(ex.price.quantile(.25)) if len(ex) >= 8 else None, "ex_p75": float(ex.price.quantile(.75)) if len(ex) >= 8 else None,
+                    "ex_sqft": float(ex.sqft.median()) if len(ex) else None, "new_n": int(len(nw)), "new_price": float(nw.price.median()) if len(nw) else None, "new_sqft": float(nw.sqft.median()) if len(nw) else None,
+                    "gp_min": float(sm.gp.median()) if len(sm) else None, "zone": str(sm.zone.mode().iloc[0]) if len(sm) and sm.zone.notna().any() else None, "station": sm.station.mode().iloc[0] if len(sm) else None})
+    return sorted(out, key=lambda m: (m["ex_price"] is None, m["ex_price"] or 0))
+
+
 def main():
     p = pd.read_csv(PROC / "london_panel.csv")
     last = p.dropna(subset=["rent1", "flat_price"]).groupby("code").tail(1)
@@ -81,6 +114,8 @@ def main():
            "london": {"flat_from": flat.index[0], "flat": [round(float(v)) for v in flat], "rent_from": rent.index[0], "rent": [round(float(v), 3) for v in rent],
                       "flat_to": flat.index[-1], "rent_to": rent.index[-1]},
            "newbuild": newbuild_penalty(),
+           "markets": markets(bor),
+           "market_rent": {"rightmove_london_q2_2026": 2791, "rightmove_inner": 3299, "rightmove_outer": 2418, "ons_london_2026_08": float(L.rent.dropna().iloc[-1]), "rightmove_yield_london": 6.0, "btl_2y_fixed": 5.55},
            "rates": {"month": mm.name, "mort2y75": float(mm.mort2y75), "mort2y90": float(mm.mort2y90), "mort5y75": float(mm.mort5y75), "gilt5y": float(mm.gilt5y), "bank_rate": float(mm.bank_rate),
                      "cpi": float(m.cpi.dropna().iloc[-1]), "cpi_month": m.cpi.dropna().index[-1], "ois_path": ois.get("path", [])[:12], "ois_asof": ois.get("asof")},
            "sdlt": {"bands": [[125000, 0.0], [250000, 0.02], [925000, 0.05], [1500000, 0.10], [1e12, 0.12]], "ftb": {"nil_to": 300000, "rate": 0.05, "cap": 500000},

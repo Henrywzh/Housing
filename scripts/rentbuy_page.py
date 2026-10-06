@@ -23,28 +23,37 @@ BODY = r'''</style></head><body><div class="wrap">
 
 <div class="card">
 <h1>买 vs 租 <span class="pill" id="asof">—</span></h1>
-<p class="sub">把买房和租房放在<b>同一套假设</b>下比：两边每个月多花、少花的钱，都按你的资金回报率滚存起来，到期末比谁的净资产更高。所有假设都能改，来源和不确定的地方写在最底下。<b>这不是投资建议</b>，印花税、按揭资格和出租税务请以律师和持牌顾问为准。</p>
-<div class="warn"><b>最影响结论的是三个你自己最清楚的数：</b>同类公寓的真实挂牌月租、你的首付（资金回报率），以及你打算住几年。公开的租金指数是整个出租存量的平均，<b>比新签约的租金低</b>，所以默认租金偏低、会偏向租；请换成你看中的那一类房子的真实挂牌租金。</div>
+<p class="sub"><b>默认值是按你的情况填的：</b>夫妻两人住（太太是学生），一居室或 studio，预算 £250–390k（最好 £300k 以下），首付 £200–250k，首次置业，香港没有住宅，年收入 £115k。下面第 1 节列出这个预算里伦敦哪些片区有一居室成交、新签约租金大约是多少，点「用这个」就会带入。把买房和租房放在<b>同一套假设</b>下比：两边每个月多花、少花的钱，都按你的资金回报率滚存起来，到期末比谁的净资产更高。所有假设都能改，来源和不确定的地方写在最底下。<b>这不是投资建议</b>，印花税、按揭资格和出租税务请以律师和持牌顾问为准。</p>
+<div class="warn"><b>最影响结论的是三个数：</b>你看中的那类公寓的真实挂牌月租、你的现金放着能赚多少（首付很大，所以这个数很关键），以及你打算住几年。ONS 的租金指数是整个出租存量的平均，<b>比新签约租金低</b>：Rightmove 2026 年 Q2 伦敦新挂牌平均 £2,791，ONS 同期存量平均 £2,332，差约 20%。默认在 ONS 一居室租金上加 10%（挂牌价会高于实际成交，所以取一半），请换成你实际看到的挂牌价。</div>
 </div>
 
 <div class="card">
-<h2>1 · 你的情况</h2>
+<h2>1 · 你的预算里有什么</h2>
+<p class="sub">伦敦各片区近两年（2024 年起）成交的、<b>33–58 平方米（一居室大小）</b>的公寓，用 Price Paid 配上 EPC 面积（已剔除疑似共享产权）。「二手」是这些新建开发区里的转手房，楼龄基本在 10 年内；「新房」是开发商首次出售。月租 = ONS 该区一居室存量租金 × (1 + 新租约上浮)。通勤是到 Green Park、08:40 到达、门到门的 TfL 时间。<b>只有已有新建大盘的片区在这里，不代表全伦敦。</b></p>
+<div class="scroll"><table id="mk"></table></div>
+<p class="note" id="mk_n"></p>
+</div>
+
+<div class="card">
+<h2>2 · 你的情况</h2>
 <div class="fm">
  <label>区（给默认租金）<select id="bor"></select></label>
- <label>价格 £<input type="number" id="P" value="500000" step="10000" min="100000"></label>
+ <label>价格 £<input type="number" id="P" value="330000" step="10000" min="100000"></label>
  <label>新房还是二手<select id="type"><option value="resale">二手（resale）</option><option value="new">新房（新建，首次出售）</option></select></label>
- <label>面积 平方英尺<input type="number" id="size" value="500" step="10" min="200"><span class="u">一居室约 450–550</span></label>
- <label>同类公寓的月租 £（请填真实挂牌价）<input type="number" id="rent0" value="2000" step="50" min="500"><span class="u" id="yieldnote"></span></label>
- <label>首付 %<input type="number" id="dep" value="25" min="5" max="100"></label>
+ <label>面积 平方英尺<input type="number" id="size" value="550" step="10" min="200"><span class="u">一居室约 450–570，studio 约 350–400</span></label>
+ <label>同类公寓的月租 £（请填真实挂牌价）<input type="number" id="rent0" value="1700" step="50" min="500"><span class="u" id="yieldnote"></span></label>
+ <label>首付（现金）£<input type="number" id="depG" value="200000" step="10000" min="10000"><span class="u" id="ltvnote"></span></label>
+ <label>新签约租金比 ONS 存量高 %<input type="number" id="uplift" value="10" step="1"><span class="u">Rightmove 挂牌 vs ONS：+20%</span></label>
+ <label>你的年收入 £<input type="number" id="income" value="115000" step="5000"><span class="u">用于按揭倍数和税</span></label>
  <label>先住几年<input type="number" id="N" value="5" min="1" max="20"></label>
  <label>之后<select id="after"><option value="sell">卖掉</option><option value="let">出租（你回香港）</option></select></label>
  <label id="Hwrap">出租到第几年<input type="number" id="H" value="16" min="6" max="30"><span class="u">孩子 2043 年上中学 ≈ 第 16 年</span></label>
 </div>
 <div class="chips" id="scen"></div>
 <div class="fm">
- <label>房价年增长 %（该房型）<input type="number" id="gh" value="2" step="0.5"></label>
+ <label>房价年增长 %（该房型）<input type="number" id="gh" value="0" step="0.5"></label>
  <label>租金年增长 %<input type="number" id="gr" value="3" step="0.5"></label>
- <label>你的资金回报率 %（税后）<input type="number" id="rf" value="3.5" step="0.1"><span class="u">首付不买房会放在哪里</span></label>
+ <label>你的资金回报率 %（税后）<input type="number" id="rf" value="3.5" step="0.1"><span class="u" id="rfnote">首付不买房会放在哪里</span></label>
  <label>按揭固定期<select id="fix"><option value="5">5 年固定</option><option value="2">2 年固定</option></select></label>
  <label>按揭利率 %<input type="number" id="rFix" step="0.01"><span class="u" id="ratenote"></span></label>
  <label>固定期后利率 %<input type="number" id="rAfter" step="0.01"></label>
@@ -76,7 +85,7 @@ BODY = r'''</style></head><body><div class="wrap">
 </div>
 
 <div class="card">
-<h2>2 · 结果</h2>
+<h2>3 · 结果</h2>
 <div class="grid" id="tiles"></div>
 <p class="verdict" id="verdict" style="margin-top:12px"></p>
 <h3>现在这组假设下，钱花在哪里（名义英镑，持有期合计）</h3>
@@ -85,14 +94,14 @@ BODY = r'''</style></head><body><div class="wrap">
 </div>
 
 <div class="card">
-<h2>3 · 住几年才划算？</h2>
+<h2>4 · 住几年才划算？</h2>
 <p class="sub">每个点 = 「住这么多年就卖掉」买比租多出的净资产。线越过 0 的那一年就是盈亏平衡。三条线是房价增长比你的假设低 2 个点、等于你的假设、高 2 个点。</p>
 <canvas id="hz" height="260"></canvas>
 <p class="note" id="hz_n"></p>
 </div>
 
 <div class="card">
-<h2>4 · 哪些假设最重要</h2>
+<h2>5 · 哪些假设最重要</h2>
 <div class="cols">
  <div><h3 style="margin-top:0">每个假设单独变动时，结果变多少</h3><canvas id="tor" height="270"></canvas><p class="note" id="tor_n"></p></div>
  <div><h3 style="margin-top:0">房价增长 × 租金增长（买比租多出的 £ 千）</h3><div class="scroll"><table class="heat" id="heat"></table></div><p class="note" id="heat_n"></p></div>
@@ -100,7 +109,7 @@ BODY = r'''</style></head><body><div class="wrap">
 </div>
 
 <div class="card">
-<h2>5 · 伦敦公寓过去真的怎么走的</h2>
+<h2>6 · 伦敦公寓过去真的怎么走的</h2>
 <p class="sub">不用任何增长假设：把「过去每一个月买入、住 N 年后卖出」的真实伦敦公寓价格走势，套到你的房价、首付和成本上。租金在 2005 年以后用真实的租金指数，之前用你的租金增长假设。<b>按揭利率和成本仍是你现在填的，所以这是「用历史价格走势回放」，不是「当时买会怎样」。</b></p>
 <div class="grid" id="win_tiles"></div>
 <canvas id="win" height="230" style="margin-top:10px"></canvas>
@@ -108,7 +117,7 @@ BODY = r'''</style></head><body><div class="wrap">
 </div>
 
 <div class="card" id="nbcard">
-<h2>6 · 新房 vs 二手</h2>
+<h2>7 · 新房 vs 二手</h2>
 <p class="sub">新房和二手差在四件事：首次转手时的折价、服务费、地租、开发商的补贴。填你看到的两套房（默认同价、同租金），算两者各自相对于租房的结果，以及<b>新房的租金要比二手高多少，才和二手一样划算</b>（新房楼龄新、能效好，租金可能略高）。</p>
 <div class="fm">
  <label>新房价格 £<input type="number" id="Pn" step="10000"></label>
@@ -127,7 +136,7 @@ BODY = r'''</style></head><body><div class="wrap">
 </div>
 
 <div class="card">
-<h2>7 · 假设和来源</h2>
+<h2>8 · 假设和来源</h2>
 <div class="scroll"><table id="assume"></table></div>
 <h3>模型没算、但会影响决定的事</h3>
 <div id="beyond"></div>
@@ -156,16 +165,17 @@ function axes(g, w, h, m, x0, x1, y0, y1, xf, yf, nx = 4, ny = 4){
 
 // ------------------------------------------------------------------ inputs
 function typeDefaults(t){            // service charge, ground rent, repairs: what a typical flat of each kind carries
-  return t === 'new' ? {scp: 5.5, ground: 0, maint: 0.15} : {scp: 4.0, ground: 250, maint: 0.30};
+  return t === 'new' ? {scp: 5.5, ground: 0, maint: 0.15} : {scp: 4.5, ground: 250, maint: 0.30};
 }
 function ltvRate(){                   // BoE average new fixed rate at 75% LTV, nudged toward the 90% rate for a smaller deposit
-  const R = D.rates, dep = +$('dep').value, fixed = +$('fix').value;
+  const R = D.rates, dep = depPct(), fixed = +$('fix').value;
   const base = fixed === 5 ? R.mort5y75 : R.mort2y75, spread = R.mort2y90 - R.mort2y75;
   return base + Math.max(0, Math.min(1, (25 - dep) / 15)) * spread;
 }
+const depPct = () => Math.max(0, Math.min(100, +$('depG').value / Math.max(+$('P').value, 1) * 100));
 function read(over){
   const t = $('type').value, own = $('own').value, N = +$('N').value, let_ = $('after').value === 'let';
-  const x = {P: +$('P').value, dep: +$('dep').value, type: t, rent0: +$('rent0').value, N, H: let_ ? Math.max(+$('H').value, N) : N, gh: +$('gh').value, gr: +$('gr').value, rf: +$('rf').value,
+  const x = {P: +$('P').value, dep: depPct(), type: t, rent0: +$('rent0').value, N, H: let_ ? Math.max(+$('H').value, N) : N, gh: +$('gh').value, gr: +$('gr').value, rf: +$('rf').value,
     rFix: +$('rFix').value, rAfter: +$('rAfter').value, fix: +$('fix').value, term: +$('term').value, fee: +$('fee').value, erc: +$('erc').value,
     sc0: +$('scp').value * +$('size').value, scg: +$('scg').value, groundRent: +$('ground').value, maint: +$('maint').value,
     legal: +$('legal').value, survey: +$('survey').value, broker: 0, agent: +$('agent').value, sellLegal: +$('sellLegal').value,
@@ -187,6 +197,10 @@ function draw(){
   const Wp = W.filter(w => w.start >= '2008-01'), shareP = Wp.length ? Wp.filter(w => w.diff > 0).length / Wp.length : null;
   const yld = x.rent0 * 12 / x.P * 100;
   $('yieldnote').textContent = `毛收益率 ${fmt(yld, 1)}%（月租×12÷房价）`;
+  const loan = x.P * (1 - x.dep / 100), inc = +$('income').value;
+  $('ltvnote').textContent = `贷款 ${gbp(loan)}（LTV ${fmt(100 - x.dep, 0)}%${inc ? '，约 ' + fmt(loan / inc, 1) + ' 倍收入' : ''}）；买入费用另需现金`;
+  const gl = D.rates.gilt5y, aft = (t) => fmt(gl * (1 - t), 1);
+  $('rfnote').textContent = `5 年国债 ${fmt(gl, 2)}%：交 40% 税后 ${aft(.4)}%，在 £100–125k 的 60% 档 ${aft(.6)}%；ISA、低票息国债更高`;
   $('tiles').innerHTML = `
    <div class="tile"><div class="l">${H} 年后：买 比 租</div><div class="v ${r.diff >= 0 ? 'good' : 'bad'}">${gk(r.diff)}</div><div class="d">折现到今天 ${gk(pv)}（按你的 ${fmt(x.rf, 1)}% 回报率）</div></div>
    <div class="tile"><div class="l">盈亏平衡：房价年增长</div><div class="v">${be == null ? '—' : sg(be, 1) + '%'}</div><div class="d">低于它，租更划算。你的假设 ${sg(x.gh, 1)}%；伦敦公寓过去 10 年年均 ${sg(flatC[1], 1)}%，20 年 ${sg(flatC[2], 1)}%</div></div>
@@ -197,6 +211,7 @@ function draw(){
   $('verdict').innerHTML = `<b>读法：</b>第一年你每月租金 ${gbp(x.rent0)}，买的话每月花 ${gbp(mDiff.buy)}（月供 ${gbp(mpay)} + 服务费、地租、维修 ${gbp(mDiff.buy - mpay)}）。${x.type === 'new' ? '' : ''}`
     + `印花税及买入费用 ${gbp(r.buyCosts)}（其中印花税 ${gbp(r.sdlt)}），首付 ${gbp(x.P * x.dep / 100)}，合计要先拿出 ${gbp(x.P * x.dep / 100 + r.buyCosts)}。`
     + (H === x.N ? `住满 ${x.N} 年卖掉：房价 ${gbp(r.Vexit)}（${x.type === 'new' ? '已扣新房首次转手折价 ' + sg(nbGap(x.nb, H) * x.nbMult, 1) + '%；' : ''}卖房费用 ${gbp(r.sellCosts + r.erc)}），还剩贷款 ${gbp(r.bal)}。` : `住 ${x.N} 年后出租到第 ${H} 年再卖：卖房费用 ${gbp(r.sellCosts + r.erc)}，资本利得税 ${gbp(r.cgt)}，租金所得税合计 ${gbp(r.costs.tax)}。`)
+    + (x.dep < 99.5 ? `<br><b>要不要贷款：</b>全款（不贷）的话，买比租多 ${gbp(simulate({...x, dep: 100}).diff)}，对比贷款的 ${gbp(r.diff)}：<b>${simulate({...x, dep: 100}).diff > r.diff ? '全款更好' : '贷款更好'}</b>（贷款利率 ${fmt(x.rFix, 2)}% ${x.rFix > x.rf ? '高于' : '低于'}你的现金回报率 ${fmt(x.rf, 1)}%，所以${x.rFix > x.rf ? '手里有现金时，多付首付比放着更划算' : '放着更划算'}；前提是你愿意把这笔钱锁进房子里，并且留够应急的钱）。` : '')
     + `<br><b>结论（在这组假设下）：</b>买${r.diff >= 0 ? '比租多' : '比租少'} ${gbp(Math.abs(r.diff))}。`
     + (be == null ? '' : (x.gh > be ? `你的房价增长假设（${sg(x.gh, 1)}%）高于盈亏线（${sg(be, 1)}%），所以买占优；` : `你的房价增长假设（${sg(x.gh, 1)}%）低于盈亏线（${sg(be, 1)}%），所以租占优；`) + `<b>房价年增长每差 1 个点，结果差约 ${gk(simulate({...x, gh: x.gh + 1}).diff - r.diff).replace('+', '')}。</b>`);
   // decomposition
@@ -230,7 +245,7 @@ function tornado(x, r0){
   const base = r0.diff, items = [
     ['房价年增长 ±2 点', {gh: x.gh - 2}, {gh: x.gh + 2}], ['租金年增长 ±2 点', {gr: x.gr - 2}, {gr: x.gr + 2}], ['同类月租 ±10%', {rent0: x.rent0 * 0.9}, {rent0: x.rent0 * 1.1}],
     ['资金回报率 ±1.5 点', {rf: x.rf + 1.5}, {rf: x.rf - 1.5}], ['按揭利率 ±1 点', {rFix: x.rFix + 1, rAfter: x.rAfter + 1}, {rFix: x.rFix - 1, rAfter: x.rAfter - 1}],
-    ['服务费 ±50%', {sc0: x.sc0 * 1.5}, {sc0: x.sc0 * 0.5}], ['住的年数 ±2 年', {N: Math.max(1, x.N - 2), H: Math.max(1, x.H - 2)}, {N: x.N + 2, H: x.H + 2}], ['首付 15% ↔ 40%', {dep: 15}, {dep: 40}],
+    ['服务费 ±50%', {sc0: x.sc0 * 1.5}, {sc0: x.sc0 * 0.5}], ['住的年数 ±2 年', {N: Math.max(1, x.N - 2), H: Math.max(1, x.H - 2)}, {N: x.N + 2, H: x.H + 2}], ['首付 £150k ↔ 全款', {dep: Math.min(100, 150000 / x.P * 100)}, {dep: 100}],
     ['印花税：有其他住宅(+5%) ↔ 首置减免', {ftb: false, addl: true}, {ftb: true, addl: false}]];
   const res = items.map(([n, a, b]) => [n, simulate({...x, ...a}).diff - base, simulate({...x, ...b}).diff - base]).sort((p, q) => Math.max(Math.abs(q[1]), Math.abs(q[2])) - Math.max(Math.abs(p[1]), Math.abs(p[2])));
   const {g, w, h} = canvas('tor'), mg = {l: 176, r: 10, t: 8, b: 22}, mx = Math.ceil(Math.max(...res.flatMap(r => [Math.abs(r[1]), Math.abs(r[2])])) / 20000) * 20000;
@@ -286,6 +301,25 @@ function nb(x){
 }
 const H0 = x => x.H;
 
+function markets(){
+  const M = D.markets, up = +$('uplift').value / 100, cap = 390000;
+  $('mk').innerHTML = '<tr><th>片区</th><th>区</th><th>二手 中位价</th><th>二手 25–75%</th><th>成交数</th><th>新房 中位价</th><th>面积 ft²</th><th>每平方尺：2016–18 → 2025–26</th><th>月租（估）</th><th>毛收益率</th><th>到 Green Park</th><th></th></tr>'
+    + M.map((m, i) => { const rent = m.rent1_ons ? m.rent1_ons * (1 + up) : null, ok = m.ex_price && m.ex_price <= cap, y = rent && m.ex_price ? rent * 12 / m.ex_price * 100 : null;
+      return `<tr style="${ok ? '' : 'opacity:.55'}"><td>${m.market}</td><td>${m.district}</td><td style="font-weight:${ok ? 600 : 400}">${m.ex_price ? gbp(m.ex_price) : '—'}</td><td>${m.ex_p25 ? gbp(m.ex_p25).replace('£', '') + '–' + gbp(m.ex_p75).replace('£', '') : '—'}</td><td>${m.ex_n}</td>
+      <td style="${m.new_price && m.new_price <= cap ? 'font-weight:600' : ''}">${m.new_price ? gbp(m.new_price) + '（' + m.new_n + '）' : '—'}</td><td>${m.ex_sqft ? fmt(m.ex_sqft, 0) : '—'}</td><td>${m.psf_early && m.psf_late ? '£' + fmt(m.psf_early, 0) + ' → £' + fmt(m.psf_late, 0) + '（' + sg((m.psf_late / m.psf_early - 1) * 100, 0) + '%）' : '—'}</td><td>${rent ? gbp(rent) : '—'}</td><td>${y ? fmt(y, 1) + '%' : '—'}</td><td>${m.gp_min ? fmt(m.gp_min, 0) + ' 分' : '—'}${m.zone ? '（Z' + m.zone + '）' : ''}</td>
+      <td><span class="chip" data-i="${i}" data-t="resale">用二手</span>${m.new_price ? ' <span class="chip" data-i="' + i + '" data-t="new">用新房</span>' : ''}</td></tr>`; }).join('');
+  for (const c of document.querySelectorAll('#mk .chip')) c.addEventListener('click', () => {
+    const m = M[+c.dataset.i], isNew = c.dataset.t === 'new', b = D.boroughs.find(b => b.name.toLowerCase() === m.district.toLowerCase());
+    $('type').value = c.dataset.t; const d = typeDefaults(c.dataset.t); $('scp').value = d.scp; $('ground').value = d.ground; $('maint').value = d.maint;
+    $('P').value = Math.round((isNew ? m.new_price : m.ex_price) / 5000) * 5000; $('size').value = Math.round(isNew ? (m.new_sqft || m.ex_sqft) : m.ex_sqft);
+    if (b){ $('bor').value = b.code; $('rent0').value = Math.round(b.rent1 * (1 + up) / 50) * 50; }
+    $('Pr').value = Math.round((m.ex_price || m.new_price) / 5000) * 5000; if (m.new_price) $('Pn').value = Math.round(m.new_price / 5000) * 5000;
+    const v = ltvRate().toFixed(2); $('rFix').value = v; $('rAfter').value = v; draw(); $('bor').scrollIntoView({block: 'center'}); });
+  const inb = M.filter(m => m.ex_price && m.ex_price <= cap);
+  $('mk_n').innerHTML = `${inb.length} 个片区的二手一居室中位价在 £${fmt(cap / 1000, 0)}k 以内（加粗）；<b>新房价格在 £390k 以内的只有 ${M.filter(m => m.new_price && m.new_price <= cap).map(m => m.market).join('、') || '—'}</b>，其余新房从 £400k 起。`
+    + `<b>怎么看收益率：</b>毛收益率 = 月租×12÷价格，还没扣服务费（约 £2,400/年，占房价 0.7–0.8%）、地租、维修和空置。<b>月租是估算，不是挂牌价</b>：新建大楼带健身房、礼宾的租金通常高于该区一居室平均，你要去 Rightmove / Zoopla 上看同一栋楼的实际挂牌。`
+    + `<b>价格走势：</b>这些片区二手一居室的每平方尺价格 2016 年以来基本没涨，有的还跌了，所以默认房价年增长取 0%，不是 2%。<b>样本说明：</b>只含「配上 EPC 面积」的成交（${D.markets.reduce((s_, m) => s_ + m.ex_n + m.new_n, 0).toLocaleString()} 笔），studio 在里面混着（面积 33–40 平方米）；价格是成交价不是挂牌价。`;
+}
 function tables(){
   const T = D.newbuild;
   $('nbt').innerHTML = '<tr><th>持有年数</th><th>新房首次转手（相对区公寓均价）</th><th>二手转手（同样比较）</th><th>差（新房多放弃）</th><th>90% 区间</th><th>配对数 新/二手</th></tr>'
@@ -296,7 +330,7 @@ function tables(){
   $('assume').innerHTML = '<tr><th>假设</th><th>默认</th><th>依据</th></tr>' + [
     ['按揭利率', `${R.mort5y75}%（5 年固定，75% 首付）；2 年固定 ${R.mort2y75}%；90% 首付 ${R.mort2y90}%`, `Bank of England 新增固定利率按揭月度平均（${R.month}）。实际利率因人而异：<b>签证持有人、境外收入、小户型会更高</b>，请换成经纪人的报价`],
     ['资金回报率', '3.5% 税后', `5 年期国债收益率 ${fmt(R.gilt5y, 2)}%（税前）；按 20% 税率约 3.7%，40% 税率约 2.8%。若你的钱本来就会投资风险资产，回报率应更高，买的吸引力随之下降`],
-    ['房价增长', '2% / 年', `伦敦公寓过去 10 年名义年均 ${sg(cagr(D.london.flat, 120), 1)}%，20 年 ${sg(cagr(D.london.flat, 240), 1)}%，30 年 ${sg(cagr(D.london.flat, 360), 1)}%（UK HPI）。市场雷达对全伦敦未来 12 个月给的是中位 +2.5%`],
+    ['房价增长', '0% / 年（你的片区）', `伦敦公寓过去 10 年名义年均 ${sg(cagr(D.london.flat, 120), 1)}%，20 年 ${sg(cagr(D.london.flat, 240), 1)}%，30 年 ${sg(cagr(D.london.flat, 360), 1)}%（UK HPI）。市场雷达对全伦敦未来 12 个月给的是中位 +2.5%`],
     ['租金增长', '3% / 年', `ONS 私人租金指数：伦敦 2005 年起年均约 ${sg(cagr(D.london.rent, 12 * 20), 1)}%，最近 10 年 ${sg(cagr(D.london.rent, 120), 1)}%；市场雷达 2e 对未来给出 0–5% 的区间`],
     ['同类公寓月租', '£2,000', '没有公开的新签约租金数据。ONS 的租金是整个出租存量的平均，比新租约低。<b>请用真实挂牌价</b>'],
     ['印花税', 'SDLT 标准税率；首置：30 万以内 0%、30–50 万 5%；有其他住宅 +5%；非税务居民 +2%', '<a href="https://www.gov.uk/stamp-duty-land-tax/residential-property-rates" style="color:var(--blue)">gov.uk 印花税</a>；2025 年 4 月起的税率。首置减免要求<b>全球范围</b>从未拥有住宅，如果你在香港有房，不符合'],
@@ -321,20 +355,22 @@ function tables(){
 
 function init(){
   $('bor').innerHTML = '<option value="">全伦敦（一居室均值）</option>' + D.boroughs.map(b => `<option value="${b.code}">${b.name}（一居室 £${fmt(b.rent1)}）</option>`).join('');
-  $('bor').addEventListener('change', () => { const b = D.boroughs.find(b => b.code === $('bor').value); const r1 = b ? b.rent1 : D.boroughs.reduce((s, q) => s + q.rent1, 0) / D.boroughs.length; $('rent0').value = Math.round(r1 / 50) * 50; draw(); });
+  $('bor').addEventListener('change', () => { const b = D.boroughs.find(b => b.code === $('bor').value); const r1 = b ? b.rent1 : D.boroughs.reduce((s, q) => s + q.rent1, 0) / D.boroughs.length; $('rent0').value = Math.round(r1 * (1 + +$('uplift').value / 100) / 50) * 50; draw(); });
+  $('uplift').addEventListener('change', () => $('bor').dispatchEvent(new Event('change')));
   const L = D.london; const rr = ltvRate(); $('rFix').value = rr.toFixed(2); $('rAfter').value = rr.toFixed(2);
   const td = typeDefaults('resale'); $('scp').value = td.scp; $('ground').value = td.ground; $('maint').value = td.maint;
-  $('Pn').value = 500000; $('Pr').value = 500000;
+  $('bor').value = 'E09000003'; $('bor').dispatchEvent(new Event('change'));
+  $('Pn').value = 366600; $('Pr').value = 330000;
   const ghh = cagr(L.flat, 120);
-  $('scen').innerHTML = [['悲观：房价 −2%、租金 +1%', -2, 1], ['平淡：房价 0%、租金 +2%', 0, 2], ['基准：房价 +2%、租金 +3%', 2, 3], ['乐观：房价 +5%、租金 +4.5%', 5, 4.5]].map(([t, a, b]) => `<span class="chip" data-gh="${a}" data-gr="${b}">${t}</span>`).join('')
+  $('scen').innerHTML = [['悲观：房价 −3%、租金 +1%', -3, 1], ['基准：房价 0%、租金 +3%', 0, 3], ['温和：房价 +2%、租金 +3%', 2, 3], ['乐观：房价 +5%、租金 +4.5%', 5, 4.5]].map(([t, a, b]) => `<span class="chip" data-gh="${a}" data-gr="${b}">${t}</span>`).join('')
     + `<span class="note" style="margin:0 0 0 6px">参考：伦敦公寓过去 10 年 ${sg(ghh, 1)}%/年</span>`;
   for (const c of document.querySelectorAll('.chip')) c.addEventListener('click', () => { $('gh').value = c.dataset.gh; $('gr').value = c.dataset.gr; draw(); });
   $('type').addEventListener('change', () => { const d = typeDefaults($('type').value); $('scp').value = d.scp; $('ground').value = d.ground; $('maint').value = d.maint; draw(); });
-  for (const id of ['dep', 'fix']) $(id).addEventListener('change', () => { const v = ltvRate().toFixed(2); $('rFix').value = v; if (id === 'fix' || true) $('rAfter').value = v; draw(); });
+  for (const id of ['depG', 'P', 'fix']) $(id).addEventListener('change', () => { const v = ltvRate().toFixed(2); $('rFix').value = v; $('rAfter').value = v; draw(); });
   $('after').addEventListener('change', () => { $('Hwrap').style.display = $('after').value === 'let' ? '' : 'none'; draw(); });
   $('Hwrap').style.display = 'none';
-  for (const el of document.querySelectorAll('input, select')) if (!['dep', 'fix', 'bor', 'type', 'after'].includes(el.id)) el.addEventListener('input', draw);
-  tables(); draw();
+  for (const el of document.querySelectorAll('input, select')) if (!['depG', 'fix', 'bor', 'type', 'after', 'uplift'].includes(el.id)) el.addEventListener('input', draw);
+  markets(); tables(); draw();
   let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(draw, 150); });
 }
 fetch('rentbuy.json').then(r => r.json()).then(d => { D = d; init(); });
