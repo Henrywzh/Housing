@@ -34,9 +34,12 @@ function simulate(x, path) {
   let bal = L0, pay = pmt(L0, x.rFix, x.term * 12), D = 0, Rdep = x.rent0 * 12 * 5 / 52;
   const T = {rent: 0, moves: 0, interest: 0, running: 0, tax: 0, rentIn: 0};
   const fixM = Math.round(x.fix * 12);
+  let lastR = x.rFix;
   for (let m = 1; m <= M; m++) {
-    const r = m <= fixM ? x.rFix : x.rAfter;
-    if (m === fixM + 1) pay = pmt(bal, x.rAfter, x.term * 12 - fixM);
+    // the rate: the fix, then the follow-on rate; once let out, the buy-to-let rate if one is given (the lender must consent to letting)
+    let r = m <= fixM ? x.rFix : x.rAfter;
+    if (m > M1 && x.rLet != null) r = x.rLet;
+    if (r !== lastR) { pay = pmt(bal, r, x.term * 12 - (m - 1)); lastR = r; }
     const interest = bal * r / 1200; let princ = pay - interest; if (princ > bal) princ = bal;
     bal -= princ; const payM = interest + princ; T.interest += interest;
     const V = x.P * pp[m], sc = x.sc0 * Math.pow(1 + x.scg / 100, Math.floor((m - 1) / 12)) / 12;

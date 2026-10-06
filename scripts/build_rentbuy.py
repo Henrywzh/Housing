@@ -108,6 +108,14 @@ DEV_NOTES = {
 }
 
 
+# Gross yields that developers' agents advertise to investors. Marketing figures: read them as the top of the plausible range.
+# name -> (yield %, who said it, when, link). Only two were found; the other developers' pages give none.
+DEV_YIELD = {
+    "Eastman Village": (6.0, "Benham & Reeves：「6% 毛收益率租金保证，12 个月，自竣工起」（中介自己出的保证，不是独立估值；另一处旧资料写一居室租金最高 £1,300/月、收益率最高 6.7%，两者对不上）", "页面标注 2026-10", "https://www.benhams.com/new-homes/eastman-village-london/"),
+    "Hendon Waterside": (6.4, "Benham & Reeves 与 Foxtons 的预估一居室收益率（Barratt 官网注明：基于至少两份独立估值，不保证）", "2023-11", "https://www.barratthomes.co.uk/new-homes/dev000147-hendon-waterside/"),
+}
+
+
 def station_areas(boroughs, named):
     """Resale prices of flats in buildings that were first sold new in 2013 or later (at most ~13 years old), by nearest station.
     Price Paid has no floor area, so the lower quartile of all flats in those buildings stands in for a one-bed.
@@ -187,7 +195,7 @@ def live_developments(boroughs):
                 ones.append({"bld": p_.get("bld"), "beds": p_["beds"], "price": p_["price"], "floor": p_.get("floor"), "flag": flag})
         out.append({"name": x["name"], "dev": x["dev"], "url": x["url"], "from": x["from"], "summary": x.get("summary"), "ready": x.get("ready"), "borough": name, "rent1_ons": rent1.get((name or "").lower()),
                     "gp_min": (x.get("gp") or {}).get("min"), "changes": (x.get("gp") or {}).get("changes"), "plots": ones, "has_plots": bool(x.get("plots")),
-                    "nu": [n_[0] if isinstance(n_, list) else n_ for n_ in (x.get("nu") or [])], "fetched": dv["fetched"], "note": DEV_NOTES.get(x["name"]),
+                    "nu": [n_[0] if isinstance(n_, list) else n_ for n_ in (x.get("nu") or [])], "fetched": dv["fetched"], "note": DEV_NOTES.get(x["name"]), "mkt_yield": DEV_YIELD.get(x["name"]),
                     "sup": {k: (x.get("sup") or {}).get(k) for k in ("r", "n3", "n3p", "hh")}})
     return sorted(out, key=lambda a: a["from"])
 
