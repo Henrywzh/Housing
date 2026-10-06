@@ -15,7 +15,7 @@ What it does, in order, and what each is for:
   4. dataset   the borough price + rent panel (build_dataset.py)
   5. trend     the price-trend page (build_site.py)
   6. radar     the penalty / valuation experiments, then backtest, forecast and the radar page
-               (experiments_radar.py, experiments_simple.py, experiments_rent.py, build_radar.py, radar_page.py). The radar still runs if the
+               (experiments_radar.py, experiments_simple.py, experiments_rent.py, fetch_demand.py, experiments_rent_panel.py, build_radar.py, radar_page.py). The radar still runs if the
                experiments fail; it then shows the last ones.
   with --ppd:   fetch_ppd, build_ppd_aggregates, build_ppd_agg, build_sector_agg, build_schemes first
   with --devs:  Barratt and the other developers, then TfL times to the three workplaces
@@ -137,6 +137,8 @@ def plan(a):
           Step("experiments", script("experiments_radar.py"), needs=["dataset", "macro"], note="penalty + valuation tests (read by the radar)"),
           Step("simple", script("experiments_simple.py"), needs=["dataset", "macro"], note="simple models, locked holdout, quantile regression"),
           Step("rent", script("experiments_rent.py"), needs=["dataset", "macro"], note="London rent forecast: same tests as the price model"),
+          Step("demand", script("fetch_demand.py"), note="population, pay, completions, migration, visas, landlord claims"),
+          Step("rent_panel", script("experiments_rent_panel.py"), needs=["dataset", "macro", "demand"], note="supply-demand view: borough panel and London annual"),
           Step("radar", script("build_radar.py"), needs=["dataset", "macro"], note="backtest + forecast"),
           Step("radar_page", script("radar_page.py"), needs=["radar"])]
     if a.devs or a.all:

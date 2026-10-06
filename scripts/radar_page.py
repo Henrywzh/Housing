@@ -138,6 +138,24 @@ th{font-weight:600;color:var(--muted);font-size:11.5px}
 <p class="note" id="rt_q_n"></p>
 </div>
 
+<div class="card" id="rsd">
+<h2>2e · 供需视角：移民与签证、买房 vs 租房、房东退出</h2>
+<p class="sub">2d 里的动量只是「惯性」，它不能告诉你转折点。这一节换成因果的问法：谁在来、谁在走、买房和租房哪个划算、房东在不在卖。<b>这些关系的样本都很短（伦敦整体只有 13 个年度），所以只当作一个独立的视角，不当作预测机器。</b></p>
+<div class="grid" id="sd_tiles"></div>
+<div class="cols" style="margin-top:10px">
+ <div><h3 style="margin-top:0">① 需求冲击：伦敦国际净迁入 → 之后一年的租金涨幅</h3><canvas id="sd_sc" height="250"></canvas><p class="note" id="sd_sc_n"></p></div>
+ <div><h3 style="margin-top:0">各个供需变量，一年一年地留一年出来检验（伦敦整体）</h3><div class="scroll"><table id="sd_loo"></table></div><p class="note" id="sd_loo_n"></p></div>
+</div>
+<div class="cols" style="margin-top:10px">
+ <div><h3>② 签证申请：未来几个月来多少人（全国，月度，2022 年起）</h3><canvas id="sd_visa" height="200"></canvas><p class="note" id="sd_visa_n"></p></div>
+ <div><h3>③ 买房 vs 租房：同一套公寓，75% 贷款的月供 ÷ 月租</h3><canvas id="sd_rb" height="200"></canvas><p class="note" id="sd_rb_n"></p></div>
+</div>
+<h3>④ 房东退出：房东诉讼（Section 21 加普通房东诉讼）每季度，伦敦</h3>
+<canvas id="sd_ll" height="150"></canvas><p class="note" id="sd_ll_n"></p>
+<h3>⑤ 33 个区做面板：供给和需求能不能解释哪个区租金涨得更快？</h3>
+<div class="scroll"><table id="sd_panel"></table></div><p class="note" id="sd_panel_n"></p>
+</div>
+
 <div class="card">
 <h2>3 · 什么时候买：利率、季节和价格一起算</h2>
 <p class="sub">按揭利率取央行的 2 年期固定（75% LTV）当前水平，之后每个月按<b>掉期远期曲线</b>（市场对未来利率的定价）推算；价格用上面模型的区间，再叠加季节因素。</p>
@@ -185,6 +203,7 @@ th{font-weight:600;color:var(--muted);font-size:11.5px}
 <h2>5 · 数据与局限</h2>
 <div class="warn"><b>预测的天花板。</b>没有一个模型在选择期（2005–2017）和锁住的留出期（2019 年起）都显著赢过「和去年一样」。选中的简单模型在前一个时期明显更好，后一个时期反而更差（见 2b）：这些指标在拐点（2008、2022）有用，在平稳期没有额外信息。区间预测比点预测靠谱一些——它在两个时期都比「只看历史分布」好，80% 区间覆盖率接近 80%，但中间 50% 部分偏窄。</div>
 <div class="warn"><b>租金预测比房价预测更不可靠。</b>只有约 19 个互相独立的 12 个月结果，最近一次大波动（2023–25 年同比冲到 11%）在之前的训练数据里没有先例；分位数回归的 80% 区间在留出期只装住了约四成结果（见 2d）。选中的「近三个月年化」在两个时期都小幅好于「和去年一样」，但差异不显著，而且是 23 个模型里挑出来的。ONS 最近几个月的租金会被修订，近三个月涨速因此最容易变。</div>
+<div class="warn"><b>供需视角的样本太短。</b>伦敦整体只有 13 个年度的迁入和租金，其中 2023–25 年是同一次冲击；区级面板（32 个区 × 10 年）样本内能看到迁入的作用，样本外排序预测约等于零。供需读法对 2026 年的预测已经被前 8 个月的实际租金反驳了一部分（2e）。没有数据能回测《租客权益法》的影响。</div>
 <div class="warn"><b>最新的数据都是临时的。</b>房价指数滞后约三个月，最近几个月的成交会被上修；按揭批贷和 Nationwide 比官方早，但不是伦敦专属（伦敦以外的全国数据）。RICS 的伦敦分项只以图表发布，这里只能读到文字部分。</div>
 <div class="warn"><b>利率对房价的传导无法从历史里干净地估出来。</b>利率和房价都受经济状况同时推动，直接回归得出的符号是反的。所以情景里的「传导比例」是你设定的假设，而不是估计值；上面的例子（2021–23 年利率暴涨，可借额骤降，伦敦名义房价几乎没动）说明实际传导往往很小，但那一次通胀也很高。</div>
 <div class="warn"><b>没有挂牌量和成交周期。</b>Land Registry 不记录，Rightmove、Zoopla 要买授权，抓取违反条款，所以这里没有。</div>
@@ -409,7 +428,7 @@ function sources(){
   const ap = c.approvals ? (c.approvals.chg12 < 0 ? `按揭批贷同比减少 ${fmt(-c.approvals.chg12 / (c.approvals.value - c.approvals.chg12) * 100, 0)}%` : `按揭批贷同比增加 ${fmt(c.approvals.chg12 / (c.approvals.value - c.approvals.chg12) * 100, 0)}%`) : '';
   const nw = c.nw_sa ? `Nationwide 近三个月 ${sg(c.nw_sa.chg3 / c.nw_sa.value * 100, 1)}%` : '';
   const beat = T[S.selection.chosen].rmse_hold < T['same as last year'].rmse_hold;
-  $('oneline').innerHTML = `<b>一句话：</b>2 年固定按揭利率 ${fmt(R.mort_now, 2)}%，${rateWord}；${ap}；${nw}。简单模型对未来 12 个月伦敦房价的中位预测是 <b>${sg(q['0.5'], 0)}%</b>，80% 区间 ${sg(q['0.1'], 0)}% 到 ${sg(q['0.9'], 0)}%；旧的 8 项模型是 ${sg(f.p50, 0)}%。各种读法的中位数相差好几个百分点，${beat ? '' : '而且在 2019 年以来的留出样本里，没有任何模型显著赢过「和去年一样」，'}所以更该看区间而不是中位数。租金同比 ${sg(R.london.rent_yoy, 1)}%${R.rent && R.rent.now ? `，未来 12 个月租金中位预测 <b>${sg(R.rent.now.quantiles['0.5'], 0)}%</b>（区间 ${sg(R.rent.now.quantiles['0.1'], 0)}% 到 ${sg(R.rent.now.quantiles['0.9'], 0)}%，偏窄）` : ''}，公寓毛收益率约 ${fmt(R.london.yield_flat, 1)}%。`;
+  $('oneline').innerHTML = `<b>一句话：</b>2 年固定按揭利率 ${fmt(R.mort_now, 2)}%，${rateWord}；${ap}；${nw}。简单模型对未来 12 个月伦敦房价的中位预测是 <b>${sg(q['0.5'], 0)}%</b>，80% 区间 ${sg(q['0.1'], 0)}% 到 ${sg(q['0.9'], 0)}%；旧的 8 项模型是 ${sg(f.p50, 0)}%。各种读法的中位数相差好几个百分点，${beat ? '' : '而且在 2019 年以来的留出样本里，没有任何模型显著赢过「和去年一样」，'}所以更该看区间而不是中位数。租金同比 ${sg(R.london.rent_yoy, 1)}%${R.rent && R.rent.now ? `，未来 12 个月租金中位预测 <b>${sg(R.rent.now.quantiles['0.5'], 0)}%</b>（区间 ${sg(R.rent.now.quantiles['0.1'], 0)}% 到 ${sg(R.rent.now.quantiles['0.9'], 0)}%，偏窄）；供需视角（迁入骤降）读出 ${R.rent_panel ? sg(R.rent_panel.london.mig_fit.now, 0) + '%' : '—'}，但 2026 年前 8 个月实际已涨 ${R.rent_panel ? sg(R.rent_panel.live.ytd, 1) + '%' : '—'}（见 2e）` : ''}，公寓毛收益率约 ${fmt(R.london.yield_flat, 1)}%。`;
 }
 
 function experiments(){
@@ -509,9 +528,82 @@ function cpiNote(){
     + `原因看上表：2010–17 年通胀在 0% 到 5% 之间来回，租金涨幅和它关系很弱；2021–22 年通胀冲到 11%，租金一年后跟着涨，这一次就把整个留出期的成绩撑起来了。<b>一次通胀冲击不足以证明稳定的规律</b>，我不会因为留出期好看就改选它（那等于用测试集选模型）。`
     + `<br>现在各种读法对未来 12 个月租金的点预测：${alts}。CPI 现在只有 ${fmt(X.now_inputs.cpi12, 1)}%，所以带 CPI 的模型比「看最近三个月」低 ${fmt(Math.min(...cp.map(v => a['only rmom3'] - v)), 1)}–${fmt(Math.max(...cp.map(v => a['only rmom3'] - v)), 1)} 个点——<b>租金涨幅的读法大约在 ${sg(Math.min(...Object.values(a)), 0)}% 到 ${sg(Math.max(...Object.values(a)), 0)}% 之间</b>，主读法 ${sg(X.now.quantiles['0.5'], 1)}% 在偏高一侧。`;
 }
+function sdChart(){
+  const P = R.rent_panel; if (!P){ $('rsd').hidden = true; return; }
+  const La = P.london, F = La.mig_fit, X = R.rent, M = La.models;
+  const ytd = (() => { const h = X.history; return null; })();
+  // ---- tiles
+  const rq = X && X.now ? X.now.quantiles : null, a = X && X.alt_now ? X.alt_now : {};
+  const cpiR = ['momentum + CPI', 'momentum + earnings + CPI'].map(k => a[k]).filter(v => v != null);
+  $('sd_tiles').innerHTML = `<div class="tile"><div class="l">读法 1 · 惯性（近三个月涨速）</div><div class="v">${rq ? sg(rq['0.5'], 1) + '%' : '—'}</div><div class="d">2d 的主读法；区间太窄</div></div>
+    <div class="tile"><div class="l">读法 2 · 通胀（CPI 模型）</div><div class="v">${cpiR.length ? sg(Math.min(...cpiR), 1) + '% … ' + sg(Math.max(...cpiR), 1) + '%' : '—'}</div><div class="d">留出期最好，选择期更差</div></div>
+    <div class="tile"><div class="l">读法 3 · 供需（国际净迁入）</div><div class="v">${sg(F.now, 1)}%</div><div class="d">每千人净迁入 ${fmt(F.now_mig, 1)}，是 2020 年以来最低；留一年检验的误差范围 ±${fmt(1.28 * F.rmse, 1)}（${sg(F.lo, 0)}% 到 ${sg(F.hi, 0)}%）</div></div>
+    <div class="tile"><div class="l">实时检验 · 2026 年至今</div><div class="v">${sg(P.live.ytd, 1)}%</div><div class="d">${P.live.from} → ${P.live.to}（${P.live.months} 个月，年化 ${sg(P.live.ann, 1)}%）。供需读法预测整个 2026 年约 ${sg(F.now, 1)}%：<b>已经偏低</b></div></div>`;
+  // ---- scatter
+  const {g, w, h} = canvas('sd_sc'), mg = {l: 38, r: 12, t: 12, b: 28}, pr = F.pairs;
+  const xs = pr.map(p => p.mig).concat([F.now_mig]), ys = pr.map(p => p.g).concat([F.now]);
+  const x0 = 0, x1 = Math.ceil(Math.max(...xs) / 5) * 5, y0 = Math.floor(Math.min(...ys, -2) / 2) * 2, y1 = Math.ceil(Math.max(...ys) / 2) * 2;
+  axes(g, w, h, mg, x0, x1, y0, y1, v => Math.round(v), v => v + '%', 5, (y1 - y0) / 2);
+  const X_ = v => mg.l + (v - x0) / (x1 - x0) * (w - mg.l - mg.r), Y_ = v => h - mg.b - (v - y0) / (y1 - y0) * (h - mg.t - mg.b);
+  g.strokeStyle = css('--ink-2'); g.lineWidth = 1.5; g.beginPath(); g.moveTo(X_(x0), Y_(F.intercept + F.slope * x0)); g.lineTo(X_(x1), Y_(F.intercept + F.slope * x1)); g.stroke();
+  g.strokeStyle = css('--muted'); g.setLineDash([4, 3]); g.beginPath(); g.moveTo(X_(x0), Y_(F.intercept_ex + F.slope_ex * x0)); g.lineTo(X_(x1), Y_(F.intercept_ex + F.slope_ex * x1)); g.stroke(); g.setLineDash([]);
+  pr.forEach(p => { const hot = p.year >= 2023; g.fillStyle = hot ? css('--amber') : css('--blue'); g.beginPath(); g.arc(X_(p.mig), Y_(p.g), 4.5, 0, 6.283); g.fill();
+    g.fillStyle = css('--ink-2'); g.textAlign = 'left'; g.fillText(String(p.year), X_(p.mig) + 6, Y_(p.g) + 3); });
+  g.fillStyle = css('--neg'); g.beginPath(); g.moveTo(X_(F.now_mig), Y_(F.now) - 7); g.lineTo(X_(F.now_mig) + 6, Y_(F.now) + 5); g.lineTo(X_(F.now_mig) - 6, Y_(F.now) + 5); g.fill();
+  g.textAlign = 'left'; g.fillText('现在', X_(F.now_mig) + 8, Y_(F.now) + 16);
+  g.textAlign = 'center'; g.fillStyle = css('--muted'); g.fillText('伦敦每千人国际净迁入（上一年 7 月前的一年）', w / 2, h - 4);
+  $('sd_sc_n').innerHTML = `每个点是一年（标的是租金涨幅所在的年份，横轴是它前一年的迁入）。<b>相关 ${fmt(F.corr, 2)}（${F.n} 个年度）：</b>2020 年迁入降到 4.3，下一年租金 ${sg(P.london.table.find(t => t.year === 2021).g, 1)}%；2023 年迁入冲到 26.4，下一年租金 +10.8%；最近一年（到 2025 年 6 月）又掉到 ${fmt(F.now_mig, 1)}。`
+    + `<b>要小心：</b>橙色的 2023–25 三个点撑起了大部分相关；去掉它们，相关只有 ${fmt(F.corr_ex_2023_25, 2)}（虚线），读数变成 ${sg(F.now_ex, 1)}%。这是同一次冲击（疫后重开 + 学生和工签放开），不是三次独立的证据。`;
+  // ---- leave-one-out table
+  const keys = Object.keys(M);
+  $('sd_loo').innerHTML = '<tr><th>变量（前一年的值）</th><th>年数</th><th>留一年检验误差</th><th>「和上一年一样」</th></tr>'
+    + keys.map(k => { const v = M[k], win = v.rmse < v.naive - 0.3; return `<tr${k === '国际净迁入' ? ' style="font-weight:600"' : ''}><td>${k}</td><td>${v.n}</td><td style="color:${win ? 'var(--pos)' : 'var(--neg)'}">${fmt(v.rmse, 2)}</td><td>${fmt(v.naive, 2)}</td></tr>`; }).join('');
+  $('sd_loo_n').innerHTML = `做法：每次拿掉一年，用剩下的年份拟合，预测被拿掉的那一年。<b>只有国际净迁入赢过「和上一年一样」</b>（${fmt(M['国际净迁入'].rmse, 2)} 对 ${fmt(M['国际净迁入'].naive, 2)}）；新增住房、房东诉讼、月供÷租金单独用都没有信息，和迁入一起用也没有变好。`
+    + `这里最该警惕的是<b>只有 13 个年度，而且其中三个来自同一次冲击</b>：它不是一个可靠的模型，是一条需要被继续检验的假设——而下一格的实时检验已经在反驳它。`;
+  // ---- visa
+  const V = La.visa, vm = V.months, wk = V.work12, st = V.study12, i0 = wk.findIndex(v => v != null);
+  const {g: g2, w: w2, h: h2} = canvas('sd_visa'), m2 = {l: 40, r: 10, t: 22, b: 22}, n2 = vm.length - i0;
+  const idx = arr => arr.slice(i0).map(v => v / arr[i0] * 100), a1 = idx(wk), a2 = idx(st), hi2 = Math.ceil(Math.max(...a1, ...a2) / 20) * 20;
+  axes(g2, w2, h2, m2, 0, n2 - 1, 0, hi2, v => (vm[i0 + Math.round(v)] || '').slice(0, 4), v => v, 4, 4);
+  [[a1, css('--amber'), '技术移民 + 医护（12 月累计申请）'], [a2, css('--blue'), '留学（12 月累计申请）']].forEach(([arr, col, t], k) => { g2.strokeStyle = col; g2.lineWidth = 2; g2.beginPath();
+    arr.forEach((v, i) => { const x = m2.l + i / (n2 - 1) * (w2 - m2.l - m2.r), y = h2 - m2.b - v / hi2 * (h2 - m2.t - m2.b); i ? g2.lineTo(x, y) : g2.moveTo(x, y); }); g2.stroke(); g2.fillStyle = col; g2.textAlign = 'left'; g2.fillText('— ' + t, m2.l + 4 + k * 230, 12); });
+  $('sd_visa_n').innerHTML = `以 ${vm[i0]} 的 12 个月累计 = 100。到 ${V.last}：工作类 ${Math.round(a1[a1.length - 1])}（累计 ${fmt(wk[wk.length - 1] / 1000, 0)} 千份），留学 ${Math.round(a2[a2.length - 1])}（${fmt(st[st.length - 1] / 1000, 0)} 千份）。<b>申请比入境早几个月，所以它先于迁入数据</b>。工作类下降很大，留学小得多。`
+    + `<b>限制：</b>这是全国数据，没有伦敦的分项（伦敦吸纳了其中很大一部分，但我这里没有可靠的比例）；只有 4.5 年，不能拿来回测租金；申请不等于入境；家属、英国公民回流和欧盟迁入不在其中。`;
+  // ---- rent vs buy
+  const RB = La.ratio_series, {g: g3, w: w3, h: h3} = canvas('sd_rb'), m3 = {l: 40, r: 10, t: 14, b: 22}, lo3 = 0.7, hi3 = Math.ceil(Math.max(...RB.map(r => r.v)) * 10) / 10;
+  axes(g3, w3, h3, m3, 0, RB.length - 1, lo3, hi3, v => (RB[Math.round(v)] || {ym: ''}).ym.slice(0, 4), v => v.toFixed(1), 4, 4);
+  const Y3 = v => h3 - m3.b - (v - lo3) / (hi3 - lo3) * (h3 - m3.t - m3.b);
+  g3.strokeStyle = css('--ink'); g3.setLineDash([4, 3]); g3.beginPath(); g3.moveTo(m3.l, Y3(1)); g3.lineTo(w3 - m3.r, Y3(1)); g3.stroke(); g3.setLineDash([]);
+  g3.strokeStyle = css('--blue'); g3.lineWidth = 2; g3.beginPath(); RB.forEach((r, i) => { const x = m3.l + i / (RB.length - 1) * (w3 - m3.l - m3.r); i ? g3.lineTo(x, Y3(r.v)) : g3.moveTo(x, Y3(r.v)); }); g3.stroke();
+  g3.fillStyle = css('--muted'); g3.textAlign = 'right'; g3.fillText('1.0 = 月供等于月租', w3 - m3.r, Y3(1) - 4);
+  const pk = RB.reduce((a, b) => b.v > a.v ? b : a);
+  $('sd_rb_n').innerHTML = `现在 ${fmt(La.ratio_now, 2)}（${La.ratio_month}）。2015–2021 年一直在 0.85–0.9；利率冲高时到 ${fmt(pk.v, 2)}（${pk.ym}）：买房比租房贵 30%，想买的人被挡在租房里，租金随后涨到 11%。现在回到 0.9 附近，<b>买房重新比租房便宜</b>，推动一部分租客去买、缓解租房需求。`
+    + `<b>但这没有给出可靠的预测：</b>月供÷租金单独用的留一年检验误差是 ${fmt(M['买房 vs 租房（月供÷租金）'].rmse, 2)}，不比「和上一年一样」好（${fmt(M['买房 vs 租房（月供÷租金）'].naive, 2)}）。它没算首付（买房的真正门槛）、物业费、印花税和失业风险，所以只能作为方向参考。`;
+  // ---- landlord claims
+  const CQ = La.claims_q, {g: g4, w: w4, h: h4} = canvas('sd_ll'), m4 = {l: 44, r: 10, t: 12, b: 22}, mx4 = Math.ceil(Math.max(...CQ.map(c => c.v)) / 2000) * 2000, bw4 = (w4 - m4.l - m4.r) / CQ.length;
+  axes(g4, w4, h4, m4, 0, CQ.length, 0, mx4, v => { const c = CQ[Math.min(CQ.length - 1, Math.floor(v))]; return c ? c.y : ''; }, v => fmt(v / 1000, 0) + 'k', 8, 4);
+  CQ.forEach((c, i) => { g4.fillStyle = (c.y > 2026 || (c.y === 2026)) ? css('--amber') : css('--blue'); g4.globalAlpha = .8; const hh = c.v / mx4 * (h4 - m4.t - m4.b); g4.fillRect(m4.l + i * bw4 + 1, h4 - m4.b - hh, bw4 - 2, hh); g4.globalAlpha = 1; });
+  const lastc = CQ[CQ.length - 1], peak = CQ.reduce((a, b) => b.v > a.v ? b : a), y25 = CQ.filter(c => c.y === 2025).reduce((s_, c) => s_ + c.v, 0), y24 = CQ.filter(c => c.y === 2024).reduce((s_, c) => s_ + c.v, 0);
+  const cq = (y, q) => (CQ.find(c => c.y === y && c.q === q) || {v: null}).v;
+  $('sd_ll_n').innerHTML = `最新 ${lastc.y} ${lastc.q}：${lastc.v.toLocaleString()} 宗，比去年同季（${cq(lastc.y - 1, lastc.q).toLocaleString()}）${sg((lastc.v / cq(lastc.y - 1, lastc.q) - 1) * 100, 0)}%；峰值 ${peak.y} ${peak.q} ${peak.v.toLocaleString()} 宗。2025 全年 ${y25.toLocaleString()}，2024 年 ${y24.toLocaleString()}（${sg((y25 / y24 - 1) * 100, 0)}%）。`
+    + `<b>《租客权益法》（Renters' Rights Act）2025 年 10 月 27 日获御准，2026 年 5 月 1 日生效：</b>Section 21「无理由驱逐」被废除，所有收房都要走 Section 8 并说明法定理由。`
+    + `<b>它对租金的方向没有定论：</b>房东把房卖给自住买家，出租房少一套，但买家如果本来是租客，租房需求也少一个，净效果接近零；卖给另一个房东则没有变化；只有买家不是本地租客（比如外来的）才净减少供给。<b>我没有数据能回测这件事：</b>法律生效才 5 个月，历史上没有同类冲击。房东诉讼也不是退出的度量（有欠租，也有出售），只能当旁证；最新一季同比上升，但幅度在历史波动之内，还不能说明房东在离场。`
+    + `<br><b>没有放进来的：</b>买房出租贷款的月度数据（UK Finance 的版本要付费）、房东出售量（Land Registry 不区分买家身份）。EPC 里的租赁登记数是个好代理，但需要 GOV.UK One Login 登录，这一步需要你自己做。`;
+  // ---- borough panel
+  const pooled1 = P.pooled['fwd1|供需 + 惯性'], pooled2 = P.pooled['fwd2|供需 + 惯性'], names = P.names;
+  $('sd_panel').innerHTML = `<tr><th>变量（区内标准化）</th><th>下一年租金涨幅<br>系数（标准误）</th><th>之后两年<br>系数（标准误）</th></tr>`
+    + pooled1.xs.map((v, i) => { const t1 = pooled1.b[i] / pooled1.se[i], t2 = pooled2.b[i] / pooled2.se[i];
+      return `<tr><td>${names[v]}</td><td${Math.abs(t1) > 2 ? ' style="font-weight:600"' : ''}>${sg(pooled1.b[i], 2)}（${fmt(pooled1.se[i], 2)}）</td><td${Math.abs(t2) > 2 ? ' style="font-weight:600"' : ''}>${sg(pooled2.b[i], 2)}（${fmt(pooled2.se[i], 2)}）</td></tr>`; }).join('')
+    + `<tr style="color:var(--muted)"><td>样本 / R²</td><td>${pooled1.n} 个区年 / ${fmt(pooled1.r2, 2)}</td><td>${pooled2.n} / ${fmt(pooled2.r2, 2)}</td></tr>`;
+  const o1 = P.oos_mean.fwd1, o2 = P.oos_mean.fwd2;
+  $('sd_panel_n').innerHTML = `32 个区（City of London 太小未计入），${P.years[0]}–${P.years[1]}，年份固定效应去掉了全伦敦共同的冲击；粗体 = 系数超过两个标准误。<b>样本内：</b>国际净迁入和国内净迁入对「下一年」租金有正的、显著的影响（迁入多的区租金涨得快），符合需求端的故事；同时<b>过去一年涨得多的区，之后两年反而涨得慢（均值回归）</b>，这是面板里最稳的一条。`
+    + `新增住房、人口增长、房东诉讼都没有显著影响；工资增长对「之后两年」是显著的负数（工资涨得多的区租金反而涨得慢），方向和直觉相反，更像是「富裕区租金已经很高」的均值回归，我不把它当作因果。<b>样本外（用前几年拟合，预测之后某年 32 个区的涨幅排序）：</b>排序相关度的平均值是——国际迁入 ${fmt(o1['只用国际迁入'], 2)}，供需合起来 ${fmt(o1['供需'], 2)}，工资增长 ${fmt(o1['只用工资增长'], 2)}，新增住房 ${fmt(o1['只用新增住房'], 2)}（1 = 完全一致，0 = 毫无关系）。<b>基本等于零：</b>2022 年迁入反转（疫后迁入暴增，租金排序反而不一样）一年就把相关度拉成负的。`
+    + `所以<b>区级的供需变量解释得了一点点，预测不了。</b>地图上我不会放「预期租金增速」图层，因为它的可信度撑不起这个标签。<b>新增住房的系数为零，也不能解读成「建房没用」：</b>建房的地方往往正是需求最旺的地方，两股力在区级互相抵消，这个问题靠一个 10 年的面板解不开。`;
+}
+
 function addM(ym, k){ const [y, m] = ym.split('-').map(Number), t = y * 12 + m - 1 + k; return Math.floor(t / 12) + '-' + String(t % 12 + 1).padStart(2, '0'); }
 
-function draw(){ tiles(); rics(); forecast(); backtest(); experiments(); simple(); rent(); timing(); five(); sources(); }
+function draw(){ tiles(); rics(); forecast(); backtest(); experiments(); simple(); rent(); sdChart(); timing(); five(); sources(); }
 fetch('radar.json').then(r => r.json()).then(d => { R = d; draw();
   for (const id of ['price', 'dep', 'term']) $(id).addEventListener('input', timing);
   for (const id of ['eg', 'r5', 'pt', 'rx']) $(id).addEventListener('input', five);
