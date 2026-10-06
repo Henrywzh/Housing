@@ -27,11 +27,21 @@ BODY = r'''</style></head><body><div class="wrap">
 <div class="warn"><b>最影响结论的是三个数：</b>你看中的那类公寓的真实挂牌月租、你的现金放着能赚多少（首付很大，所以这个数很关键），以及你打算住几年。ONS 的租金指数是整个出租存量的平均，<b>比新签约租金低</b>：Rightmove 2026 年 Q2 伦敦新挂牌平均 £2,791，ONS 同期存量平均 £2,332，差约 20%。默认在 ONS 一居室租金上加 10%（挂牌价会高于实际成交，所以取一半），请换成你实际看到的挂牌价。</div>
 </div>
 
-<div class="card">
-<h2>1 · 你的预算里有什么</h2>
-<p class="sub">伦敦各片区近两年（2024 年起）成交的、<b>33–58 平方米（一居室大小）</b>的公寓，用 Price Paid 配上 EPC 面积（已剔除疑似共享产权）。「二手」是这些新建开发区里的转手房，楼龄基本在 10 年内；「新房」是开发商首次出售。月租 = ONS 该区一居室存量租金 × (1 + 新租约上浮)。通勤是到 Green Park、08:40 到达、门到门的 TfL 时间。<b>只有已有新建大盘的片区在这里，不代表全伦敦。</b></p>
-<div class="scroll"><table id="mk"></table></div>
-<p class="note" id="mk_n"></p>
+<div class="card" id="find">
+<h2>1 · 找房：你点名的片区，和其他选择</h2>
+<p class="sub">三张表：在售的新楼盘（开发商官网）、二手的新公寓（楼龄 13 年内，按地铁站）、老房区（Raynes Park、Streatham、Harrow 等）。最后几列用<b>你下面填的假设</b>现算「住 N 年后，买比租多多少」，改假设表会跟着变。点「用这个」把价格和租金带到下面的计算。月租 = ONS 该区一居室存量租金 × (1 + 新租约上浮)，是<b>区级估算，不是这栋楼的挂牌价</b>。</p>
+<div class="chips" id="findsort"><span class="note" style="margin:0 6px 0 0">表 2、3 排序：</span><span class="chip" data-s="p25">价格低→高</span><span class="chip" data-s="gp">通勤短→长</span><span class="chip" data-s="diff">买比租多→少</span></div>
+<h3>1a · 在售的新楼盘</h3>
+<div class="scroll"><table id="dv"></table></div>
+<p class="note" id="dv_n"></p>
+<h3>1b · 二手的新公寓：楼龄 13 年内的楼，近两年成交，按最近的地铁站</h3>
+<div class="scroll"><table id="ar"></table></div>
+<p class="note" id="ar_n"></p>
+<h3>1c · 老房区：你点名的 Raynes Park、Streatham、Harrow、Hendon、Kidbrooke 周边</h3>
+<div class="scroll"><table id="od"></table></div>
+<p class="note" id="od_n"></p>
+<details><summary>一居室大小（33–58 平方米）的精确成交价：配 EPC 面积，只有已有新建大盘的片区</summary>
+<div class="scroll"><table id="mk"></table></div><p class="note" id="mk_n"></p></details>
 </div>
 
 <div class="card">
@@ -221,7 +231,7 @@ function draw(){
   $('decomp').innerHTML = '<tr><th>项目</th><th>金额</th><th>说明</th></tr>' + rows.map(a => `<tr><td>${a[0]}</td><td>${gbp(a[1])}</td><td style="text-align:left;color:var(--muted)">${a[2]}</td></tr>`).join('')
     + `<tr style="font-weight:600"><td>买房净成本（上面买房各行相加）</td><td>${gbp(buyTot)}</td><td></td></tr><tr style="font-weight:600"><td>租房总成本</td><td>${gbp(c.rent)}</td><td style="text-align:left">差额 ${gk(c.rent - buyTot)} = 买比租多出的钱</td></tr>`;
   $('decomp_n').innerHTML = `这张表把答案拆成「买房多花了什么、少花了什么」。机会成本一行是倒推出来的（把所有现金流的复利合并），所以一定对得上。<b>如果房价增长为 0，买房的主要代价就是利息、费用和占用的资金；靠的是租金上涨和还本。</b>`;
-  hz(x); tornado(x, r); heat(x); win(x, W); nb(x);
+  hz(x); tornado(x, r); heat(x); win(x, W); nb(x); finder();
   $('asof').textContent = '数据到 ' + D.london.flat_to + ' · 利率 ' + D.rates.month;
 }
 
@@ -301,10 +311,68 @@ function nb(x){
 }
 const H0 = x => x.H;
 
+
+let SORT = 'p25';
+// A cheap flat rents for less than the borough's average one-bed, a dear one for more. Across the 32 boroughs the one-bed rent rises with the
+// average flat price with elasticity ~0.58 (r-squared 0.89); the same slope is applied within a borough, bounded to 0.7-1.3 of the borough figure.
+function scaledRent(rent1, price, borough){
+  const b = D.boroughs.find(q => q.name.toLowerCase() === (borough || '').toLowerCase());
+  if (!rent1) return null;
+  const f = b ? Math.max(0.7, Math.min(1.3, Math.pow(price / b.flat_price, D.rent_beta))) : 1;
+  return Math.round(rent1 * f * (1 + +$('uplift').value / 100) / 10) * 10;
+}
+function rowCalc(x, price, rent1, gp, borough){
+  const rent = scaledRent(rent1, price, borough);
+  if (!rent) return {rent: null, y: null, d: null};
+  const xx = {...x, P: price, dep: Math.min(100, +$('depG').value / price * 100), rent0: rent, rFix: ltvRate(), rAfter: ltvRate(), sc0: +$('scp').value * +$('size').value};
+  const r = simulate(xx);
+  return {rent, y: rent * 12 / price * 100, d: r.diff, be: solveGh(xx)};
+}
+function finder(){
+  const x = read(), cap = 390000;
+  const sortFn = (key) => (a, b) => key === 'gp' ? (a.gp_min ?? 999) - (b.gp_min ?? 999) : key === 'diff' ? (b._c.d ?? -1e9) - (a._c.d ?? -1e9) : a.p25 - b.p25;
+  // 1a developments
+  const DV = D.devs.map(d => ({...d})), up = +$('uplift').value / 100;
+  $('dv').innerHTML = '<tr><th>楼盘</th><th>开发商</th><th>区</th><th>起价</th><th>在售一居室 / studio（官网列出的）</th><th>到 Green Park</th><th>周边新房供给</th><th>月租（估）</th><th>毛收益率</th><th>5 年买比租</th><th></th></tr>'
+    + DV.filter(d => d.from <= 460000).map((d, i) => {
+      const open = d.plots.filter(p => !p.flag), price = (open.length ? Math.min(...open.map(p => p.price)) : d.from), c = rowCalc({...x, type: 'new', maint: typeDefaults('new').maint, groundRent: 0, incentive: 0}, price, d.rent1_ons, d.gp_min, d.borough);
+      const plots = d.plots.length ? d.plots.map(p => `<span style="${p.flag ? 'text-decoration:line-through;color:var(--muted)' : ''}">${p.beds === 0 ? 'studio ' : ''}${gbp(p.price)}${p.floor ? ' ' + p.floor + '楼' : ''}${p.flag ? '（非开放市场）' : ''}</span>`).join('、') : (d.has_plots ? '—' : '官网没有列出具体户型');
+      return `<tr><td style="white-space:normal"><a href="${d.url}" style="color:var(--blue)" target="_blank" rel="noopener">${d.name}</a>${d.ready ? '<br><span class="u" style="font-size:11px;color:var(--muted)">' + d.ready + '</span>' : ''}</td><td>${d.dev}</td><td>${d.borough || '—'}</td><td>${gbp(d.from)}${d.has_plots ? '' : '<br><span style="font-size:10.5px;color:var(--muted)">起价未核实</span>'}</td><td style="white-space:normal;text-align:left;font-size:12px">${plots}</td>
+      <td>${d.gp_min ? d.gp_min + ' 分' + (d.changes != null ? '（' + d.changes + ' 换乘）' : '') : '—'}</td><td style="color:${d.sup.r >= 5 ? 'var(--neg)' : 'inherit'}">${d.sup.r == null ? '—' : fmt(d.sup.r, 1) + '%（在途 ' + fmt(d.sup.n3p, 0) + '）'}</td><td>${c.rent ? gbp(c.rent) : '—'}</td><td>${c.y ? fmt(c.y, 1) + '%' : '—'}</td><td style="font-weight:600;color:${c.d == null ? 'inherit' : c.d >= 0 ? 'var(--pos)' : 'var(--neg)'}">${c.d == null ? '—' : gk(c.d)}</td>
+      <td><span class="chip" data-k="dv" data-i="${D.devs.indexOf(D.devs.find(q => q.name === d.name))}">用这个</span></td></tr>`
+      + (d.note ? `<tr><td colspan="11" style="text-align:left;white-space:normal;font-size:12px;color:var(--ink-2);padding-top:0;border-bottom:1px solid var(--rule)">└ ${d.note}</td></tr>` : ''); }).join('');
+  $('dv_n').innerHTML = `开发商官网，抓取于 ${D.devs[0].fetched}。<b>小心「起价」：</b>起价常常是最小的户型、共有产权或折扣销售（Eastman Village 的 £271–280k 就是 Discount Market Sale，我划掉了），不一定你能买。有注释的行是我在 2026-10-06 逐个读过官网的；没有注释的没有读过。官网基本都不列服务费和租期，<b>买之前必须向开发商要</b>（页面里服务费用的是默认假设）。`
+    + `<b>周边新房供给</b> = 1 公里内近 3 年新房成交占现有家庭数的百分比，括号是在途的套数（棕地登记）：红色 ≥ 5% 表示周边还在大量新增同类房，二手价和租金承压（Kidbrooke、Hendon、Hayes 偏高；Streatham、Raynes Park、Sterling Place 附近很低）。`
+    + `「5 年买比租」按你填的假设和<b>新房首次转手折价</b>算；Barratt 才有逐套价格，其他开发商只有起价，用起价算，偏乐观。`;
+  // 1b station areas
+  const AR = D.areas.filter(a => a.p25 >= 220000 && a.p25 <= 440000 && (a.gp_min == null || a.gp_min <= 60) && a.n >= 10).map(a => ({...a, _c: rowCalc({...x, type: 'resale'}, Math.round(a.p25 / 5000) * 5000, a.rent1_ons, a.gp_min, a.district)})).sort(sortFn(SORT));
+  $('ar').innerHTML = '<tr><th>地铁站</th><th>区</th><th>Zone</th><th>楼 / 成交</th><th>价格 25% 分位</th><th>中位</th><th>同户转手年化</th><th>到 Green Park</th><th>月租（估）</th><th>毛收益率</th><th>5 年买比租</th><th></th></tr>'
+    + AR.map(a => `<tr style="${a.p25 <= 330000 ? '' : a.p25 <= cap ? '' : 'opacity:.6'}"><td>${a.station}</td><td>${a.district}</td><td>${a.zone}</td><td>${a.buildings} / ${a.n}</td><td style="font-weight:${a.p25 <= cap ? 600 : 400}">${gbp(a.p25)}</td><td>${gbp(a.med)}</td><td>${a.ann == null ? '—' : sg(a.ann, 1) + '%（' + a.pairs + '）'}</td><td>${a.gp_min ? fmt(a.gp_min, 0) + ' 分' : '—'}</td>
+      <td>${a._c.rent ? gbp(a._c.rent) : '—'}</td><td>${a._c.y ? fmt(a._c.y, 1) + '%' : '—'}</td><td style="font-weight:600;color:${a._c.d == null ? 'inherit' : a._c.d >= 0 ? 'var(--pos)' : 'var(--neg)'}">${a._c.d == null ? '—' : gk(a._c.d)}</td><td><span class="chip" data-k="ar" data-i="${D.areas.indexOf(D.areas.find(q => q.station === a.station))}">用这个</span></td></tr>`).join('');
+  $('ar_n').innerHTML = `${AR.length} 个站（25% 分位 £220–440k、到 Green Park ≤ 60 分、近两年二手成交 ≥ 25 笔，或你点名的站）。25% 分位低于 £220k 的站没列：那多半是共有产权的份额成交，价格不是整套房的价格。价格是<b>楼龄 13 年内的楼里所有户型的二手成交</b>：Price Paid 没有面积，25% 分位大致是一居室或小户型的价格，不是一居室的精确价。`
+    + `<b>同户转手年化</b>是同一套房前后两次二手成交（2016 年起的前一次、2023 年起的后一次）的年化涨幅中位数，括号里是配对数；少于 15 对不显示。凡是有数据的，都在 −3% 到 +0.5% 之间：<b>这类楼的二手价这些年基本没涨</b>。`
+    + `租金 = 区一居室均值按价格缩放：同一区里便宜的楼租金也低（全伦敦各区的一居室租金随房价的弹性是 0.58）。`;
+  // 1c older stock
+  const OD = D.older.map(o => ({...o, gp_min: o.gp_min, _c: rowCalc({...x, type: 'resale'}, Math.round(o.p25 / 5000) * 5000, o.rent1_ons, o.gp_min, o.district)})).sort(sortFn(SORT));
+  $('od').innerHTML = '<tr><th>片区</th><th>区</th><th>近两年公寓成交</th><th>25% 分位</th><th>中位</th><th>其中新楼</th><th>到 Green Park</th><th>月租（估）</th><th>毛收益率</th><th>5 年买比租</th><th></th></tr>'
+    + OD.map(o => `<tr><td style="white-space:normal">${o.name}<br><span style="font-size:11px;color:var(--muted)">${o.sectors.join(' ')}</span></td><td>${o.district}</td><td>${o.n}</td><td style="font-weight:600">${gbp(o.p25)}</td><td>${gbp(o.med)}</td><td>${fmt(o.newshare * 100, 0)}%</td><td>${o.gp_min ? fmt(o.gp_min, 0) + ' 分' : '—'}</td><td>${o._c.rent ? gbp(o._c.rent) : '—'}</td><td>${o._c.y ? fmt(o._c.y, 1) + '%' : '—'}</td>
+      <td style="font-weight:600;color:${o._c.d == null ? 'inherit' : o._c.d >= 0 ? 'var(--pos)' : 'var(--neg)'}">${o._c.d == null ? '—' : gk(o._c.d)}</td><td><span class="chip" data-k="od" data-i="${D.older.indexOf(D.older.find(q => q.name === o.name))}">用这个</span></td></tr>`).join('');
+  $('od_n').innerHTML = `这几个区的公寓<b>绝大多数是老房（维多利亚或战后的改建、老公寓楼）</b>，Price Paid 里新楼占比只有 1%（Raynes Park、Streatham）到 45%（Hendon / Colindale）。你要的是 10 年内的楼，这里的价格只能当「这个区一居室大概多少钱」的参考；<b>老房的租约年限、外墙和服务费风险比新楼更需要逐套核实</b>（租约 80 年以下续约很贵；2000 年以前的楼没有统一的外墙检查）。`
+    + `想在这几个区里找 10 年内的新楼：Raynes Park 有 Raynes Place（Fairview，2027 年推出）、Motspur Park 的 Sterling Place；Streatham 有 Streatham Common Junction 和 Gaumont Place 一带（Streatham Hill，2017–18 年的楼，二手 £310k 起）；Harrow 有 Eastman Village 和 Hargrave Drive 一带；这些在上面的表 1a、1b 里。`;
+  for (const c of document.querySelectorAll('#find .chip[data-k]')) c.addEventListener('click', () => {
+    const k = c.dataset.k, i = +c.dataset.i, up2 = +$('uplift').value / 100; let P, r1, nm, t = 'resale';
+    if (k === 'dv'){ const d = D.devs[i], open = d.plots.filter(p => !p.flag); P = open.length ? Math.min(...open.map(p => p.price)) : d.from; r1 = d.rent1_ons; t = 'new'; $('Pn').value = P; }
+    else if (k === 'ar'){ const a = D.areas[i]; P = Math.round(a.p25 / 5000) * 5000; r1 = a.rent1_ons; $('Pr').value = P; }
+    else { const o = D.older[i]; P = Math.round(o.p25 / 5000) * 5000; r1 = o.rent1_ons; $('Pr').value = P; }
+    $('type').value = t; const d2 = typeDefaults(t); $('scp').value = d2.scp; $('ground').value = d2.ground; $('maint').value = d2.maint;
+    $('P').value = P; $('size').value = 500; if (r1) $('rent0').value = Math.round(scaledRent(r1, P, k === 'dv' ? D.devs[i].borough : k === 'ar' ? D.areas[i].district : D.older[i].district) / 50) * 50;
+    const v = ltvRate().toFixed(2); $('rFix').value = v; $('rAfter').value = v; draw(); $('P').scrollIntoView({block: 'center'}); });
+}
+
 function markets(){
   const M = D.markets, up = +$('uplift').value / 100, cap = 390000;
   $('mk').innerHTML = '<tr><th>片区</th><th>区</th><th>二手 中位价</th><th>二手 25–75%</th><th>成交数</th><th>新房 中位价</th><th>面积 ft²</th><th>每平方尺：2016–18 → 2025–26</th><th>月租（估）</th><th>毛收益率</th><th>到 Green Park</th><th></th></tr>'
-    + M.map((m, i) => { const rent = m.rent1_ons ? m.rent1_ons * (1 + up) : null, ok = m.ex_price && m.ex_price <= cap, y = rent && m.ex_price ? rent * 12 / m.ex_price * 100 : null;
+    + M.map((m, i) => { const rent = scaledRent(m.rent1_ons, m.ex_price || 0, m.district), ok = m.ex_price && m.ex_price <= cap, y = rent && m.ex_price ? rent * 12 / m.ex_price * 100 : null;
       return `<tr style="${ok ? '' : 'opacity:.55'}"><td>${m.market}</td><td>${m.district}</td><td style="font-weight:${ok ? 600 : 400}">${m.ex_price ? gbp(m.ex_price) : '—'}</td><td>${m.ex_p25 ? gbp(m.ex_p25).replace('£', '') + '–' + gbp(m.ex_p75).replace('£', '') : '—'}</td><td>${m.ex_n}</td>
       <td style="${m.new_price && m.new_price <= cap ? 'font-weight:600' : ''}">${m.new_price ? gbp(m.new_price) + '（' + m.new_n + '）' : '—'}</td><td>${m.ex_sqft ? fmt(m.ex_sqft, 0) : '—'}</td><td>${m.psf_early && m.psf_late ? '£' + fmt(m.psf_early, 0) + ' → £' + fmt(m.psf_late, 0) + '（' + sg((m.psf_late / m.psf_early - 1) * 100, 0) + '%）' : '—'}</td><td>${rent ? gbp(rent) : '—'}</td><td>${y ? fmt(y, 1) + '%' : '—'}</td><td>${m.gp_min ? fmt(m.gp_min, 0) + ' 分' : '—'}${m.zone ? '（Z' + m.zone + '）' : ''}</td>
       <td><span class="chip" data-i="${i}" data-t="resale">用二手</span>${m.new_price ? ' <span class="chip" data-i="' + i + '" data-t="new">用新房</span>' : ''}</td></tr>`; }).join('');
@@ -312,7 +380,7 @@ function markets(){
     const m = M[+c.dataset.i], isNew = c.dataset.t === 'new', b = D.boroughs.find(b => b.name.toLowerCase() === m.district.toLowerCase());
     $('type').value = c.dataset.t; const d = typeDefaults(c.dataset.t); $('scp').value = d.scp; $('ground').value = d.ground; $('maint').value = d.maint;
     $('P').value = Math.round((isNew ? m.new_price : m.ex_price) / 5000) * 5000; $('size').value = Math.round(isNew ? (m.new_sqft || m.ex_sqft) : m.ex_sqft);
-    if (b){ $('bor').value = b.code; $('rent0').value = Math.round(b.rent1 * (1 + up) / 50) * 50; }
+    if (b){ $('bor').value = b.code; $('rent0').value = Math.round(scaledRent(b.rent1, +$('P').value, b.name) / 50) * 50; }
     $('Pr').value = Math.round((m.ex_price || m.new_price) / 5000) * 5000; if (m.new_price) $('Pn').value = Math.round(m.new_price / 5000) * 5000;
     const v = ltvRate().toFixed(2); $('rFix').value = v; $('rAfter').value = v; draw(); $('bor').scrollIntoView({block: 'center'}); });
   const inb = M.filter(m => m.ex_price && m.ex_price <= cap);
@@ -370,6 +438,7 @@ function init(){
   $('after').addEventListener('change', () => { $('Hwrap').style.display = $('after').value === 'let' ? '' : 'none'; draw(); });
   $('Hwrap').style.display = 'none';
   for (const el of document.querySelectorAll('input, select')) if (!['depG', 'fix', 'bor', 'type', 'after', 'uplift'].includes(el.id)) el.addEventListener('input', draw);
+  for (const c of document.querySelectorAll('#findsort .chip')) c.addEventListener('click', () => { SORT = c.dataset.s; finder(); });
   markets(); tables(); draw();
   let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(draw, 150); });
 }
