@@ -43,7 +43,7 @@ PY = sys.executable
 
 # files the published page serves, relative to web/
 PUBLISHED = ["zone14.html"] + [f"data/{n}" for n in (
-    "radar.html", "radar.json", "trend.html", "analysis.html", "analysis.json", "schemes.json", "stations.json",
+    "radar.html", "radar.json", "rentbuy.html", "rentbuy.json", "trend.html", "analysis.html", "analysis.json", "schemes.json", "stations.json",
     "devs.json", "lsoa.geojson", "breaks.json", "schools.json", "shortlist.json")]
 MANIFEST = PROC / "published_manifest.json"
 
@@ -140,7 +140,9 @@ def plan(a):
           Step("demand", script("fetch_demand.py"), note="population, pay, completions, migration, visas, landlord claims"),
           Step("rent_panel", script("experiments_rent_panel.py"), needs=["dataset", "macro", "demand"], note="supply-demand view: borough panel and London annual"),
           Step("radar", script("build_radar.py"), needs=["dataset", "macro"], note="backtest + forecast"),
-          Step("radar_page", script("radar_page.py"), needs=["radar"])]
+          Step("radar_page", script("radar_page.py"), needs=["radar"]),
+          Step("rentbuy", script("build_rentbuy.py"), needs=["dataset", "macro"], note="buy-vs-rent page data (borough defaults, history, new-build discount from Price Paid)"),
+          Step("rentbuy_page", script("rentbuy_page.py"), needs=["rentbuy"])]
     if a.devs or a.all:
         S += [Step("barratt", script("fetch_barratt.py", "--refresh"), group="devs"),
               Step("developers", script("fetch_developers.py", "--refresh"), group="devs")]

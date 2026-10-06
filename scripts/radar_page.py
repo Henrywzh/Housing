@@ -158,7 +158,7 @@ th{font-weight:600;color:var(--muted);font-size:11.5px}
 
 <div class="card">
 <h2>3 · 什么时候买：利率、季节和价格一起算</h2>
-<p class="sub">按揭利率取央行的 2 年期固定（75% LTV）当前水平，之后每个月按<b>掉期远期曲线</b>（市场对未来利率的定价）推算；价格用上面模型的区间，再叠加季节因素。</p>
+<p class="sub">按揭利率取央行的 2 年期固定（75% LTV）当前水平，之后每个月按<b>掉期远期曲线</b>（市场对未来利率的定价）推算；价格用上面模型的区间，再叠加季节因素。<b>想比较买和租哪个划算（含印花税、服务费、新房折价、出租税），见「买 vs 租」页。</b></p>
 <div class="ctl">
  <label>房价 £<input type="number" id="price" value="500000" step="10000" min="100000"></label>
  <label>首付 %<input type="number" id="dep" value="25" min="5" max="90"></label>

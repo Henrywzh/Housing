@@ -127,3 +127,7 @@ Remove with `launchctl bootout gui/$(id -u)/com.housing.monthly`. Republishing t
 * Census 2021 is the newest sub-borough ethnicity data that exists; the next
   census is 2031. It also predates most of the new-build delivery in these
   submarkets, so the composition is stale exactly where it matters most.
+
+## 买 vs 租 (rent versus buy)
+
+`scripts/build_rentbuy.py` writes `web/data/rentbuy.json` (borough defaults, London flat price and rent history, the new-build resale discount measured from Price Paid repeat sales, current rates). `scripts/rentbuy_engine.js` is the monthly engine (also loaded by the page; test it with node), `scripts/rentbuy_page.py` writes `web/data/rentbuy.html`. Both run in the monthly update.
