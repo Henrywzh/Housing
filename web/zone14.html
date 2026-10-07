@@ -362,7 +362,8 @@ label.chk input{accent-color:var(--signal)}
       <div class="seg"><button id="homeAll" type="button">全选</button><button id="homeNone" type="button">全不选</button></div>
       <div class="lbl" style="margin-top:10px">二手楼盘着色 · 看每栋楼的成交</div>
       <div class="seg" id="scMode" role="group" aria-label="二手楼盘着色">
-        <button data-m="n24" type="button" aria-pressed="true">近24月转手</button>
+        <button data-m="out" type="button" aria-pressed="true">二手前景</button>
+        <button data-m="n24" type="button" aria-pressed="false">近24月转手</button>
         <button data-m="loss" type="button" aria-pressed="false">亏本转手%</button>
         <button data-m="ex" type="button" aria-pressed="false">年化·扣区指数</button>
       </div>
@@ -472,6 +473,7 @@ label.chk input{accent-color:var(--signal)}
     <div id="count">—</div>
     <div class="seg" id="schSort" hidden style="padding:0 14px 6px">
       <button data-s="score" type="button" aria-pressed="true">综合</button>
+      <button data-s="out" type="button" aria-pressed="false">二手前景</button>
       <button data-s="n24" type="button" aria-pressed="false">转手多</button>
       <button data-s="units" type="button" aria-pressed="false">规模大</button>
       <button data-s="price" type="button" aria-pressed="false">价格低</button>
@@ -499,6 +501,7 @@ label.chk input{accent-color:var(--signal)}
       <div class="note" id="legendNote">深 = 高。分档按全伦敦分位数。灰 = 无数据。</div>
       <div class="note" id="lineNote"></div>
       <div class="note" id="scLegend2"></div>
+      <div class="note" id="iconKey"></div>
     </div>
   </div>
   <div id="detail" hidden></div>
@@ -655,7 +658,7 @@ for (const [k, [nm, n]] of Object.entries(MIX_NAME))
   METRIC['e_' + k] = {t:nm + ' %', f:v => (v < 10 ? v.toFixed(1) : v.toFixed(0)) + '%',
     n:'Census 2021。' + n + '这是人口构成，不是好坏的度量；配色按伦敦各 LSOA 的分位数。'};
 
-const state = {zones:new Set([1,2,3,4,5,6]), pmin:100, pmax:600, tmax:75, beds:new Set(), minNr:5, min24:0, maxAge:0, inBud:false, minU:100, minLv:0, known:false, noHa:false, scMode:'n24',
+const state = {zones:new Set([1,2,3,4,5,6]), pmin:100, pmax:600, tmax:75, beds:new Set(), minNr:5, min24:0, maxAge:0, inBud:false, minU:100, minLv:0, known:false, noHa:false, scMode:'out',
                unk:true, crime:200, prem:false, multi:false, op:0.30, railStn:false,
                layers:{line:true, stn:true, prem:true, mkt:false, home:true, sch:false},
                w:{safe:1, cheap:1, conv:1, sup:1, dem:1, sch:1}, phase:'live', noNu:false};
@@ -831,6 +834,46 @@ function score(){
     s.demS = demScore(s);
   }
 }
+// The resale outlook of a development: where it stands among the others on four things. It looks backward (what has happened to flats resold there) and
+// at what is being built around it; it is a ranking, not a price forecast.
+//   好卖     resales in 24 months as a share of the flats sold new
+//   价格     the same flat's yearly change on resale, less the borough flat index over the same months
+//   亏本     the share of flats resold for less than they first sold for (fewer is better)
+//   供给     new homes sold in the last 3 years within 1 km, as a share of the households (less is better)
+const OUT_COL = {'强':'#2f9e6b', '中':'#e0a23a', '弱':'#d1432b', '':'#9aa7b3'};
+function computeOutlook(){
+  const A = SC.filter(x => x.an && x.p && x.p.units >= 50);
+  const R = {liq:A.map(x => x.p.n24 >= 3 ? x.p.n24 / x.p.units : null), ex:A.map(x => x.p.pairs >= 5 ? x.p.ex_ann : null),
+             loss:A.map(x => x.p.pairs >= 5 ? -x.p.loss : null), sup:A.map(x => x.sup && x.sup.r != null ? -x.sup.r : null)};
+  const F = Object.fromEntries(Object.entries(R).map(([k, v]) => [k, percentiles(v)]));
+  A.forEach((x, i) => {
+    const r = {liq:F.liq(R.liq[i]), ex:F.ex(R.ex[i]), loss:F.loss(R.loss[i]), sup:F.sup(R.sup[i])};
+    const have = Object.values(r).filter(v => v != null);
+    // a verdict needs how easily it resells and at least one price measure
+    if (r.liq == null || (r.ex == null && r.loss == null)){ x.p.out = {s:null, label:'', r, n:A.length}; return; }
+    const sc = have.reduce((a, b) => a + b, 0) / have.length * 100;
+    x.p.out = {s:Math.round(sc), label:sc >= 62 ? '强' : sc >= 42 ? '中' : '弱', r, n:A.length, raw:{liq:R.liq[i], ex:R.ex[i], loss:R.loss[i] == null ? null : -R.loss[i], sup:R.sup[i] == null ? null : -R.sup[i]}};
+  });
+}
+function outChip(q, big){
+  const o = q && q.out;
+  if (!o) return `<span class="chip" style="margin:0;background:none;color:var(--muted);border:1px solid var(--rule)">二手前景 · 不评（规模小）</span>`;
+  if (!o.label) return `<span class="chip" style="margin:0;background:none;color:var(--muted);border:1px solid var(--rule)">二手前景 · 数据不足</span>`;
+  return `<span class="chip" style="margin:0;background:${OUT_COL[o.label]};color:#fff;font-weight:700${big ? ';font-size:13px;padding:3px 12px' : ''}">二手前景 ${o.label}</span>`;
+}
+function outBox(q){
+  const o = q.out, top = v => v == null ? '—' : '前 ' + Math.max(1, Math.round((1 - v) * 100)) + '%';
+  if (!o || !o.label) return `<div class="outbox" style="border-left:4px solid #9aa7b3;padding:8px 10px;margin:8px 0;background:var(--panel-2)"><b>二手前景：${!o ? '不评' : '数据不足'}</b><br><span class="na">${!o ? '规模不到 50 套，样本太少，不排名。' : '近 24 个月转手不足 3 笔，或同一套房转手的配对不足 5 对，给不出可信的排名。'}</span></div>`;
+  const rw = o.raw;
+  return `<div class="outbox" style="border-left:4px solid ${OUT_COL[o.label]};padding:8px 10px;margin:8px 0;background:var(--panel-2)">
+    <div>${outChip(q, true)} <b style="margin-left:6px">${o.s} / 100</b> <span class="na">在 ${o.n} 个 ≥50 套的项目里的相对排名</span></div>
+    <div style="margin-top:6px;line-height:1.7;font-size:12px">
+      <b>好卖</b>：近 24 个月转手 ${q.n24} 笔，占新房套数的 ${(rw.liq * 100).toFixed(1)}%，<b>${top(o.r.liq)}</b><br>
+      <b>价格</b>：同一套房转手比区指数 ${rw.ex == null ? '—' : (rw.ex > 0 ? '+' : '') + rw.ex.toFixed(1) + '%/年'}，<b>${top(o.r.ex)}</b><br>
+      <b>亏本</b>：${rw.loss == null ? '—' : rw.loss.toFixed(0) + '% 转手价低于当年新房价'}，<b>${top(o.r.loss)}</b>（越少越好）<br>
+      <b>周边供给</b>：1 公里内近 3 年新房成交占家庭数 ${rw.sup == null ? '—' : rw.sup.toFixed(1) + '%'}，<b>${top(o.r.sup)}</b>（越少越好）</div>
+    <div class="na" style="font-size:11px;margin-top:6px">四项取平均排名，前 38% = 强，中间 = 中，后 42% = 弱。看的是过去的成交和周边在建新房，<b>不是价格预测</b>；全伦敦公寓未来 12 个月的预测在「市场雷达」页。</div></div>`;
+}
 function scoreSchemes(){
   const pHome = percentiles(SC.map(x => x.home));
   for (const x of SC) x.price = x.p ? (x.p.p36_p25 ?? x.p.p36_lo ?? x.rm ?? x.nm) : x.rm ?? x.nm;
@@ -957,7 +1000,7 @@ function fillColor(m){
 function stationFC(list){
   return {type:'FeatureCollection', features:list.map(s => ({
     type:'Feature', geometry:{type:'Point', coordinates:[s.x, s.y]},
-    properties:{n:s.n, c:composite(s) ?? 0, sel: s === SEL ? 1 : 0}}))};
+    properties:{n:s.n, c:composite(s) ?? 0, sel: s === SEL ? 1 : 0, icon:(isMetro(s) ? 'stn-m' : 'stn-r') + (s === SEL ? '-sel' : '')}}))};
 }
 function ringFC(s){
   if (!s) return {type:'FeatureCollection', features:[]};
@@ -1058,6 +1101,52 @@ function badge(k, soon, px = 52){
   g.fillText(st.m, c, c + px * 0.03);
   return cv;
 }
+// ---- icons: a train for stations (filled = metro / DLR / Overground / Elizabeth line / tram, outlined = National Rail), a bag for Waitrose / M&S,
+// and the developer's badge for a development, ringed in the colour of its resale outlook.
+const METRO = new Set(['Bakerloo', 'Central', 'Circle', 'District', 'Hammersmith & City', 'Jubilee', 'Metropolitan', 'Northern', 'Piccadilly', 'Victoria', 'Waterloo & City', 'DLR',
+  'Elizabeth line', 'Tram', 'London Overground', 'Liberty', 'Lioness', 'Mildmay', 'Suffragette', 'Weaver', 'Windrush']);
+const isMetro = s_ => s_.L.some(l => METRO.has(l));
+function stationIcon(metro, sel, px = 44){
+  const cv = document.createElement('canvas'); cv.width = cv.height = px;
+  const g = cv.getContext('2d'), c = px / 2, q = px * 0.42, bg = sel ? '#c2402a' : '#1b3a5c', fg = metro || sel ? '#ffffff' : bg;
+  g.beginPath(); g.roundRect ? g.roundRect(c - q, c - q, 2 * q, 2 * q, px * 0.16) : g.rect(c - q, c - q, 2 * q, 2 * q);
+  g.fillStyle = metro || sel ? bg : '#ffffff'; g.fill(); g.lineWidth = px * 0.075; g.strokeStyle = sel ? '#ffffff' : metro ? '#ffffff' : bg; g.stroke();
+  // the train: body, windscreen, two lights, two rails
+  g.fillStyle = fg; g.beginPath(); g.roundRect ? g.roundRect(c - px * 0.2, c - px * 0.24, px * 0.4, px * 0.38, px * 0.08) : g.rect(c - px * 0.2, c - px * 0.24, px * 0.4, px * 0.38); g.fill();
+  g.fillStyle = metro || sel ? bg : '#ffffff'; g.fillRect(c - px * 0.14, c - px * 0.18, px * 0.28, px * 0.13);
+  g.fillStyle = fg; g.beginPath(); g.arc(c - px * 0.1, c + px * 0.06, px * 0.035, 0, 7); g.arc(c + px * 0.1, c + px * 0.06, px * 0.035, 0, 7); g.fill();
+  g.strokeStyle = fg; g.lineWidth = px * 0.05; g.beginPath(); g.moveTo(c - px * 0.17, c + px * 0.28); g.lineTo(c - px * 0.09, c + px * 0.15); g.moveTo(c + px * 0.17, c + px * 0.28); g.lineTo(c + px * 0.09, c + px * 0.15); g.stroke();
+  return cv;
+}
+function groceryIcon(kind, px = 40){
+  const cv = document.createElement('canvas'); cv.width = cv.height = px;
+  const g = cv.getContext('2d'), c = px / 2, col = kind === 'M' ? '#111111' : kind === 'W' ? '#2c6f52' : '#6a8f7c';
+  g.beginPath(); g.moveTo(c - px * 0.3, c - px * 0.14); g.lineTo(c + px * 0.3, c - px * 0.14); g.lineTo(c + px * 0.26, c + px * 0.38); g.lineTo(c - px * 0.26, c + px * 0.38); g.closePath();
+  g.fillStyle = col; g.fill(); g.lineWidth = px * 0.07; g.strokeStyle = '#ffffff'; g.stroke();
+  g.beginPath(); g.arc(c, c - px * 0.14, px * 0.15, Math.PI, 0); g.lineWidth = px * 0.07; g.strokeStyle = col; g.stroke();
+  g.fillStyle = '#ffffff'; g.font = `700 ${px * (kind === 'M' ? 0.26 : 0.34)}px Archivo, "Helvetica Neue", Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(kind === 'M' ? 'M&S' : kind === 'W' ? 'W' : '超', c, c + px * 0.14);
+  return cv;
+}
+const imgData = cv => cv.getContext('2d').getImageData(0, 0, cv.width, cv.height);
+// A development's builder -> the badge key. The developers' own sites give the key; HomeViews / Price Paid give a name, matched by alias.
+const DEV_ALIAS = [[/berkeley|st george|st william|st james|st edward|kidbrooke/i, 'berkeley'], [/barratt|david wilson/i, 'barratt'], [/taylor wimpey/i, 'taylorwimpey'], [/bellway/i, 'bellway'],
+  [/galliard/i, 'galliard'], [/fairview/i, 'fairview'], [/redrow/i, 'redrow'], [/mount anvil/i, 'mountanvil'], [/london square/i, 'londonsquare'], [/ballymore/i, 'ballymore']];
+function devKeyOf(q){
+  if (q.dev && DEV_STYLE[q.dev]) return q.dev;
+  const names = [q.dev_hv, q.hv && q.hv.developer, q.dev_name, q.name, q.dev].filter(Boolean);
+  for (const n of names) for (const [re, k] of DEV_ALIAS) if (re.test(n)) return k;
+  const n = q.dev_hv || (q.hv && q.hv.developer) || (q.dev ? devName(q.dev) : null);
+  if (!n) return 'none';
+  const k = 'x-' + n.toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 14);
+  if (!DEV_STYLE[k]){
+    const w = n.replace(/\b(homes|group|plc|london|limited|ltd|new|properties|holdings|developments?|living)\b/ig, '').trim().split(/\s+/).filter(Boolean);
+    let h = 0; for (const ch of n) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    DEV_STYLE[k] = {m:((w[0] || n)[0] + (w[1] ? w[1][0] : (w[0] || n)[1] || '')).replace(/^./, ch => ch.toUpperCase()), c:`hsl(${h % 360} 38% 34%)`, sh:'circle', name:n};
+  }
+  return k;
+}
+DEV_STYLE.none = {m:'?', c:'#7b8794', sh:'circle'};
 const kPrice = v => v >= 1e6 ? '£' + (v / 1e6).toFixed(2) + 'm' : '£' + Math.round(v / 1e3) + 'k';
 const srcOn = k => state.layers.home && (!SRC_ON || SRC_ON.has(k));
 function devFC(){
@@ -1181,18 +1270,21 @@ function selectDev(d){
 function schemeFC(list){
   return {type:'FeatureCollection', features:list.map(x => ({
     type:'Feature', geometry:{type:'Point', coordinates:[x.x, x.y]},
-    properties:{i:x.i, c:composite(x) ?? 0, has:x.has ? 1 : 0, v:schemeV(x), u:x.p ? x.p.units : x.nn}}))};
+    properties:{i:x.i, c:composite(x) ?? 0, has:x.has ? 1 : 0, v:schemeV(x), u:x.p ? x.p.units : x.nn, k:'pj-' + (x.p ? devKeyOf(x.p) : 'none'), sz:Math.max(0.5, Math.min(1.0, 0.42 + Math.sqrt(x.p ? x.p.units : x.nn) / 60))}}))};
 }
 // The value a building is coloured by: its own resale record (x.bs), or -999 when it has none.
 function schemeV(x){
   const b = x.p, m = state.scMode;
   if (!b) return -999;
+  if (m === 'out') return b.out && b.out.s != null ? b.out.s : -999;
   if (m === 'n24') return b.n24;
   if (m === 'loss') return b.loss == null ? -999 : b.loss;
   return b.ex_ann == null ? -999 : b.ex_ann;
 }
 const SC_NODATA = '#e6eaee';
 const SC_STEPS = {
+  out:{e:['step', ['get', 'v'], '#d1432b', 42, '#e0a23a', 62, '#2f9e6b'], lg:[['#2f9e6b', '强'], ['#e0a23a', '中'], ['#d1432b', '弱']],
+       t:'圆点外圈 = 二手前景：好卖程度、转手价相对区指数、亏本比例、周边在建供给四项的相对排名（不是价格预测）。'},
   n24:{e:['step', ['get', 'v'], '#c7d3de', 3, '#8fb3d3', 6, '#3f7bab', 10, '#12406b'], lg:[['#c7d3de', '0–2 笔'], ['#8fb3d3', '3–5'], ['#3f7bab', '6–9'], ['#12406b', '10+']],
        t:'近 24 个月这栋楼有几套转手：越深越好卖。'},
   loss:{e:['step', ['get', 'v'], '#2f9e6b', 25, '#a8cf7a', 50, '#f0b04a', 75, '#d1432b'], lg:[['#2f9e6b', '<25%'], ['#a8cf7a', '25–50'], ['#f0b04a', '50–75'], ['#d1432b', '≥75%']],
@@ -1201,10 +1293,10 @@ const SC_STEPS = {
        t:'同一套房转手的年化涨跌，扣掉同区公寓指数：绿 = 比区里平均强，红 = 弱。'}};
 function schemePaint(){
   const m = SC_STEPS[state.scMode];
-  if (MAP && MAP.getLayer('scheme-dot'))
-    MAP.setPaintProperty('scheme-dot', 'circle-color', ['case', ['<=', ['get', 'v'], -998], SC_NODATA, m.e]);
+  if (MAP && MAP.getLayer('scheme-ring'))
+    MAP.setPaintProperty('scheme-ring', 'circle-color', ['case', ['<=', ['get', 'v'], -998], SC_NODATA, m.e]);
   for (const lg of [$('#scLegend'), $('#scLegend2')]) if (lg) lg.innerHTML = (lg.id === 'scLegend2' ? '<b>楼盘圆点</b>：' : '') + m.t + '<br>' + m.lg.map(([c, t]) => `<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${c};margin:0 3px 0 6px;vertical-align:-1px"></span>${t}`).join('')
-    + `<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${SC_NODATA};border:1px solid #9aa7b3;margin:0 3px 0 6px;vertical-align:-1px"></span>无记录`;
+    + `<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${SC_NODATA};border:1px solid #9aa7b3;margin:0 3px 0 6px;vertical-align:-1px"></span>${state.scMode === 'out' ? '数据不足' : '无记录'}`;
 }
 // "M&S Simply Food", "M&S Foodhall", "Little Waitrose" -- the fascia varies and
 // the distinction is not one a buyer is reading. Central London draws the same
@@ -1222,7 +1314,7 @@ function shopFC(kinds){
     const prem = p.length > 3;
     if (kinds === 'prem' ? !prem : !(p[2] === 'supermarket' && !prem)) continue;
     out.push({type:'Feature', geometry:{type:'Point', coordinates:[p[1], p[0]]},
-              properties:{name:prem ? grocerName(p[3]) : '超市'}});
+              properties:{name:prem ? grocerName(p[3]) : '超市', icon:!prem ? 'gro-x' : grocerName(p[3]) === 'Waitrose' ? 'gro-w' : grocerName(p[3]) === 'M&S' ? 'gro-m' : 'gro-x'}});
   }
   return {type:'FeatureCollection', features:out};
 }
@@ -1263,6 +1355,7 @@ let schSort = 'score';
 function drawSchemes(keep){
   const key = {score:(a, b) => (composite(b) ?? -1) - (composite(a) ?? -1),
                n24:(a, b) => (b.p ? b.p.n24 : -1) - (a.p ? a.p.n24 : -1) || (b.p ? b.p.n36 : -1) - (a.p ? a.p.n36 : -1),
+               out:(a, b) => ((b.p && b.p.out && b.p.out.s) ?? -1) - ((a.p && a.p.out && a.p.out.s) ?? -1),
                units:(a, b) => (b.p ? b.p.units : b.nn) - (a.p ? a.p.units : a.nn),
                price:(a, b) => (a.price ?? 9e9) - (b.price ?? 9e9),
                loss:(a, b) => (a.p && a.p.loss != null ? a.p.loss : 999) - (b.p && b.p.loss != null ? b.p.loss : 999)}[schSort];
@@ -1271,7 +1364,7 @@ function drawSchemes(keep){
   $('#list').innerHTML = sorted.slice(0, 150).map(x => {
     const c = composite(x);
     return `<button class="item" data-k="c" data-n="${x.i}">
-      <span class="nm">${pjName(x)}</span>
+      <span class="nm">${x.p ? outChip(x.p) + ' ' : ''}${pjName(x)}</span>
       <span class="sc">${c == null ? '—' : pct(c)}</span>
       <span class="meta"><span class="pill z">Z${x.z}</span>
         ${devTag(x)}${nuPills(x)}
@@ -1431,7 +1524,7 @@ function projKv(x){
   const hv = q.hv, dev = q.dev ? `${devName(q.dev)}${q.dq >= 2 ? '' : '（附近，未确认）'}` : (q.dev_hv || (hv && hv.developer) || null);
   const ys = Object.entries(q.years).filter(([y]) => +y >= 2021), mx = Math.max(1, ...ys.map(([, v]) => v[0]));
   const chg = q.p36_med && q.new_med ? (q.p36_med / q.new_med - 1) * 100 : null, vsOld = q.p36_med && q.old_med ? (q.p36_med / q.old_med - 1) * 100 : null;
-  return `<div class="sect">开发项目 · ${q.blocks} 栋楼，2016 年后首次售出 ${q.units} 套</div>
+  return `${outBox(q)}<div class="sect">开发项目 · ${q.blocks} 栋楼，2016 年后首次售出 ${q.units} 套</div>
     <dl class="kv">
       <dt>首批 → 最近新房成交</dt><dd>${q.first} → ${q.last}${q.still_new ? '<span class="na">（最近 12 月仍在卖新房）</span>' : ''}</dd>
       <dt>开发商</dt><dd>${dev || '<span class="na">没查到</span>'}${q.dev_name ? '<span class="na"> · ' + q.dev_name + '</span>' : ''}${q.kind === 'ha' ? '<span class="na"> · 住房协会，社会住房和共有产权占比可能高</span>' : q.kind === 'btr' ? '<span class="na"> · 租赁型房东</span>' : ''}</dd>
@@ -1970,6 +2063,7 @@ async function boot(){
   SC = schemes; SC.forEach((x, i) => x.i = i);
   PJ = {}; for (const q of pjs) PJ[q.id] = q;
   SC.forEach(x => x.p = x.pj ? PJ[x.pj] || null : null);
+  computeOutlook();
   LGROUPS = SHORT ? groupListings(SHORT.listings) : [];
   score(); scoreSchemes();
   note('绘制…');
@@ -2067,16 +2161,12 @@ async function boot(){
         'circle-opacity':0.9}});
 
     MAP.addSource('stations', {type:'geojson', data:stationFC(S.filter(passes))});
-    MAP.addLayer({id:'stations-dot', type:'circle', source:'stations',
-      paint:{
-        'circle-radius':['interpolate', ['linear'], ['zoom'],
-          9, ['case', ['==', ['get','sel'], 1], 5, 2.2],
-          13, ['+', 3, ['*', 3, ['get','c']]],
-          16, ['+', 6, ['*', 5, ['get','c']]]],
-        'circle-color':['case', ['==', ['get','sel'], 1], '#c2402a', '#22313f'],
-        'circle-stroke-color':'#ffffff',
-        'circle-stroke-width':['interpolate', ['linear'], ['zoom'], 9, 0.4, 13, 1.1],
-        'circle-opacity':0.95}});
+    for (const [k, m, sel] of [['stn-m', true, false], ['stn-r', false, false], ['stn-m-sel', true, true], ['stn-r-sel', false, true]])
+      MAP.addImage(k, imgData(stationIcon(m, sel)), {pixelRatio:2});
+    MAP.addLayer({id:'stations-dot', type:'symbol', source:'stations',
+      layout:{'icon-image':['get', 'icon'], 'icon-allow-overlap':true, 'icon-ignore-placement':true,
+              'icon-size':['interpolate', ['linear'], ['zoom'],
+                9, ['*', 0.36, ['+', 0.8, ['*', 0.5, ['get', 'c']]]], 13, ['*', 0.62, ['+', 0.8, ['*', 0.5, ['get', 'c']]]], 16, ['*', 0.85, ['+', 0.8, ['*', 0.5, ['get', 'c']]]]]}});
     MAP.addLayer({id:'stations-label', type:'symbol', source:'stations', minzoom:12.5,
       layout:{'text-field':['get','n'], 'text-font':['NotoSansMedium'], 'text-size':11.5,
               'text-offset':[0, 1.1], 'text-anchor':'top', 'text-allow-overlap':false},
@@ -2085,10 +2175,10 @@ async function boot(){
     // Waitrose and M&S are on the map because a retailer's own catchment model
     // put them there -- a second opinion on the area, formed independently.
     MAP.addSource('grocers', {type:'geojson', data:shopFC('prem')});
-    MAP.addLayer({id:'grocer-dot', type:'circle', source:'grocers',
-      paint:{'circle-radius':['interpolate', ['linear'], ['zoom'], 10, 3, 14, 6],
-             'circle-color':'#2c6f52', 'circle-stroke-color':'#ffffff',
-             'circle-stroke-width':1.2}});
+    for (const k of ['W', 'M', 'X']) MAP.addImage('gro-' + k.toLowerCase(), imgData(groceryIcon(k)), {pixelRatio:2});
+    MAP.addLayer({id:'grocer-dot', type:'symbol', source:'grocers',
+      layout:{'icon-image':['get', 'icon'], 'icon-allow-overlap':true, 'icon-ignore-placement':true,
+              'icon-size':['interpolate', ['linear'], ['zoom'], 9, 0.34, 12, 0.5, 15, 0.75]}});
     MAP.addLayer({id:'grocer-label', type:'symbol', source:'grocers', minzoom:13,
       layout:{'text-field':['get','name'], 'text-font':['NotoSansMedium'], 'text-size':10.5,
               'text-offset':[0, 1], 'text-anchor':'top'},
@@ -2101,12 +2191,15 @@ async function boot(){
              'circle-stroke-width':0.8, 'circle-opacity':0.9}});
 
     MAP.addSource('schemes', {type:'geojson', data:schemeFC(SC.filter(passesScheme))});
-    MAP.addLayer({id:'scheme-dot', type:'circle', source:'schemes', minzoom:11,
-      paint:{'circle-radius':['interpolate', ['linear'], ['zoom'],
-               11, ['+', 3, ['*', 0.12, ['sqrt', ['get','u']]]], 14, ['min', 15, ['+', 4.5, ['*', 0.3, ['sqrt', ['get','u']]]]], 16, ['min', 20, ['+', 6, ['*', 0.4, ['sqrt', ['get','u']]]]]],
-             'circle-color':SC_NODATA,
-             'circle-stroke-color':['case', ['==', ['get','has'], 1], '#c2402a', '#4a6177'],
-             'circle-stroke-width':1.6, 'circle-opacity':0.95}});
+    // a development: the developer's badge, ringed in its resale-outlook colour; one marker per development, visible at every zoom
+    for (const k of new Set(SC.filter(x => x.p).map(x => devKeyOf(x.p)).concat(['none']))) MAP.addImage('pj-' + k, imgData(badge(k, false)), {pixelRatio:2});
+    const SZ = f => ['interpolate', ['linear'], ['zoom'], 8, ['*', 0.5 * f, ['get', 'sz']], 11, ['*', 0.72 * f, ['get', 'sz']], 14, ['*', 1.0 * f, ['get', 'sz']], 16, ['*', 1.25 * f, ['get', 'sz']]];
+    MAP.addLayer({id:'scheme-ring', type:'circle', source:'schemes',
+      paint:{'circle-radius':['interpolate', ['linear'], ['zoom'], 8, ['+', 2, ['*', 11, ['*', 0.5, ['get', 'sz']]]], 11, ['+', 2.5, ['*', 12, ['*', 0.72, ['get', 'sz']]]],
+                              14, ['+', 3, ['*', 13, ['get', 'sz']]], 16, ['+', 3.5, ['*', 14, ['*', 1.25, ['get', 'sz']]]]],
+             'circle-color':SC_NODATA, 'circle-stroke-color':['case', ['==', ['get', 'has'], 1], '#c2402a', '#ffffff'], 'circle-stroke-width':1.2, 'circle-opacity':1}});
+    MAP.addLayer({id:'scheme-dot', type:'symbol', source:'schemes',
+      layout:{'icon-image':['get', 'k'], 'icon-allow-overlap':true, 'icon-ignore-placement':true, 'icon-size':SZ(1)}});
 
     schemePaint();
     MAP.addSource('listings', {type:'geojson', data:listingFC()});
@@ -2175,6 +2268,12 @@ async function boot(){
       .setLngLat(e.lngLat).setText(e.features[0].properties.name || '').addTo(MAP));
     MAP.on('mouseleave', 'amen-dot', () => pop.remove());
 
+    {
+      const im = cv => cv.toDataURL(), key = (src, t) => `<span style="display:inline-flex;align-items:center;gap:4px;margin:0 10px 3px 0;white-space:nowrap"><img alt="" src="${src}" style="width:18px;height:18px">${t}</span>`;
+      const ring = `<span style="display:inline-flex;align-items:center;gap:4px;margin:0 10px 3px 0;white-space:nowrap"><span style="display:inline-block;width:18px;height:18px;border-radius:50%;background:#2f9e6b;position:relative"><img alt="" src="${im(badge('berkeley', false, 52))}" style="width:14px;height:14px;position:absolute;left:2px;top:2px"></span>楼盘：开发商徽章 + 外圈</span>`;
+      $('#iconKey').innerHTML = '<b>图标</b><br>' + key(im(stationIcon(true, false)), '地铁 / DLR / 伊丽莎白线') + key(im(stationIcon(false, false)), '国铁') + key(im(groceryIcon('W')), 'Waitrose') + key(im(groceryIcon('M')), 'M&S') + '<br>' + ring
+        + '<span style="display:block;margin-top:2px">徽章大小 = 套数；外圈颜色见上；红色外框 = 有手工收集的挂牌；新盘（在售）是没有外圈的徽章。</span>';
+    }
     ready = true;
     buildRailOps(lines);
     buildHomeSrc();
