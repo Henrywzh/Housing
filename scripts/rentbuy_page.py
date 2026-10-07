@@ -27,6 +27,24 @@ BODY = r'''</style></head><body><div class="wrap">
 <div class="warn"><b>最影响结论的是三个数：</b>你看中的那类公寓的真实挂牌月租、你的现金放着能赚多少（首付很大，所以这个数很关键），以及你打算住几年。ONS 的租金指数是整个出租存量的平均，<b>比新签约租金低</b>：Rightmove 2026 年 Q2 伦敦新挂牌平均 £2,791，ONS 同期存量平均 £2,332，差约 20%。默认在 ONS 一居室租金上加 20%（就是这个差距），并按价格缩放；<b>请换成你实际看到的挂牌价</b>：下面每张表的「月租」一列都可以直接改，结果马上重算。</div>
 </div>
 
+<div class="card" id="bld">
+<h2>找楼盘 · 已建成、楼龄 10 年内、已经有二手成交的楼</h2>
+<p class="sub">先选楼，再看房源。这里每一行是<b>一栋楼</b>（一个邮编，在 Price Paid 里有 15 套以上 2016 年后首次作为新房售出的公寓），并且这栋楼已经有人转手。<b>「楼龄」</b>用这栋楼第一笔新房成交的日期算：Price Paid 在法律完成时登记，所以这个日期接近楼的竣工时间。这样老房子（1995 年后从没有新房成交的邮编，也就是 2016 年前建的楼和旧改建）自然被排除了，右边「同片区旧房」一列把它们放在旁边对照。每栋楼写的是<b>它自己的二手成交</b>：多不多、卖多少钱、比当年新房价高还是低、同一套房转手赚了还是亏了。</p>
+<div class="fm" id="bf">
+ <label>楼龄<select id="bf_age"><option value="10">10 年内（2016 起）</option><option value="5">5 年内</option><option value="7">7 年内</option><option value="8.5">8.5 年内</option></select></label>
+ <label>近 3 年有几笔 £250–390k 的转手 ≥<input id="bf_bud" type="number" value="2" min="0" step="1"></label>
+ <label>近 24 个月二手成交 ≥（好不好卖）<input id="bf_liq" type="number" value="3" min="0" step="1"></label>
+ <label>到 Green Park ≤（分钟）<input id="bf_gp" type="number" value="60" step="5"></label>
+ <label>排除仍在卖新房的楼<select id="bf_new"><option value="0">不排除</option><option value="1">排除（最近 12 个月还有新房成交）</option></select></label>
+ <label>搜索楼名 / 区 / 站<input id="bf_q" type="text" placeholder="如 Streatham、Harrow"></label>
+ <label>排序<select id="bf_sort"><option value="n24">近 24 月成交多→少</option><option value="ref">一居室参考价低→高</option><option value="gp">通勤短→长</option><option value="ann">同户转手年化 高→低</option><option value="loss">亏本转手比例 低→高</option><option value="diff">5 年买比租 多→少</option></select></label>
+</div>
+<p class="note" id="bf_sum"></p>
+<div class="scroll"><table id="bt"></table></div>
+<p class="note"><span class="chip" id="bf_more" style="display:none">显示更多</span></p>
+<p class="note" id="bt_n"></p>
+</div>
+
 <div class="card" id="find">
 <h2>1 · 找房：你点名的片区，和其他选择</h2>
 <p class="sub">三张表：在售的新楼盘（开发商官网）、二手的新公寓（楼龄 13 年内，按地铁站）、老房区（Raynes Park、Streatham、Harrow 等）。最后几列用<b>你下面填的假设</b>现算「住 N 年后，买比租多多少」，改假设表会跟着变。点「用这个」把价格和租金带到下面的计算。月租 = ONS 该区一居室存量租金 × (1 + 新租约上浮)，是<b>区级估算，不是这栋楼的挂牌价</b>。</p>
@@ -242,7 +260,7 @@ function draw(){
   $('decomp').innerHTML = '<tr><th>项目</th><th>金额</th><th>说明</th></tr>' + rows.map(a => `<tr><td>${a[0]}</td><td>${gbp(a[1])}</td><td style="text-align:left;color:var(--muted)">${a[2]}</td></tr>`).join('')
     + `<tr style="font-weight:600"><td>买房净成本（上面买房各行相加）</td><td>${gbp(buyTot)}</td><td></td></tr><tr style="font-weight:600"><td>租房总成本</td><td>${gbp(c.rent)}</td><td style="text-align:left">差额 ${gk(c.rent - buyTot)} = 买比租多出的钱</td></tr>`;
   $('decomp_n').innerHTML = `这张表把答案拆成「买房多花了什么、少花了什么」。机会成本一行是倒推出来的（把所有现金流的复利合并），所以一定对得上。<b>如果房价增长为 0，买房的主要代价就是利息、费用和占用的资金；靠的是租金上涨和还本。</b>`;
-  scenarios(x); hz(x); tornado(x, r); heat(x); win(x, W); nb(x); finder();
+  scenarios(x); hz(x); tornado(x, r); heat(x); win(x, W); nb(x); finder(); bld();
   $('asof').textContent = '数据到 ' + D.london.flat_to + ' · 利率 ' + D.rates.month;
 }
 
@@ -402,6 +420,50 @@ function finder(){
     const v = ltvRate().toFixed(2); $('rFix').value = v; $('rAfter').value = v; draw(); $('P').scrollIntoView({block: 'center'}); });
 }
 
+
+let B = null, BSHOW = 60;
+const BAGE = b => 2026.58 - (+b.first_new.slice(0, 4) + (+b.first_new.slice(5, 7) - 1) / 12);
+// the low end of what the building's flats resold for in the last 3 years stands in for a one-bed (Price Paid has no bedrooms)
+const BREF = b => b.n36 >= 6 ? b.p36_p25 : b.n36 >= 3 ? b.p36_lo : null;
+function bld(){
+  if (!B) return;
+  const x = read(), q = $('bf_q').value.trim().toLowerCase(), maxAge = +$('bf_age').value, minBud = +$('bf_bud').value, minLiq = +$('bf_liq').value, maxGp = +$('bf_gp').value, noNew = $('bf_new').value === '1', so = $('bf_sort').value;
+  let L = B.buildings.filter(b => BAGE(b) <= maxAge && b.in_budget >= minBud && b.n24 >= minLiq && (b.gp_min == null || b.gp_min <= maxGp) && !(noNew && b.still_new)
+    && (!q || (b.label + ' ' + b.district + ' ' + b.station + ' ' + b.postcode).toLowerCase().includes(q)));
+  const nb = D.boroughs, pr = b => { const r = BREF(b); return r == null ? null : Math.round(r / 5000) * 5000; };
+  L = L.map(b => { const P = pr(b), bo = nb.find(z => z.name.toLowerCase() === b.district.toLowerCase());
+    return {...b, ref: BREF(b), _c: P && bo ? rowCalc({...x, type: 'resale'}, P, bo.rent1, b.gp_min, b.district, 'bd:' + b.postcode) : {rent: null, y: null, d: null}}; });
+  const cmp = {n24: (a, c) => c.n24 - a.n24 || c.n36 - a.n36, ref: (a, c) => (a.ref ?? 1e12) - (c.ref ?? 1e12), gp: (a, c) => (a.gp_min ?? 999) - (c.gp_min ?? 999),
+    ann: (a, c) => (c.ann ?? -99) - (a.ann ?? -99), loss: (a, c) => (a.loss ?? 999) - (c.loss ?? 999), diff: (a, c) => (c._c.d ?? -1e9) - (a._c.d ?? -1e9)}[so];
+  L.sort(cmp);
+  const all = B.buildings.length;
+  $('bf_sum').innerHTML = `共 <b>${all.toLocaleString()}</b> 栋楼龄 10 年内、已有二手成交的楼；按你的条件剩 <b>${L.length}</b> 栋${L.length > BSHOW ? '，先显示前 ' + BSHOW + ' 栋' : ''}。`;
+  const lossCell = b => b.loss == null ? '—' : `<span style="color:${b.loss >= 60 ? 'var(--neg)' : b.loss <= 25 ? 'var(--pos)' : 'inherit'}">${fmt(b.loss, 0)}%</span>`;
+  $('bt').innerHTML = '<tr><th>楼</th><th>地铁站 · 通勤</th><th>楼龄</th><th>二手成交<br>12月 / 24月</th><th>近 3 年转手价<br>低 · 中位 · 高（笔）</th><th>£250–390k<br>的笔数</th><th>当年新房中位 → 现转手中位</th><th>同一套房转手<br>年化（配对）</th><th>亏本<br>转手</th><th>同片区旧房 中位</th><th>参考价</th><th>月租（估）</th><th>毛收益率</th><th>5 年买比租</th><th></th></tr>'
+    + L.slice(0, BSHOW).map(b => { const chg = b.p36_med && b.new_med ? (b.p36_med / b.new_med - 1) * 100 : null, vsOld = b.p36_med && b.old_med ? (b.p36_med / b.old_med - 1) * 100 : null, age = BAGE(b);
+      return `<tr><td style="white-space:normal;text-align:left"><b>${b.label}</b><br><span style="font-size:11px;color:var(--muted)">${b.postcode} · ${b.district}</span></td>
+      <td style="white-space:normal">${b.station}（${fmt(b.walk_m, 0)} 米，Z${b.zone}）<br><span style="font-size:11px;color:var(--muted)">${b.gp_min ? fmt(b.gp_min, 0) + ' 分到 Green Park' : '—'}</span></td>
+      <td style="white-space:normal">${b.first_new} 起<br><span style="font-size:11px;color:var(--muted)">${fmt(age, 0)} 年 · 新房 ${b.n_new} 套${b.still_new ? '<br>仍在卖新房' : ''}</span></td>
+      <td>${b.n12} / ${b.n24}<br><span style="font-size:11px;color:var(--muted)">每年约 ${fmt(b.turn12, 0)}% 的新房转手</span></td>
+      <td style="white-space:normal">${gbp(b.p36_lo).replace('£', '')} · <b>${gbp(b.p36_med)}</b> · ${gbp(b.p36_hi).replace('£', '')}（${b.n36}）</td><td>${b.in_budget}</td>
+      <td style="white-space:normal">${gbp(b.new_med)} → ${b.p36_med ? gbp(b.p36_med) : '—'}${chg == null ? '' : '<br><span style="font-size:11px;color:' + (chg >= 0 ? 'var(--pos)' : 'var(--neg)') + '">' + sg(chg, 0) + '%</span>'}</td>
+      <td style="white-space:normal">${b.ann == null ? '—' : sg(b.ann, 1) + '%（' + b.pairs + '）'}${b.ex_ann == null ? '' : '<br><span style="font-size:11px;color:var(--muted)">扣区指数 ' + sg(b.ex_ann, 1) + '%</span>'}${b.suspect ? '<br><span style="font-size:11px;color:var(--muted)">配对混杂，不显示</span>' : ''}</td><td>${lossCell(b)}</td>
+      <td style="white-space:normal">${b.old_med ? gbp(b.old_med) + '<br><span style="font-size:11px;color:var(--muted)">本楼 ' + sg(vsOld, 0) + '%</span>' : '—'}</td>
+      <td style="font-weight:600">${b.ref ? gbp(b.ref) : '—'}</td><td>${rcellB(b._c, 'bd:' + b.postcode)}</td><td>${b._c.y ? fmt(b._c.y, 1) + '%' : '—'}</td>
+      <td style="font-weight:600;color:${b._c.d == null ? 'inherit' : b._c.d >= 0 ? 'var(--pos)' : 'var(--neg)'}">${b._c.d == null ? '—' : gk(b._c.d)}</td><td>${b.ref ? '<span class="chip" data-bk="' + b.postcode + '">用这个</span>' : ''}</td></tr>`; }).join('');
+  $('bf_more').style.display = L.length > BSHOW ? '' : 'none';
+  const pairsAll = B.buildings.filter(b => b.loss != null), med = a => { const v = a.slice().sort((p, q) => p - q); return v[Math.floor(v.length / 2)]; };
+  $('bt_n').innerHTML = `<b>怎么读：</b>`
+    + `<b>二手成交</b>是这栋楼里已经转手的套数，越多说明越好卖、价格越有参考价值（每栋楼 24 个月只有几笔，所以价格是区间，不是准确的报价）。</p><p class="note"><b>近 3 年转手价</b>是这栋楼所有户型的二手成交；Price Paid 没有卧室数，<b>「参考价」取这栋楼成交价的下四分位（笔数 ≥ 6），不足就取最低价（≥ 3 笔）</b>，大致相当于一居室或小户型，不是一居室的确切价格；右边的月租和 5 年买比租用这个价，租金按区一居室均值缩放、可以直接改。</p><p class="note"><b>同一套房转手</b>：2016 年后首次作为新房售出、现在已经转手的同一套房，年化涨跌的中位数（括号是配对数；亏本比例要至少 5 对才显示）；「扣区指数」是减去同区公寓指数同期涨幅后的结果，说明这栋楼比区里的平均水平强还是弱。</p><p class="note"><b>亏本转手</b>是转手价低于当年新房价的比例（名义，没算通胀、没算买卖费用）：<b>全部 ${pairsAll.length} 栋有数据的楼里，中位数是 ${fmt(med(pairsAll.map(b => b.loss)), 0)}%</b>——也就是说典型的 10 年内的新楼，一半以上转手的房子卖得比当年新房价低。这和第 6 节测出的新房首次转手折价一致，不是个别楼的问题。</p><p class="note"><b>同片区旧房</b>是同一个邮编区（如 SW16 1）里、不属于这些楼的公寓，2024 年以来的二手成交中位价（所有户型，至少 15 笔）；「本楼 +x%」是本楼近 3 年中位价相对它的差，户型结构不同，只作大致对照。</p><p class="note"><b>看不到的东西</b>（选定楼盘后必须自己查）：1）服务费、地租、租约年限：2025 年起 Rightmove、Zoopla 的挂牌页必须写；2）外墙整改和 EWS1，3）物业管理口碑（HomeViews 上有住户评价），4）这栋楼现在有几套在挂牌、挂牌价比近期成交高多少。<b>楼龄 &lt; 4 年的楼</b>很多还在卖一手房，二手价格发现不充分，这里没收。<b>样本限制：</b>Price Paid 登记有 2–3 个月滞后；邮编不一定正好是一栋楼，大盘子可能被拆成几个邮编；只含 2016 年后首次作为新房售出且 15 套以上的楼。`;
+  for (const inp of document.querySelectorAll('#bt input.ro')) inp.addEventListener('change', () => { const v = +inp.value; if (v > 0) RO[inp.dataset.key] = v; else delete RO[inp.dataset.key]; bld(); });
+  for (const c of document.querySelectorAll('#bt .chip[data-bk]')) c.addEventListener('click', () => {
+    const b = B.buildings.find(z => z.postcode === c.dataset.bk), P = Math.round(BREF(b) / 5000) * 5000, bo = D.boroughs.find(z => z.name.toLowerCase() === b.district.toLowerCase());
+    $('type').value = 'resale'; const d2 = typeDefaults('resale'); $('scp').value = d2.scp; $('ground').value = d2.ground; $('maint').value = d2.maint;
+    $('P').value = P; $('Pr').value = P; $('size').value = 500; if (bo){ $('bor').value = bo.code; $('rent0').value = Math.round((RO['bd:' + b.postcode] || scaledRent(bo.rent1, P, bo.name)) / 50) * 50; }
+    const v = ltvRate().toFixed(2); $('rFix').value = v; $('rAfter').value = v; draw(); $('P').scrollIntoView({block: 'center'}); });
+}
+function rcellB(c, key){ return c.rent ? `<input class="ro" data-key="${key}" type="number" step="50" value="${c.rent}" title="区级估算 ${gbp(c.est)}；改成你看到的挂牌价" style="width:74px;font:inherit;padding:2px 4px;border:1px solid ${c.own ? 'var(--signal)' : 'var(--rule)'};border-radius:5px;background:var(--panel-2);color:var(--ink);text-align:right">` : '—'; }
+
 function markets(){
   const M = D.markets, up = +$('uplift').value / 100, cap = 390000;
   $('mk').innerHTML = '<tr><th>片区</th><th>区</th><th>二手 中位价</th><th>二手 25–75%</th><th>成交数</th><th>新房 中位价</th><th>面积 ft²</th><th>每平方尺：2016–18 → 2025–26</th><th>月租（估）</th><th>毛收益率</th><th>到 Green Park</th><th></th></tr>'
@@ -475,7 +537,11 @@ function init(){
   markets(); tables(); draw();
   let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(draw, 150); });
 }
-fetch('rentbuy.json').then(r => r.json()).then(d => { D = d; init(); });
+fetch('rentbuy.json').then(r => r.json()).then(d => { D = d; init(); return fetch('buildings.json'); }).then(r => r.json()).then(b => {
+  B = b;
+  for (const id of ['bf_age', 'bf_bud', 'bf_liq', 'bf_gp', 'bf_new', 'bf_q', 'bf_sort']) $(id).addEventListener('input', () => { BSHOW = 60; bld(); });
+  $('bf_more').addEventListener('click', () => { BSHOW += 100; bld(); });
+  bld(); });
 </script></body></html>
 '''
 
