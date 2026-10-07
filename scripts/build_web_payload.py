@@ -300,7 +300,7 @@ def main():
             "nu": nu.flags(r.lat, r.lon), "sup": sp.at(r.lat, r.lon), "dm": dm.at(r.lat, r.lon), "bs": bs_of(r.postcode),
             "pj": pj_of.get(r.postcode), "an": 1 if r.postcode in anchor else 0})
     (WEB / "schemes.json").write_text(json.dumps(rows, separators=(",", ":")))
-    print(f"{len(rows):,} Zone 1-4 schemes -> schemes.json "
+    print(f"{len(rows):,} schemes (blocks), {len(anchor):,} developments -> schemes.json "
           f"({(WEB / 'schemes.json').stat().st_size/1e3:.0f} KB)")
 
     # Developers' own sites: what is selling or coming soon, at asking prices read

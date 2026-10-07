@@ -360,8 +360,8 @@ label.chk input{accent-color:var(--signal)}
       <div id="homeSrc"></div>
       <label class="chk"><input type="checkbox" id="homeSoon" checked> 显示即将开售</label>
       <div class="seg"><button id="homeAll" type="button">全选</button><button id="homeNone" type="button">全不选</button></div>
-      <div class="lbl" style="margin-top:10px">二手楼盘着色 · 看每栋楼的成交</div>
-      <div class="seg" id="scMode" role="group" aria-label="二手楼盘着色">
+      <div class="lbl" style="margin-top:10px">二手新楼项目 · 圆点外圈颜色</div>
+      <div class="seg" id="scMode" role="group" aria-label="二手新楼项目外圈颜色">
         <button data-m="out" type="button" aria-pressed="true">二手前景</button>
         <button data-m="n24" type="button" aria-pressed="false">近24月转手</button>
         <button data-m="loss" type="button" aria-pressed="false">亏本转手%</button>
@@ -401,7 +401,7 @@ label.chk input{accent-color:var(--signal)}
         <button data-b="2" type="button" aria-pressed="false">2 房</button>
         <button data-b="3" type="button" aria-pressed="false">3 房+</button>
       </div>
-      <div class="row"><span class="lbl">二手成交至少</span><span class="v" style="font-size:10.5px">楼盘</span></div>
+      <div class="row"><span class="lbl">二手成交至少</span><span class="v" style="font-size:10.5px">整个项目 · 2016 年以来</span></div>
       <div class="seg" id="minNr" role="group" aria-label="二手成交笔数">
         <button data-n="0" type="button" aria-pressed="false">不限</button>
         <button data-n="3" type="button" aria-pressed="false">3 笔</button>
@@ -430,7 +430,7 @@ label.chk input{accent-color:var(--signal)}
         <button data-n="4" type="button" aria-pressed="false">4 笔</button>
         <button data-n="6" type="button" aria-pressed="false">6 笔</button>
       </div>
-      <div class="row"><span class="lbl">楼龄（按首批新房成交）</span><span class="v" style="font-size:10.5px">楼盘</span></div>
+      <div class="row"><span class="lbl">楼龄（按首批新房成交）</span><span class="v" style="font-size:10.5px">项目</span></div>
       <div class="seg" id="maxAge" role="group" aria-label="楼龄">
         <button data-n="0" type="button" aria-pressed="true">不限（≤10 年）</button>
         <button data-n="5" type="button" aria-pressed="false">≤ 5 年</button>
@@ -465,7 +465,7 @@ label.chk input{accent-color:var(--signal)}
     <div class="block" style="border-bottom:0;padding-bottom:6px">
       <div class="seg" id="mode" role="group" aria-label="列表内容">
         <button data-k="station" aria-pressed="true">车站排名</button>
-        <button data-k="scheme" aria-pressed="false">楼盘排名</button>
+        <button data-k="scheme" aria-pressed="false">二手新楼</button>
         <button data-k="homes" aria-pressed="false">新盘与房源</button>
       </div>
     </div>
@@ -1167,10 +1167,10 @@ function buildHomeSrc(){
        const g = cv.getContext('2d'); g.beginPath(); g.arc(18, 18, 15, 0, 7); g.fillStyle = '#c2402a'; g.fill();
        g.lineWidth = 3; g.strokeStyle = '#fff'; g.stroke(); g.fillStyle = '#fff';
        g.font = '700 15px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('3', 18, 19); return cv; })()},
-    {k:'sch', name:'二手楼盘', n:SC.length,
+    {k:'sch', name:'二手新楼项目', n:Object.keys(PJ).length,
      img:(() => { const cv = document.createElement('canvas'); cv.width = cv.height = 36;
-       const g = cv.getContext('2d'); g.beginPath(); g.arc(18, 18, 9, 0, 7); g.fillStyle = '#fff'; g.fill();
-       g.lineWidth = 3; g.strokeStyle = '#3d5a74'; g.stroke(); return cv; })()},
+       const g = cv.getContext('2d'); g.beginPath(); g.arc(18, 18, 16, 0, 7); g.fillStyle = '#2f9e6b'; g.fill();
+       g.drawImage(badge('berkeley', false, 52), 6, 6, 24, 24); return cv; })()},
   ];
   if (DEV){
     const by = {};
@@ -1593,7 +1593,7 @@ function selectScheme(x){
     <div class="sect">附近需求 · 谁会租、谁会买</div>${demKv(x, x.price)}
     <div class="sect">人口构成 · 族裔</div>${ethKv(x)}
     <div class="sect">附近供给 · 1 公里</div>${supKv(x)}
-    <div class="sect">成交 · Land Registry</div>
+    <div class="sect">${x.p ? '最大一栋楼（' + x.pc + '）的成交' : '成交'} · Land Registry</div>
     <dl class="kv">
       <dt>开发商</dt><dd>${x.dv ? devTag(x) + `<span class="na"> ${x.dq === 1 ? '附近有其 ' + x.dn + '，未确认是同一栋' : x.dq === 3 ? (x.src ? `<a href="${x.src}" target="_blank" rel="noopener">${x.dn} · 来源</a>` : '人工核实') : '官网上的 ' + x.dn}</span>` : '<span class="na">未查到（Price Paid 不记录开发商）</span>'}</dd>
       <dt>首批新房</dt><dd>${x.f}</dd>
@@ -1617,7 +1617,7 @@ function selectScheme(x){
       <dt>Waitrose / M&amp;S</dt><dd>${x.prem ? '有' : '<span class="na">无</span>'}</dd>
     </dl>
     ${warn.map(w => `<p class="caveat">⚠ ${w}</p>`).join('')}
-    <p class="caveat">楼盘 = 一个邮编（一栋楼或一个小区），这是 Price Paid 里成交之间唯一不变的地址单位。二手 = 该邮编首批新房开卖之后的非新房成交。
+    <p class="caveat">${x.p ? '上面「开发项目」是整个项目的数字；这一节和下面的周边、通勤是项目里最大的一栋楼（一个邮编）的。' : ''}邮编 = 一栋楼或一个小区，这是 Price Paid 里成交之间唯一不变的地址单位。二手 = 该邮编首批新房开卖之后的非新房成交。
       这里只有已登记成交，没有挂牌价——挂牌那半边要手工收集，见「在售房源」。</p>`;
   d.querySelector('.close').onclick = () => {
     d.hidden = true;
@@ -2288,7 +2288,7 @@ async function boot(){
         + (nr.length ? ' 虚线是国铁，按运营商分色（近似各家品牌色），可单独勾选。'
               + '用虚线而不是换色系来区分：地铁已经把整个色环占满了。'
               + '共线路段显示叠在最上面的那家，想看某一家单独勾它。' : '');
-    $('#stamp').textContent = `${S.length} 站 · ${SC.length} 楼盘 · ${LGROUPS.reduce((a,g)=>a+g.rows.length,0)} 在售${DEV ? ' · ' + DEV.developments.length + ' 新盘' : ''}`;
+    $('#stamp').textContent = `${S.length} 站 · ${Object.keys(PJ).length} 个二手新楼项目（${SC.filter(x => x.pj).length.toLocaleString()} 栋楼） · ${LGROUPS.reduce((a,g)=>a+g.rows.length,0)} 在售${DEV ? ' · ' + DEV.developments.length + ' 新盘' : ''}`;
     $('#loading').remove();
     // Open on a station that makes the point: Zone 3, on the resale shortlist.
     select(S.find(s => s.n === 'Kidbrooke') || S[0]);
