@@ -142,15 +142,16 @@ def plan(a):
           Step("radar", script("build_radar.py"), needs=["dataset", "macro"], note="backtest + forecast"),
           Step("radar_page", script("radar_page.py"), needs=["radar"]),
           Step("rentbuy", script("build_rentbuy.py"), needs=["dataset", "macro"], note="buy-vs-rent page data (borough defaults, history, new-build discount from Price Paid)"),
-          Step("buildings", script("build_buildings.py"), needs=["dataset"], note="newer second-hand buildings and their resale record (Price Paid, per building)"),
-          Step("rentbuy_page", script("rentbuy_page.py"), needs=["rentbuy", "buildings"])]
+          Step("rentbuy_page", script("rentbuy_page.py"), needs=["rentbuy"])]
     if a.devs or a.all:
         S += [Step("barratt", script("fetch_barratt.py", "--refresh"), group="devs"),
               Step("developers", script("fetch_developers.py", "--refresh"), group="devs")]
         S += [Step(f"commute_{k}", script("fetch_commute.py", k), needs=["barratt", "developers"], group="devs", note="TfL, only places not seen before") for k in ("gp", "cw", "ls")]
     if a.ppd or a.devs or a.all:
         S += [Step("schemes", script("build_schemes.py"), needs=["ppd"] if (a.ppd or a.all) else [], group="map"),
-              Step("payload", script("build_web_payload.py"), needs=["schemes"] + ([f"commute_{k}" for k in ("gp", "cw", "ls")] if (a.devs or a.all) else []), group="map",
+              Step("buildings", script("build_buildings.py"), needs=["schemes", "dataset"], group="map", note="each newer building's own resale record (Price Paid); read by the map and the buy-vs-rent page"),
+              Step("buildings_page", script("rentbuy_page.py"), needs=["buildings", "rentbuy"], group="map", note="rebuild the buy-vs-rent page with the new building table"),
+              Step("payload", script("build_web_payload.py"), needs=["schemes", "buildings"] + ([f"commute_{k}" for k in ("gp", "cw", "ls")] if (a.devs or a.all) else []), group="map",
                    note="stations, schemes, devs for the map")]
     return S
 

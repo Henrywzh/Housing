@@ -152,6 +152,8 @@ label.chk input{accent-color:var(--signal)}
 .ramp i{flex:1}
 .ends{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);
   margin-top:4px;font-family:"IBM Plex Mono",monospace}
+#legend .note:empty{display:none}
+.seg[hidden]{display:none}
 #legend .note{font-size:10.5px;color:var(--muted);margin-top:7px;line-height:1.4}
 #legend .lbl{margin-bottom:0;flex:1;min-width:0}
 #legendHead{display:flex;align-items:center;gap:6px;cursor:grab;user-select:none;touch-action:none;margin-bottom:6px}
@@ -358,6 +360,13 @@ label.chk input{accent-color:var(--signal)}
       <div id="homeSrc"></div>
       <label class="chk"><input type="checkbox" id="homeSoon" checked> 显示即将开售</label>
       <div class="seg"><button id="homeAll" type="button">全选</button><button id="homeNone" type="button">全不选</button></div>
+      <div class="lbl" style="margin-top:10px">二手楼盘着色 · 看每栋楼的成交</div>
+      <div class="seg" id="scMode" role="group" aria-label="二手楼盘着色">
+        <button data-m="n24" type="button" aria-pressed="true">近24月转手</button>
+        <button data-m="loss" type="button" aria-pressed="false">亏本转手%</button>
+        <button data-m="ex" type="button" aria-pressed="false">年化·扣区指数</button>
+      </div>
+      <div class="note" id="scLegend" style="font-size:10.5px;color:var(--muted);line-height:1.6;margin-top:4px"></div>
     </div>
 
     <div class="block" id="filterBlock">
@@ -398,6 +407,20 @@ label.chk input{accent-color:var(--signal)}
         <button data-n="5" type="button" aria-pressed="true">5 笔</button>
         <button data-n="10" type="button" aria-pressed="false">10 笔</button>
       </div>
+      <div class="row"><span class="lbl">近 24 个月转手至少</span><span class="v" style="font-size:10.5px">楼盘 · 好不好卖</span></div>
+      <div class="seg" id="min24" role="group" aria-label="近24个月转手笔数">
+        <button data-n="0" type="button" aria-pressed="true">不限</button>
+        <button data-n="2" type="button" aria-pressed="false">2 笔</button>
+        <button data-n="4" type="button" aria-pressed="false">4 笔</button>
+        <button data-n="6" type="button" aria-pressed="false">6 笔</button>
+      </div>
+      <div class="row"><span class="lbl">楼龄（按首批新房成交）</span><span class="v" style="font-size:10.5px">楼盘</span></div>
+      <div class="seg" id="maxAge" role="group" aria-label="楼龄">
+        <button data-n="0" type="button" aria-pressed="true">不限（≤10 年）</button>
+        <button data-n="5" type="button" aria-pressed="false">≤ 5 年</button>
+        <button data-n="7" type="button" aria-pressed="false">≤ 7 年</button>
+      </div>
+      <label class="chk" title="这栋楼近 3 年至少有 2 笔 £250–390k 的二手成交：说明这个预算在这栋楼里真的买得到"><input type="checkbox" id="inBud"> 近 3 年有 ≥2 笔 £250–390k 的转手</label>
       <div class="row"><span class="lbl">居家类犯罪上限</span><span class="v" id="crimeV">—</span></div>
       <input type="range" id="crime" min="20" max="200" step="5" value="200" aria-label="居家类犯罪上限">
       <label class="chk"><input type="checkbox" id="prem"> 步行内有 Waitrose / M&amp;S</label>
@@ -432,6 +455,12 @@ label.chk input{accent-color:var(--signal)}
     </div>
 
     <div id="count">—</div>
+    <div class="seg" id="schSort" hidden style="padding:0 14px 6px">
+      <button data-s="score" type="button" aria-pressed="true">综合</button>
+      <button data-s="n24" type="button" aria-pressed="false">转手多</button>
+      <button data-s="price" type="button" aria-pressed="false">价格低</button>
+      <button data-s="loss" type="button" aria-pressed="false">亏本少</button>
+    </div>
     <div class="seg" id="homeSort" hidden style="padding:0 14px 6px">
       <button data-s="price" type="button" aria-pressed="true">价格低</button>
       <button data-s="time" type="button" aria-pressed="false">通勤短</button>
@@ -453,6 +482,7 @@ label.chk input{accent-color:var(--signal)}
       <div class="ends"><span id="rampLo">—</span><span id="rampHi">—</span></div>
       <div class="note" id="legendNote">深 = 高。分档按全伦敦分位数。灰 = 无数据。</div>
       <div class="note" id="lineNote"></div>
+      <div class="note" id="scLegend2"></div>
     </div>
   </div>
   <div id="detail" hidden></div>
@@ -609,7 +639,7 @@ for (const [k, [nm, n]] of Object.entries(MIX_NAME))
   METRIC['e_' + k] = {t:nm + ' %', f:v => (v < 10 ? v.toFixed(1) : v.toFixed(0)) + '%',
     n:'Census 2021。' + n + '这是人口构成，不是好坏的度量；配色按伦敦各 LSOA 的分位数。'};
 
-const state = {zones:new Set([1,2,3,4,5,6]), pmin:100, pmax:600, tmax:75, beds:new Set(), minNr:5,
+const state = {zones:new Set([1,2,3,4,5,6]), pmin:100, pmax:600, tmax:75, beds:new Set(), minNr:5, min24:0, maxAge:0, inBud:false, scMode:'n24',
                unk:true, crime:200, prem:false, multi:false, op:0.30, railStn:false,
                layers:{line:true, stn:true, prem:true, mkt:false, home:true, sch:false},
                w:{safe:1, cheap:1, conv:1, sup:1, dem:1, sch:1}, phase:'live', noNu:false};
@@ -851,6 +881,8 @@ function groupMatch(g){
   return m.length ? {n:m.length, from:Math.min(...m.map(r => r.price)), rows:m,
                      beds:new Set(m.map(r => bedKey(r.beds)))} : null;
 }
+// Years since the block's first new-build sale (Price Paid registers a sale at legal completion, so this is close to when it was finished).
+const ageOf = x => 2026.58 - (+x.f.slice(0, 4) + (+x.f.slice(5, 7) - 1) / 12);
 function passesScheme(x){
   if (!state.zones.has(x.zm)) return false;
   if (x.price != null && !priceOk(x.price)) return false;
@@ -859,6 +891,9 @@ function passesScheme(x){
   if (state.prem && !x.prem) return false;
   if (state.noNu && x.nu && x.nu.length) return false;
   if (state.minNr > 0 && !(x.nr >= state.minNr && x.rm != null)) return false;
+  if (state.min24 > 0 && !(x.bs && x.bs.n24 >= state.min24)) return false;
+  if (state.maxAge > 0 && ageOf(x) > state.maxAge) return false;
+  if (state.inBud && !(x.bs && x.bs.ib >= 2)) return false;
   return true;
 }
 
@@ -1115,7 +1150,30 @@ function selectDev(d){
 function schemeFC(list){
   return {type:'FeatureCollection', features:list.map(x => ({
     type:'Feature', geometry:{type:'Point', coordinates:[x.x, x.y]},
-    properties:{i:x.i, c:composite(x) ?? 0, has:x.has ? 1 : 0}}))};
+    properties:{i:x.i, c:composite(x) ?? 0, has:x.has ? 1 : 0, v:schemeV(x)}}))};
+}
+// The value a building is coloured by: its own resale record (x.bs), or -999 when it has none.
+function schemeV(x){
+  const b = x.bs, m = state.scMode;
+  if (!b) return -999;
+  if (m === 'n24') return b.n24;
+  if (m === 'loss') return b.ls == null ? -999 : b.ls;
+  return b.ex == null ? -999 : b.ex;
+}
+const SC_NODATA = '#e6eaee';
+const SC_STEPS = {
+  n24:{e:['step', ['get', 'v'], '#c7d3de', 3, '#8fb3d3', 6, '#3f7bab', 10, '#12406b'], lg:[['#c7d3de', '0–2 笔'], ['#8fb3d3', '3–5'], ['#3f7bab', '6–9'], ['#12406b', '10+']],
+       t:'近 24 个月这栋楼有几套转手：越深越好卖。'},
+  loss:{e:['step', ['get', 'v'], '#2f9e6b', 25, '#a8cf7a', 50, '#f0b04a', 75, '#d1432b'], lg:[['#2f9e6b', '<25%'], ['#a8cf7a', '25–50'], ['#f0b04a', '50–75'], ['#d1432b', '≥75%']],
+       t:'同一套房转手时，卖得比当年新房价低的比例（名义）：越红越多人亏。'},
+  ex:{e:['step', ['get', 'v'], '#d1432b', -2, '#f0b04a', -0.5, '#d9dde1', 0.5, '#a8cf7a', 2, '#2f9e6b'], lg:[['#d1432b', '< −2%'], ['#f0b04a', '−2…−0.5'], ['#d9dde1', '±0.5'], ['#a8cf7a', '0.5…2'], ['#2f9e6b', '> +2%']],
+       t:'同一套房转手的年化涨跌，扣掉同区公寓指数：绿 = 比区里平均强，红 = 弱。'}};
+function schemePaint(){
+  const m = SC_STEPS[state.scMode];
+  if (MAP && MAP.getLayer('scheme-dot'))
+    MAP.setPaintProperty('scheme-dot', 'circle-color', ['case', ['<=', ['get', 'v'], -998], SC_NODATA, m.e]);
+  for (const lg of [$('#scLegend'), $('#scLegend2')]) if (lg) lg.innerHTML = (lg.id === 'scLegend2' ? '<b>楼盘圆点</b>：' : '') + m.t + '<br>' + m.lg.map(([c, t]) => `<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${c};margin:0 3px 0 6px;vertical-align:-1px"></span>${t}`).join('')
+    + `<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${SC_NODATA};border:1px solid #9aa7b3;margin:0 3px 0 6px;vertical-align:-1px"></span>无记录`;
 }
 // "M&S Simply Food", "M&S Foodhall", "Little Waitrose" -- the fascia varies and
 // the distinction is not one a buyer is reading. Central London draws the same
@@ -1148,6 +1206,7 @@ function draw(){
     MAP.getSource('listings').setData(listingFC());
   }
   $('#homeSort').hidden = mode !== 'homes';
+  $('#schSort').hidden = mode !== 'scheme';
   if (mode === 'station') drawStations(keepS);
   else if (mode === 'homes') drawHomes();
   else drawSchemes(keepC);
@@ -1169,8 +1228,13 @@ function drawStations(keep){
   }).join('') || empty();
   bindList();
 }
+let schSort = 'score';
 function drawSchemes(keep){
-  const sorted = keep.slice().sort((a,b) => (composite(b) ?? -1) - (composite(a) ?? -1));
+  const key = {score:(a, b) => (composite(b) ?? -1) - (composite(a) ?? -1),
+               n24:(a, b) => (b.bs ? b.bs.n24 : -1) - (a.bs ? a.bs.n24 : -1) || (b.bs ? b.bs.n36 : -1) - (a.bs ? a.bs.n36 : -1),
+               price:(a, b) => (a.bs ? (a.bs.q1 ?? a.bs.lo) : 9e9) - (b.bs ? (b.bs.q1 ?? b.bs.lo) : 9e9),
+               loss:(a, b) => (a.bs && a.bs.ls != null ? a.bs.ls : 999) - (b.bs && b.bs.ls != null ? b.bs.ls : 999)}[schSort];
+  const sorted = keep.slice().sort(key);
   $('#count').textContent = `${sorted.length} 个楼盘符合条件 · 共 ${SC.length} 个新盘（一个邮编一个盘）`;
   $('#list').innerHTML = sorted.slice(0, 150).map(x => {
     const c = composite(x);
@@ -1186,7 +1250,7 @@ function drawSchemes(keep){
         <span>${x.f.slice(0,4)} 交付</span>
         ${x.sup && x.sup.r != null ? `<span>新房 ${x.sup.r}%</span>` : ''}
         ${x.dm && x.dm.jb != null ? `<span>就业 ${x.dm.jb}k</span>` : ''}
-        <span>二手 ${x.nr} 笔${x.l ? ' · ' + x.l.slice(0,4) : ''}</span>
+        ${x.bs ? `<span><b>近 24 月转手 ${x.bs.n24} 笔</b> · 近 3 年中位 ${fmtK(x.bs.md)}${x.bs.ls != null ? ' · 亏本 ' + x.bs.ls.toFixed(0) + '%' : ''}</span>` : `<span>二手 ${x.nr} 笔${x.l ? ' · ' + x.l.slice(0,4) : ''}</span>`}
         ${x.has ? '<span class="pill w">有在售</span>' : ''}</span>
     </button>`;
   }).join('') || empty();
@@ -1325,6 +1389,26 @@ function selectGroup(g){
   draw();
 }
 
+// What this building's own resales look like (build_buildings.py): from Price Paid, flats first sold new in this postcode and resold since.
+function salesKv(x){
+  const b = x.bs, k = v => v == null ? '<span class="na">—</span>' : '£' + Math.round(v).toLocaleString('en-GB'), sg = (v, d = 1) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
+  if (!b) return `<div class="sect">这栋楼自己的二手成交</div><p class="caveat">没有可用的记录：${x.pre ? '邮编里在楼盘开卖前就有公寓成交，二手数字是混的' : '2016 年后转手不到 5 笔'}。</p>`;
+  const ys = Object.entries(b.ys).filter(([y]) => +y >= 2021), mx = Math.max(1, ...ys.map(([, v]) => v[0]));
+  const chg = b.md && b.nm ? (b.md / b.nm - 1) * 100 : null, vsOld = b.md && b.om ? (b.md / b.om - 1) * 100 : null;
+  return `<div class="sect">这栋楼自己的二手成交 · 好不好卖、转手赚还是亏</div>
+    <dl class="kv">
+      <dt>转手笔数</dt><dd>近 12 月 <b>${b.n12}</b> · 近 24 月 <b>${b.n24}</b> · 近 3 年 ${b.n36}<span class="na"> · 新房共 ${x.nn} 套${b.sn ? '，最近 12 月仍在卖新房' : ''}</span></dd>
+      <dt>近 3 年转手价</dt><dd>${k(b.lo)} · <b>${k(b.md)}</b> · ${k(b.hi)}<span class="na"> 低 · 中位 · 高${b.q1 ? '；下四分位 ' + k(b.q1) : ''}</span></dd>
+      <dt>其中 £250–390k</dt><dd>${b.ib} 笔</dd>
+      <dt>当年新房 → 现转手</dt><dd>${k(b.nm)} → ${k(b.md)}${chg == null ? '' : ' (' + sg(chg, 0) + '%)'}<span class="na"> 中位价，两边都含所有户型</span></dd>
+      <dt>同一套房转手</dt><dd>${b.ann == null ? `<span class="na">${b.sus ? '配对混杂，不显示' : '配对不足 5 对'}</span>` : sg(b.ann) + '% / 年'}${b.ex == null ? '' : '，扣区指数 ' + sg(b.ex) + '%'}<span class="na"> ${b.pr} 对${b.yr ? '，平均持有 ' + b.yr.toFixed(1) + ' 年' : ''}</span></dd>
+      <dt>亏本转手</dt><dd>${b.ls == null ? '<span class="na">—</span>' : '<b style="color:' + (b.ls >= 60 ? 'var(--neg)' : b.ls <= 25 ? 'var(--pos)' : 'inherit') + '">' + b.ls.toFixed(0) + '%</b><span class="na"> 转手价低于当年新房价（名义，未扣买卖费用）</span>'}</dd>
+      <dt>同片区旧房</dt><dd>${b.om ? k(b.om) + '<span class="na"> 中位，' + b.on + ' 笔（2024 年后，不含本楼盘）' + (vsOld == null ? '' : '；本楼 ' + sg(vsOld, 0) + '%') + '</span>' : '<span class="na">样本不足</span>'}</dd>
+    </dl>
+    <div class="na" style="font-size:11px;margin:4px 0 2px">每年转手笔数（2021 年起）</div>
+    <div style="display:flex;gap:4px;align-items:flex-end;height:44px;margin-bottom:4px">${ys.map(([y, v]) => `<div title="${y}：${v[0]} 笔，中位 ${k(v[1])}" style="flex:1;text-align:center;font-size:10px;color:var(--muted)"><div style="background:#6690b1;height:${Math.max(2, v[0] / mx * 30)}px;border-radius:2px 2px 0 0"></div>${y.slice(2)}</div>`).join('')}</div>
+    <p class="caveat">Price Paid 没有卧室数，这里的价格含这栋楼所有户型；下四分位大致相当于一居室或小户型。服务费、租约年限、外墙整改（EWS1）看不到，要在挂牌页或向物业查。配对的「当年新房价」含新房溢价和开发商优惠，所以亏本比例偏高是新房的共性，不只是这栋楼。</p>`;
+}
 function selectScheme(x){
   if (!x) return;
   SEL = null;
@@ -1362,6 +1446,7 @@ function selectScheme(x){
       <dt>每平尺</dt><dd>${x.psf ? '£' + x.psf : '<span class="na">无 EPC 面积</span>'}</dd>
       <dt>新房→二手</dt><dd>${x.gap == null ? '<span class="na">样本不足</span>' : x.gap + '%'}</dd>
     </dl>
+    ${salesKv(x)}
     <div class="sect">周边 · 步行 800 米</div>
     <dl class="kv">
       <dt>住宅入室（估算）/ 千户 / 年</dt><dd>${x.br == null ? '—' : x.br.toFixed(0)}<span class="na"> · 伦敦 10</span></dd>
@@ -1551,6 +1636,31 @@ function wire(){
     pressed($('#minNr'), x => +x.dataset.n === state.minNr);
     draw(); saveFilter();
   };
+  $('#min24').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    state.min24 = +b.dataset.n;
+    pressed($('#min24'), x => +x.dataset.n === state.min24);
+    draw(); saveFilter();
+  };
+  $('#maxAge').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    state.maxAge = +b.dataset.n;
+    pressed($('#maxAge'), x => +x.dataset.n === state.maxAge);
+    draw(); saveFilter();
+  };
+  $('#inBud').onchange = e => { state.inBud = e.target.checked; draw(); saveFilter(); };
+  $('#scMode').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    state.scMode = b.dataset.m;
+    pressed($('#scMode'), x => x.dataset.m === state.scMode);
+    schemePaint(); draw();
+  };
+  $('#schSort').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    schSort = b.dataset.s;
+    pressed($('#schSort'), x => x.dataset.s === schSort);
+    draw();
+  };
   $('#phase').onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     state.phase = b.dataset.ph;
@@ -1571,6 +1681,7 @@ function wire(){
     $('#crime').value = state.crime; $('#unk').checked = state.unk; $('#noNu').checked = state.noNu;
     pressed($('#beds'), x => state.beds.has(+x.dataset.b));
     pressed($('#minNr'), x => +x.dataset.n === state.minNr);
+    pressed($('#min24'), x => +x.dataset.n === state.min24); pressed($('#maxAge'), x => +x.dataset.n === state.maxAge); $('#inBud').checked = state.inBud;
     pressed($('#zones'), x => state.zones.has(+x.dataset.z));
     sync(); saveFilter();
     if (view){
@@ -1586,17 +1697,17 @@ function wire(){
   $('#presets').onclick = e => {
     const b = e.target.closest('button'); if (b) apply({...PRESETS[b.dataset.p], beds:new Set(PRESETS[b.dataset.p].beds)}, true);
   };
-  $('#fReset').onclick = () => apply({pmin:100, pmax:600, tmax:75, beds:new Set(), minNr:5, unk:true,
+  $('#fReset').onclick = () => apply({pmin:100, pmax:600, tmax:75, beds:new Set(), minNr:5, min24:0, maxAge:0, inBud:false, unk:true,
                                        crime:200, zones:new Set([1,2,3,4,5,6]), noNu:false});
   // Remember the filter across visits: it is what a buyer sets once and comes back to.
   function saveFilter(){
     try { localStorage.setItem('zone14.filter', JSON.stringify({
-      pmin:state.pmin, pmax:state.pmax, tmax:state.tmax, beds:[...state.beds], minNr:state.minNr,
+      pmin:state.pmin, pmax:state.pmax, tmax:state.tmax, beds:[...state.beds], minNr:state.minNr, min24:state.min24, maxAge:state.maxAge, inBud:state.inBud,
       unk:state.unk, crime:state.crime, zones:[...state.zones], noNu:state.noNu, phase:state.phase})); } catch (e) {}
   }
   try {
     const f = JSON.parse(localStorage.getItem('zone14.filter') || 'null');
-    if (f) apply({pmin:f.pmin, pmax:f.pmax, tmax:f.tmax, beds:new Set(f.beds), minNr:f.minNr,
+    if (f) apply({pmin:f.pmin, pmax:f.pmax, tmax:f.tmax, beds:new Set(f.beds), minNr:f.minNr, min24:f.min24 || 0, maxAge:f.maxAge || 0, inBud:!!f.inBud,
                   unk:f.unk, crime:f.crime, zones:new Set(f.zones), noNu:!!f.noNu, phase:f.phase || 'live'});
     if (f && f.phase) $('#phase').onclick({target:$('#phase').querySelector(`[data-ph="${f.phase}"]`)});
   } catch (e) {}
@@ -1913,11 +2024,12 @@ async function boot(){
     MAP.addSource('schemes', {type:'geojson', data:schemeFC(SC.filter(passesScheme))});
     MAP.addLayer({id:'scheme-dot', type:'circle', source:'schemes', minzoom:11,
       paint:{'circle-radius':['interpolate', ['linear'], ['zoom'],
-               11, 2.6, 14, ['+', 4, ['*', 3, ['get','c']]], 16, 9],
-             'circle-color':['case', ['==', ['get','has'], 1], '#c2402a', '#ffffff'],
-             'circle-stroke-color':['case', ['==', ['get','has'], 1], '#ffffff', '#3d5a74'],
+               11, 3.6, 14, ['+', 5, ['*', 3, ['get','c']]], 16, 10],
+             'circle-color':SC_NODATA,
+             'circle-stroke-color':['case', ['==', ['get','has'], 1], '#c2402a', '#4a6177'],
              'circle-stroke-width':1.6, 'circle-opacity':0.95}});
 
+    schemePaint();
     MAP.addSource('listings', {type:'geojson', data:listingFC()});
     MAP.addLayer({id:'listing-dot', type:'circle', source:'listings',
       paint:{'circle-radius':['interpolate', ['linear'], ['zoom'], 9, 5, 13, 9, 16, 12],

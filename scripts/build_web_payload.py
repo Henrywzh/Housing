@@ -251,6 +251,18 @@ def main():
         if best and best[0] <= 150:
             return best[1], best[2], 1
         return None, None, 0
+    # What each building's own resales look like (build_buildings.py): how many, at what price, and whether the flats resold for more or less than
+    # they first sold for. Buildings it left out (postcode already held flats before the scheme, or fewer than 5 resales) have no "bs".
+    bj = WEB / "buildings.json"
+    bsales = {b["postcode"]: b for b in json.loads(bj.read_text())["buildings"]} if bj.exists() else {}
+
+    def bs_of(pc):
+        b = bsales.get(pc)
+        if not b:
+            return None
+        return {"n12": b["n12"], "n24": b["n24"], "n36": b["n36"], "lo": b["p36_lo"], "md": b["p36_med"], "hi": b["p36_hi"], "q1": b["p36_p25"],
+                "ib": b["in_budget"], "nm": b["new_med"], "om": b["old_med"], "on": b["old_n"], "oq": b["old_p25"], "pr": b["pairs"], "ann": b["ann"], "ex": b["ex_ann"],
+                "ls": b["loss"], "yr": b["held"], "sn": b["still_new"], "sus": b["suspect"], "ys": b["years"]}
     rows = []
     for r in sc.itertuples():
         dv, dn, dq = developer_of(r)
@@ -276,7 +288,7 @@ def main():
             "gp": (st_gp[r.station] + round(r.station_m / 80)) if r.station in st_gp else None,
             "cw": (st_cw[r.station] + round(r.station_m / 80)) if r.station in st_cw else None,
             "ls": (st_ls[r.station] + round(r.station_m / 80)) if r.station in st_ls else None,
-            "nu": nu.flags(r.lat, r.lon), "sup": sp.at(r.lat, r.lon), "dm": dm.at(r.lat, r.lon)})
+            "nu": nu.flags(r.lat, r.lon), "sup": sp.at(r.lat, r.lon), "dm": dm.at(r.lat, r.lon), "bs": bs_of(r.postcode)})
     (WEB / "schemes.json").write_text(json.dumps(rows, separators=(",", ":")))
     print(f"{len(rows):,} Zone 1-4 schemes -> schemes.json "
           f"({(WEB / 'schemes.json').stat().st_size/1e3:.0f} KB)")
