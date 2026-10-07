@@ -256,6 +256,15 @@ def main():
     bj = WEB / "buildings.json"
     bsales = {b["postcode"]: b for b in json.loads(bj.read_text())["buildings"]} if bj.exists() else {}
 
+    # Developments (build_projects.py joins blocks within 180 m): each block carries its project id; the biggest block of a project is its anchor,
+    # the one dot the map draws for it.
+    pmp = PROC / "project_map.csv"
+    pj_of, anchor = {}, set()
+    if pmp.exists():
+        pj_of = dict(pd.read_csv(pmp).values)
+        big = sc[sc.postcode.isin(pj_of)].sort_values("n_new", ascending=False).assign(pj=lambda q: q.postcode.map(pj_of)).drop_duplicates("pj")
+        anchor = set(big.postcode)
+
     def bs_of(pc):
         b = bsales.get(pc)
         if not b:
@@ -288,7 +297,8 @@ def main():
             "gp": (st_gp[r.station] + round(r.station_m / 80)) if r.station in st_gp else None,
             "cw": (st_cw[r.station] + round(r.station_m / 80)) if r.station in st_cw else None,
             "ls": (st_ls[r.station] + round(r.station_m / 80)) if r.station in st_ls else None,
-            "nu": nu.flags(r.lat, r.lon), "sup": sp.at(r.lat, r.lon), "dm": dm.at(r.lat, r.lon), "bs": bs_of(r.postcode)})
+            "nu": nu.flags(r.lat, r.lon), "sup": sp.at(r.lat, r.lon), "dm": dm.at(r.lat, r.lon), "bs": bs_of(r.postcode),
+            "pj": pj_of.get(r.postcode), "an": 1 if r.postcode in anchor else 0})
     (WEB / "schemes.json").write_text(json.dumps(rows, separators=(",", ":")))
     print(f"{len(rows):,} Zone 1-4 schemes -> schemes.json "
           f"({(WEB / 'schemes.json').stat().st_size/1e3:.0f} KB)")

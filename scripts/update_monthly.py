@@ -43,7 +43,7 @@ PY = sys.executable
 
 # files the published page serves, relative to web/
 PUBLISHED = ["zone14.html"] + [f"data/{n}" for n in (
-    "radar.html", "radar.json", "rentbuy.html", "rentbuy.json", "buildings.json", "trend.html", "analysis.html", "analysis.json", "schemes.json", "stations.json",
+    "radar.html", "radar.json", "rentbuy.html", "rentbuy.json", "projects.json", "trend.html", "analysis.html", "analysis.json", "schemes.json", "stations.json",
     "devs.json", "lsoa.geojson", "breaks.json", "schools.json", "shortlist.json")]
 MANIFEST = PROC / "published_manifest.json"
 
@@ -149,7 +149,11 @@ def plan(a):
         S += [Step(f"commute_{k}", script("fetch_commute.py", k), needs=["barratt", "developers"], group="devs", note="TfL, only places not seen before") for k in ("gp", "cw", "ls")]
     if a.ppd or a.devs or a.all:
         S += [Step("schemes", script("build_schemes.py"), needs=["ppd"] if (a.ppd or a.all) else [], group="map"),
-              Step("buildings", script("build_buildings.py"), needs=["schemes", "dataset"], group="map", note="each newer building's own resale record (Price Paid); read by the map and the buy-vs-rent page"),
+              Step("osm_buildings", script("fetch_osm_buildings.py"), group="map", note="storeys and apartment tags of London buildings (OpenStreetMap, Geofabrik extract)"),
+              Step("homeviews", script("fetch_homeviews.py"), group="map", note="London developments and resident ratings (HomeViews), pages older than 45 days refetched"),
+              Step("homeviews_geo", script("geocode_homeviews.py"), needs=["homeviews"], group="map", note="Nominatim, 1 request a second, cached"),
+              Step("projects", script("build_projects.py"), needs=["schemes", "osm_buildings", "homeviews_geo"], group="map", note="blocks joined into developments; developer, storeys, resident ratings"),
+              Step("buildings", script("build_buildings.py"), needs=["schemes", "dataset", "projects"], group="map", note="each newer building's own resale record (Price Paid); read by the map and the buy-vs-rent page"),
               Step("buildings_page", script("rentbuy_page.py"), needs=["buildings", "rentbuy"], group="map", note="rebuild the buy-vs-rent page with the new building table"),
               Step("payload", script("build_web_payload.py"), needs=["schemes", "buildings"] + ([f"commute_{k}" for k in ("gp", "cw", "ls")] if (a.devs or a.all) else []), group="map",
                    note="stations, schemes, devs for the map")]
