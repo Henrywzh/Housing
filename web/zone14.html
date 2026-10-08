@@ -153,6 +153,9 @@ label.chk input{accent-color:var(--signal)}
 .ends{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);
   margin-top:4px;font-family:"IBM Plex Mono",monospace}
 #legend .note:empty{display:none}
+details.fold{margin-top:6px}
+details.fold>summary{cursor:pointer;color:var(--muted);font-size:11.5px}
+details.fold .note{margin-top:4px;font-size:11px;line-height:1.5;color:var(--muted)}
 .seg[hidden]{display:none}
 #legend .note{font-size:10.5px;color:var(--muted);margin-top:7px;line-height:1.4}
 #legend .lbl{margin-bottom:0;flex:1;min-width:0}
@@ -335,6 +338,7 @@ label.chk input{accent-color:var(--signal)}
       </select>
       <div class="row"><span class="lbl">着色浓度</span><span class="v" id="opV">—</span></div>
       <input type="range" id="op" min="0" max="85" step="5" value="30" aria-label="着色浓度">
+      <details class="fold"><summary>这张图怎么读</summary><div class="note" id="legendNote">深 = 高。分档按全伦敦分位数。灰 = 无数据。</div></details>
     </div>
 
     <div class="block two">
@@ -346,6 +350,20 @@ label.chk input{accent-color:var(--signal)}
       <label class="chk"><input type="checkbox" id="lyMkt"> 所有超市（放大后）</label>
       <label class="chk"><input type="checkbox" id="lyHome" checked> 楼盘与房源</label>
       <label class="chk"><input type="checkbox" id="lySch"> 中小学（颜色 = Ofsted + 成绩）</label>
+    </div>
+
+    <div class="block" id="keyBlock">
+      <div class="lbl">图标说明</div>
+      <div class="note" id="iconKey"></div>
+      <div class="lbl" style="margin-top:10px">二手新楼项目 · 外圈颜色</div>
+      <div class="seg" id="scMode" role="group" aria-label="二手新楼项目外圈颜色">
+        <button data-m="out" type="button" aria-pressed="true">二手前景</button>
+        <button data-m="n24" type="button" aria-pressed="false">近24月转手</button>
+        <button data-m="loss" type="button" aria-pressed="false">亏本转手%</button>
+        <button data-m="ex" type="button" aria-pressed="false">年化·扣区指数</button>
+      </div>
+      <div class="note" id="scLegend" style="font-size:10.5px;color:var(--muted);line-height:1.6;margin-top:4px"></div>
+      <div class="note" id="lineNote" style="margin-top:6px"></div>
     </div>
 
     <div class="block" id="railBlock">
@@ -360,14 +378,6 @@ label.chk input{accent-color:var(--signal)}
       <div id="homeSrc"></div>
       <label class="chk"><input type="checkbox" id="homeSoon" checked> 显示即将开售</label>
       <div class="seg"><button id="homeAll" type="button">全选</button><button id="homeNone" type="button">全不选</button></div>
-      <div class="lbl" style="margin-top:10px">二手新楼项目 · 圆点外圈颜色</div>
-      <div class="seg" id="scMode" role="group" aria-label="二手新楼项目外圈颜色">
-        <button data-m="out" type="button" aria-pressed="true">二手前景</button>
-        <button data-m="n24" type="button" aria-pressed="false">近24月转手</button>
-        <button data-m="loss" type="button" aria-pressed="false">亏本转手%</button>
-        <button data-m="ex" type="button" aria-pressed="false">年化·扣区指数</button>
-      </div>
-      <div class="note" id="scLegend" style="font-size:10.5px;color:var(--muted);line-height:1.6;margin-top:4px"></div>
     </div>
 
     <div class="block" id="filterBlock">
@@ -498,10 +508,6 @@ label.chk input{accent-color:var(--signal)}
       </div>
       <div class="ramp" id="ramp"></div>
       <div class="ends"><span id="rampLo">—</span><span id="rampHi">—</span></div>
-      <div class="note" id="legendNote">深 = 高。分档按全伦敦分位数。灰 = 无数据。</div>
-      <div class="note" id="lineNote"></div>
-      <div class="note" id="scLegend2"></div>
-      <div class="note" id="iconKey"></div>
     </div>
   </div>
   <div id="detail" hidden></div>
@@ -1944,9 +1950,9 @@ const SUBS = {map:'每个车站步行 800 米内的治安、成交价与生活�
               trend:'32 个区 + City · 房价、租金与成交 1995–2026',
               analysis:'人口构成与收入、职业、犯罪、房价的关联 · Census 2021',
               radar:'领先指标、回测与情景：什么时候买，五年后往哪走',
-              rentbuy:'同一套假设下比较买和租：成本、税、新房与二手、盈亏平衡'};
+              rentbuy:'2027–2032 个人情景：先租或买、返港后退出、投资回报与盈亏平衡'};
 // the two full-page views share one frame, pointed at whichever was asked for
-const FRAME = {trend:['data/trend.html', '伦敦房价租金地图'], analysis:['data/analysis.html', '人口分析'], radar:['data/radar.html', '市场雷达'], rentbuy:['data/rentbuy.html', '买 vs 租']};
+const FRAME = {trend:['data/trend.html', '伦敦房价租金地图'], analysis:['data/analysis.html', '人口分析'], radar:['data/radar.html', '市场雷达'], rentbuy:['data/decision.html', '2027–2032 租还是买']};
 function showTab(t){
   if (!(t in SUBS)) t = 'map';
   $('#app').classList.toggle('trend', t in FRAME);
@@ -2270,9 +2276,9 @@ async function boot(){
 
     {
       const im = cv => cv.toDataURL(), key = (src, t) => `<span style="display:inline-flex;align-items:center;gap:4px;margin:0 10px 3px 0;white-space:nowrap"><img alt="" src="${src}" style="width:18px;height:18px">${t}</span>`;
-      const ring = `<span style="display:inline-flex;align-items:center;gap:4px;margin:0 10px 3px 0;white-space:nowrap"><span style="display:inline-block;width:18px;height:18px;border-radius:50%;background:#2f9e6b;position:relative"><img alt="" src="${im(badge('berkeley', false, 52))}" style="width:14px;height:14px;position:absolute;left:2px;top:2px"></span>楼盘：开发商徽章 + 外圈</span>`;
+      const ring = `<span style="display:inline-flex;align-items:center;gap:4px;margin:0 10px 3px 0;white-space:nowrap"><span style="display:inline-block;width:18px;height:18px;border-radius:50%;background:#2f9e6b;position:relative"><img alt="" src="${im(badge('berkeley', false, 52))}" style="width:14px;height:14px;position:absolute;left:2px;top:2px"></span>二手新楼项目：开发商徽章 + 外圈</span>`;
       $('#iconKey').innerHTML = '<b>图标</b><br>' + key(im(stationIcon(true, false)), '地铁 / DLR / 伊丽莎白线') + key(im(stationIcon(false, false)), '国铁') + key(im(groceryIcon('W')), 'Waitrose') + key(im(groceryIcon('M')), 'M&S') + '<br>' + ring
-        + '<span style="display:block;margin-top:2px">徽章大小 = 套数；外圈颜色见上；红色外框 = 有手工收集的挂牌；新盘（在售）是没有外圈的徽章。</span>';
+        + '<span style="display:block;margin-top:2px">徽章大小 = 套数；红色外框 = 有手工收集的挂牌；在售新盘是没有外圈的徽章。</span>';
     }
     ready = true;
     buildRailOps(lines);
