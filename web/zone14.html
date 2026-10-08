@@ -539,6 +539,13 @@ for (const op of ['East Midlands Railway','West Midlands Trains','Heathrow Expre
   'Hull Trains','Grand Central','Lumo','Avanti West Coast','CrossCountry',
   'London North Eastern Railway','Eurostar','Caledonian Sleeper'])
   LINE_COLOR[op] = '#8A939B';
+// A line as a chip in its own colour (Jubilee grey, Victoria blue, Southeastern blue ...); a bus route number is TfL red. Text turns dark on light colours.
+const BUS = /^[A-Z]{0,2}\d{1,3}[A-Z]?$/;
+const lineBg = n => LINE_COLOR[n] || (BUS.test(n) ? '#dc241f' : '#5b6b78');
+const lineFg = bg => { const c = bg.replace('#', ''), r = parseInt(c.slice(0, 2), 16), g = parseInt(c.slice(2, 4), 16), b = parseInt(c.slice(4, 6), 16);
+  return 0.299 * r + 0.587 * g + 0.114 * b > 155 ? '#16202b' : '#ffffff'; };
+const lineChip = n => { const bg = lineBg(n); return `<span class="line" style="background:${bg};color:${lineFg(bg)}">${BUS.test(n) ? '公交 ' + n : n}</span>`; };
+const routeChips = r => r ? r.split('→').map(x => lineChip(x.trim())).join('<span class="na" style="margin:0 4px">→</span>') : '<span class="na">步行</span>';
 const $ = s => document.querySelector(s);
 const fmtK = v => v == null ? '—' : '£' + Math.round(v/1000) + 'k';
 const pct = v => Math.round(v*100);
@@ -811,8 +818,9 @@ const convOf = (gp, cw, ls) => {
 };
 // the commute section every panel shows
 // route = the station's own Green Park trip (changes, lines), shown under the Green Park time instead of as a second section
-const commuteKv = (gp, cw, ls, route) => `<dl class="kv">
-  <dt>Green Park</dt><dd>${gp != null ? gp + ' 分钟' : '<span class="na">—</span>'}${state.phase === 'live' ? '<span class="na"> · 上班</span>' : ''}${route ? '<br><span class="na">' + (route.changes ? route.changes + ' 次换乘' : '直达') + ' · ' + (route.route || '步行') + '</span>' : ''}</dd>
+const commuteKv = (gp, cw, ls, route, lead) => `<dl class="kv">
+  <dt>Green Park</dt><dd>${gp != null ? '<b>' + gp + ' 分钟</b>' : '<span class="na">—</span>'}${route ? '<span class="na"> · ' + (route.changes ? route.changes + ' 次换乘' : '直达') + '</span>' : ''}${state.phase === 'live' ? '<span class="na"> · 上班</span>' : ''}
+    ${route ? '<div style="margin-top:4px">' + routeChips(route.route) + (route.walk ? '<span class="na" style="font-size:11px"> · 其中步行 ' + route.walk + ' 分</span>' : '') + '</div>' : ''}${lead ? '<div class="na" style="font-size:11px;margin-top:3px">' + lead + '</div>' : ''}</dd>
   <dt>Canary Wharf</dt><dd>${cw != null ? cw + ' 分钟' : '<span class="na">—</span>'}</dd>
   <dt>Liverpool Street</dt><dd>${ls != null ? ls + ' 分钟' : '<span class="na">—</span>'}</dd></dl>
   <p class="caveat" style="margin-top:2px">工作日 8:40 前到达，门到门，TfL 规划器。</p>`;
@@ -1231,7 +1239,7 @@ function selectDev(d){
       <dt>挂牌区间</dt><dd>${d.from ? money(d.from) + (d.to ? ' – ' + money(d.to) : ' 起') : '<span class="na">未公布</span>'}</dd>
       ${d.ready ? `<dt>交房</dt><dd>${d.ready}</dd>` : ''}
       ${d.gp ? `<dt>到 Green Park</dt><dd><b>${d.gp.min} 分钟</b> · ${d.gp.changes ? d.gp.changes + ' 次换乘' : '直达'}
-        <div class="na" style="font-size:11px">${d.gp.route} · 其中步行 ${d.gp.walk} 分 · TfL 工作日 8:40 前到达</div></dd>` : ''}
+        <div style="margin-top:4px">${routeChips(d.gp.route)}<span class="na" style="font-size:11px"> · 其中步行 ${d.gp.walk} 分 · TfL 工作日 8:40 前到达</span></div></dd>` : ''}
       ${d.cw != null || d.ls != null ? `<dt>到 Canary Wharf / Liverpool St</dt><dd>${d.cw ?? '—'} / ${d.ls ?? '—'} 分钟</dd>` : ''}
       ${nuText(d).length ? `<dt>负面邻居</dt><dd>${nuPills(d)}</dd>` : ''}
       ${SCH.length ? `<dt>附近学校</dt><dd>${(() => { const a = schNear(d, 1000, 'P').filter(r => schOpen(r.s) && r.s.q != null).sort((p, q) => q.s.q - p.s.q)[0]; return a ? '最好的小学 ' + a.s.n + '（' + a.m + ' 米，综合 ' + Math.round(a.s.q * 100) + '）' : '1 公里内无小学'; })()}</dd>` : ''}
@@ -1592,7 +1600,7 @@ function selectScheme(x){
     <div class="where">${x.st_name} · ${x.pc} · ${x.st} 步行 ${x.d} 米 · Zone ${x.z}${x.gp != null ? ` · 8:40 到 Green Park 约 ${x.gp} 分钟` : ''}</div>
     <div class="bars">${bar('安全', x.safe)}${bar('便宜', x.cheap)}${bar(BARLAB(), x.conv)}${bar('供给', x.supS)}${bar('需求', x.demS)}${bar('学校', x.schS)}</div>
     ${nuText(x).length ? `<p class="caveat">${nuText(x).map(t => '⚠ 附近有 ' + t).join('；')}。每个扣综合分 10 分（上限 30）。</p>` : ''}
-    <div class="sect">到达 · 工作日 8:40</div>${commuteKv(x.gp, x.cw, x.ls)}
+    <div class="sect">到达 · 工作日 8:40</div>${commuteKv(x.gp, x.cw, x.ls, (S.find(q => q.n === x.st) || {}).gp, x.gp != null ? '先步行约 ' + Math.max(1, Math.round(x.d / 80)) + ' 分到 ' + x.st + ' 站（总时间已含），再乘车' : '')}
     ${projKv(x)}
     <div class="sect">${x.p ? '最大一栋楼（' + x.pc + '）的成交' : '成交'} · Land Registry</div>
     <dl class="kv">
@@ -1653,7 +1661,7 @@ function select(s){
     ${nuText(s).length ? `<p class="caveat">${nuText(s).map(t => '⚠ 车站附近有 ' + t).join('；')}。</p>` : ''}
     <div class="sect">到达 · 工作日 8:40</div>${commuteKv(s.gp ? s.gp.min : null, s.cw ?? null, s.ls ?? null, s.gp)}
     <div class="sect">线路</div>
-    <div class="lines">${s.L.map(l => `<span class="line" style="background:${LINE_COLOR[l] || '#5b6b78'}">${l}</span>`).join('')}</div>
+    <div class="lines">${s.L.map(l => lineChip(l)).join('')}</div>
     <div class="sect">价格 · Land Registry 2024 年起</div>
     <dl class="kv">
       <dt>公寓中位价</dt><dd>${s.price == null ? '<span class="na">样本不足</span>' : '£' + s.price.toLocaleString()}</dd>
