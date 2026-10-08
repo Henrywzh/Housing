@@ -776,10 +776,7 @@ const ethKv = o => { const e = o.dm && o.dm.eth; if (!e) return '';
   const row = (k, name) => `<dt>${name}</dt><dd>${e[k]}%</dd>`;
   return `<div class="ethbar" style="display:flex;height:10px;border-radius:3px;overflow:hidden;margin:2px 0 6px">${ETH_BROAD.map(([k,, c]) => `<i style="width:${v[k]}%;background:${c}" title="${v[k]}%"></i>`).join('')}</div>
   <dl class="kv">
-  ${ETH_BROAD.map(([k, n, c]) => `<dt><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${c};margin-right:5px"></i>${n}</dt><dd>${v[k]}%</dd>`).join('')}
-  <dt class="na">　其他亚裔：印度 / 巴基斯坦 / 孟加拉 / 其他</dt><dd class="na">${e.in} / ${e.pk} / ${e.bd} / ${e.oa}%</dd>
-  <dt class="na">　非洲 / 加勒比</dt><dd class="na">${e.af} / ${e.cb}%</dd>
-  <dt class="na">　英国白人 / 其他白人</dt><dd class="na">${e.wb} / ${e.wo}%</dd></dl>
+  ${ETH_BROAD.map(([k, n, c]) => `<dt><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${c};margin-right:5px"></i>${n}</dt><dd>${v[k]}%</dd>`).join('')}</dl>
   <p class="caveat" style="margin-top:2px">1 公里内常住人口，Census 2021 自报族裔。仅作人口构成参考，不进评分。地图左栏「着色」里可单独看每个族裔。</p>`; };
 const demKv = (o, price) => { const d = o.dm; if (!d) return '';
   const m = k => DEM_MED[k] != null ? `<span class="na"> · 中位 ${DEM_MED[k] % 1 ? DEM_MED[k].toFixed(1) : DEM_MED[k]}</span>` : '';
@@ -813,8 +810,9 @@ const convOf = (gp, cw, ls) => {
   return gp == null ? null : 1 - GP_RANK(gp);
 };
 // the commute section every panel shows
-const commuteKv = (gp, cw, ls) => `<dl class="kv">
-  <dt>Green Park</dt><dd>${gp != null ? gp + ' 分钟' : '<span class="na">—</span>'}${state.phase === 'live' ? '<span class="na"> · 上班</span>' : ''}</dd>
+// route = the station's own Green Park trip (changes, lines), shown under the Green Park time instead of as a second section
+const commuteKv = (gp, cw, ls, route) => `<dl class="kv">
+  <dt>Green Park</dt><dd>${gp != null ? gp + ' 分钟' : '<span class="na">—</span>'}${state.phase === 'live' ? '<span class="na"> · 上班</span>' : ''}${route ? '<br><span class="na">' + (route.changes ? route.changes + ' 次换乘' : '直达') + ' · ' + (route.route || '步行') + '</span>' : ''}</dd>
   <dt>Canary Wharf</dt><dd>${cw != null ? cw + ' 分钟' : '<span class="na">—</span>'}</dd>
   <dt>Liverpool Street</dt><dd>${ls != null ? ls + ' 分钟' : '<span class="na">—</span>'}</dd></dl>
   <p class="caveat" style="margin-top:2px">工作日 8:40 前到达，门到门，TfL 规划器。</p>`;
@@ -1653,10 +1651,7 @@ function select(s){
     <div class="where">Zone ${s.z} · ${s.pop.toLocaleString()} 人住在步行 800 米内</div>
     <div class="bars">${bar('安全', s.safe)}${bar('便宜', s.cheap)}${bar(BARLAB(), s.conv)}${bar('供给', s.supS)}${bar('需求', s.demS)}${bar('学校', s.schS)}</div>
     ${nuText(s).length ? `<p class="caveat">${nuText(s).map(t => '⚠ 车站附近有 ' + t).join('；')}。</p>` : ''}
-    <div class="sect">到达 · 工作日 8:40</div>${commuteKv(s.gp ? s.gp.min : null, s.cw ?? null, s.ls ?? null)}
-    ${s.gp ? `<div class="sect">通勤 · 8:40 到 Green Park</div>
-    <dl class="kv"><dt>门到门</dt><dd><b>${s.gp.min} 分钟</b> · ${s.gp.changes ? s.gp.changes + ' 次换乘' : '直达'}</dd>
-      <dt>路线</dt><dd>${s.gp.route || '步行'}</dd></dl>` : ''}
+    <div class="sect">到达 · 工作日 8:40</div>${commuteKv(s.gp ? s.gp.min : null, s.cw ?? null, s.ls ?? null, s.gp)}
     <div class="sect">线路</div>
     <div class="lines">${s.L.map(l => `<span class="line" style="background:${LINE_COLOR[l] || '#5b6b78'}">${l}</span>`).join('')}</div>
     <div class="sect">价格 · Land Registry 2024 年起</div>
