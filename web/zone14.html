@@ -1595,10 +1595,7 @@ function selectScheme(x){
     <div class="bars">${bar('安全', x.safe)}${bar('便宜', x.cheap)}${bar(BARLAB(), x.conv)}${bar('供给', x.supS)}${bar('需求', x.demS)}${bar('学校', x.schS)}</div>
     ${nuText(x).length ? `<p class="caveat">${nuText(x).map(t => '⚠ 附近有 ' + t).join('；')}。每个扣综合分 10 分（上限 30）。</p>` : ''}
     <div class="sect">到达 · 工作日 8:40</div>${commuteKv(x.gp, x.cw, x.ls)}
-    <div class="sect">附近学校</div>${schKv(x)}
-    <div class="sect">附近需求 · 谁会租、谁会买</div>${demKv(x, x.price)}
-    <div class="sect">人口构成 · 族裔</div>${ethKv(x)}
-    <div class="sect">附近供给 · 1 公里</div>${supKv(x)}
+    ${projKv(x)}
     <div class="sect">${x.p ? '最大一栋楼（' + x.pc + '）的成交' : '成交'} · Land Registry</div>
     <dl class="kv">
       <dt>开发商</dt><dd>${x.dv ? devTag(x) + `<span class="na"> ${x.dq === 1 ? '附近有其 ' + x.dn + '，未确认是同一栋' : x.dq === 3 ? (x.src ? `<a href="${x.src}" target="_blank" rel="noopener">${x.dn} · 来源</a>` : '人工核实') : '官网上的 ' + x.dn}</span>` : '<span class="na">未查到（Price Paid 不记录开发商）</span>'}</dd>
@@ -1610,7 +1607,10 @@ function selectScheme(x){
       <dt>每平尺</dt><dd>${x.psf ? '£' + x.psf : '<span class="na">无 EPC 面积</span>'}</dd>
       <dt>新房→二手</dt><dd>${x.gap == null ? '<span class="na">样本不足</span>' : x.gap + '%'}</dd>
     </dl>
-    ${projKv(x)}
+    <div class="sect">人口构成 · 族裔</div>${ethKv(x)}
+    <div class="sect">附近需求 · 谁会租、谁会买</div>${demKv(x, x.price)}
+    <div class="sect">附近学校</div>${schKv(x)}
+    <div class="sect">附近供给 · 1 公里</div>${supKv(x)}
     <div class="sect">周边 · 步行 800 米</div>
     <dl class="kv">
       <dt>住宅入室（估算）/ 千户 / 年</dt><dd>${x.br == null ? '—' : x.br.toFixed(0)}<span class="na"> · 伦敦 10</span></dd>
@@ -1654,13 +1654,11 @@ function select(s){
     <div class="bars">${bar('安全', s.safe)}${bar('便宜', s.cheap)}${bar(BARLAB(), s.conv)}${bar('供给', s.supS)}${bar('需求', s.demS)}${bar('学校', s.schS)}</div>
     ${nuText(s).length ? `<p class="caveat">${nuText(s).map(t => '⚠ 车站附近有 ' + t).join('；')}。</p>` : ''}
     <div class="sect">到达 · 工作日 8:40</div>${commuteKv(s.gp ? s.gp.min : null, s.cw ?? null, s.ls ?? null)}
-    <div class="sect">附近学校</div>${schKv(s)}
-    <div class="sect">附近需求 · 谁会租、谁会买</div>${demKv(s, s.price)}
-    <div class="sect">人口构成 · 族裔</div>${ethKv(s)}
-    <div class="sect">附近供给 · 1 公里</div>${supKv(s)}
     ${s.gp ? `<div class="sect">通勤 · 8:40 到 Green Park</div>
     <dl class="kv"><dt>门到门</dt><dd><b>${s.gp.min} 分钟</b> · ${s.gp.changes ? s.gp.changes + ' 次换乘' : '直达'}</dd>
       <dt>路线</dt><dd>${s.gp.route || '步行'}</dd></dl>` : ''}
+    <div class="sect">线路</div>
+    <div class="lines">${s.L.map(l => `<span class="line" style="background:${LINE_COLOR[l] || '#5b6b78'}">${l}</span>`).join('')}</div>
     <div class="sect">价格 · Land Registry 2024 年起</div>
     <dl class="kv">
       <dt>公寓中位价</dt><dd>${s.price == null ? '<span class="na">样本不足</span>' : '£' + s.price.toLocaleString()}</dd>
@@ -1668,6 +1666,10 @@ function select(s){
       <dt>成交笔数</dt><dd>${s.ns.toLocaleString()}（新房 ${s.new}）</dd>
       <dt>每平尺</dt><dd>${s.psf == null ? '<span class="na">EPC 样本不足</span>' : '£' + s.psf + ' · ' + s.sqft + ' ft²'}</dd>
     </dl>
+    <div class="sect">人口构成 · 族裔</div>${ethKv(s)}
+    <div class="sect">附近需求 · 谁会租、谁会买</div>${demKv(s, s.price)}
+    <div class="sect">附近学校</div>${schKv(s)}
+    <div class="sect">附近供给 · 1 公里</div>${supKv(s)}
     <div class="sect">治安 · 警方 36 个月</div>
     <dl class="kv">
       <dt>住宅入室（估算）/ 千户 / 年</dt><dd>${s.br == null ? '—' : s.br.toFixed(0)}<span class="na"> · 伦敦 10</span></dd>
@@ -1685,8 +1687,6 @@ function select(s){
       <dt>学校 / 医疗</dt><dd>${s.he ?? '—'}</dd>
       <dt>Waitrose / M&amp;S</dt><dd>${s.prem ? '有' : '<span class="na">无</span>'}</dd>
     </dl>
-    <div class="sect">线路</div>
-    <div class="lines">${s.L.map(l => `<span class="line" style="background:${LINE_COLOR[l] || '#5b6b78'}">${l}</span>`).join('')}</div>
     ${sl ? devBlock(sl[0], sl[1]) : ''}
     <p class="caveat">治安按车站 800 米内的实际暴露面算：入室盗窃除以住宅数，车辆犯罪除以居民拥有的车，不是除以人口。
       人口分母会让住得少、人流大的地方（Soho 每千居民 16,987 起）看起来极危险，而那些案子几乎与住户无关。
