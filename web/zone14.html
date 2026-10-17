@@ -154,6 +154,14 @@ label.chk input{accent-color:var(--signal)}
   margin-top:4px;font-family:"IBM Plex Mono",monospace}
 #legend .note:empty{display:none}
 details.fold{margin-top:6px}
+.chips .chip[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.cond{display:grid;grid-template-columns:1fr 54px;gap:4px 6px;margin:6px 0;padding:6px;border:1px solid var(--rule);border-radius:6px;background:var(--panel-2)}
+.cond select{grid-column:1 / 3;font:inherit;padding:3px 4px;border:1px solid var(--rule);border-radius:5px;background:var(--panel);color:var(--ink);width:100%}
+.cond .dir{display:flex;gap:4px}.cond .dir button{flex:1;font:inherit;font-size:11.5px;padding:2px 0;border:1px solid var(--rule);border-radius:5px;background:var(--panel);color:var(--ink-2);cursor:pointer}
+.cond .dir button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.cond .top{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);grid-column:1 / 3}
+.cond .top input{flex:1}
+.catkey{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:11px;color:var(--ink-2)}.catkey i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 details.fold>summary{cursor:pointer;color:var(--muted);font-size:11.5px}
 details.fold .note{margin-top:4px;font-size:11px;line-height:1.5;color:var(--muted)}
 .seg[hidden]{display:none}
@@ -262,6 +270,14 @@ details.fold .note{margin-top:4px;font-size:11px;line-height:1.5;color:var(--mut
     <div id="controls">
     <div class="block">
       <div class="lbl">地图着色</div>
+      <div class="seg" id="cmode" role="group" aria-label="着色方式">
+        <button data-m="single" type="button" aria-pressed="true">单指标</button>
+        <button data-m="eth" type="button" aria-pressed="false">最大族裔</button>
+        <button data-m="filter" type="button" aria-pressed="false">交集筛选</button>
+      </div>
+      <div id="cmSingle">
+        <div class="chips" id="common"></div>
+      <details id="moreMetrics" class="fold"><summary>更多指标（全部 53 项）</summary>
       <select id="metric" aria-label="地图着色指标">
         <optgroup label="治安 · 按风险对应的分母">
           <option value="br" selected>住宅入室（估算）/ 千户 / 年</option>
@@ -336,6 +352,14 @@ details.fold .note{margin-top:4px;font-size:11px;line-height:1.5;color:var(--mut
         </optgroup>
         <option value="none">只看底图</option>
       </select>
+      </details>
+      </div>
+      <div id="cmEth" hidden class="note" style="font-size:11.5px;line-height:1.6;color:var(--ink-2)">每个小区（LSOA，约 1,500 人）按<b>占比最大的族裔</b>着色，颜色越深占比越高；<b>灰色 = 领先不到 10 个百分点，没有明显多数</b>。Census 2021 自报族裔，只作人口构成参考，不进评分。</div>
+      <div id="cmFilter" hidden>
+        <div class="note" style="font-size:11.5px;line-height:1.6;color:var(--ink-2)">选 1–3 个条件，<b>同时满足</b>的小区上色，其余透明。「前 X%」是在全伦敦 4,994 个小区里的排名。</div>
+        <div id="condRows"></div>
+        <div class="note" id="condCount" style="margin-top:4px"></div>
+      </div>
       <div class="row"><span class="lbl">着色浓度</span><span class="v" id="opV">—</span></div>
       <input type="range" id="op" min="0" max="85" step="5" value="30" aria-label="着色浓度">
       <details class="fold"><summary>这张图怎么读</summary><div class="note" id="legendNote">深 = 高。分档按全伦敦分位数。灰 = 无数据。</div></details>
@@ -551,7 +575,7 @@ const fmtK = v => v == null ? '—' : '£' + Math.round(v/1000) + 'k';
 const pct = v => Math.round(v*100);
 
 let MAP, S = [], AM = {}, SHORT = null, BREAKS = {}, SEL = null, metric = 'br', ready = false;
-let GP_RANK = () => null, LGROUPS = [], SC = [], PJ = {}, mode = 'station', RAIL_ON = null, DEV = null, SRC_ON = null;
+let GP_RANK = () => null, LGROUPS = [], SC = [], PJ = {}, LSOA = null, CMODE = 'single', mode = 'station', RAIL_ON = null, DEV = null, SRC_ON = null;
 
 /* ---------- National Rail operators ---------- */
 // A track carrying four companies is four features, one per company, so a
@@ -1709,7 +1733,93 @@ function select(s){
 /* ---------- wiring ---------- */
 // The legend swatches are drawn at the map's own fill opacity, so the bar shows what the map shows.
 function rampOpacity(){ for (const i of $('#ramp').children) i.style.opacity = Math.max(state.op, 0.12); }
+// ---- ways to colour the small areas: one metric (the ramp), the largest ethnic group, or the intersection of up to three conditions.
+// The last two colour each area from JS through feature-state, because the colour is computed from several fields at once.
+const CM_COMMON = [['e_inc', '收入'], ['p', '公寓中位价'], ['nb', '新房占比'], ['br', '住宅入室'], ['e_wh', '白人 %'], ['e_ch', '华裔 %'], ['e_ax', '其他亚裔 %'], ['e_bk', '黑人 %'], ['e_mx', '混血 %']];
+const CAT = {wh:['白人', '#5b87b5'], ch:['华裔', '#d9a21b'], ax:['其他亚裔', '#cf6a2a'], bk:['黑人', '#3f8f5a'], mx:['混血', '#8e5bb0'], ox:['其他', '#b5503f']}, CAT_NONE = '#d3d8dc';
+const RANKS = {};
+const rankOf = k => RANKS[k] || (RANKS[k] = percentiles(LSOA.features.map(f => f.properties[k])));
+const mixHex = (a, b, t) => { const q = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); const x = q(a), y = q(b);
+  return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+const lsoaOpacity = () => CMODE === 'single' ? (metric === 'none' ? 0 : state.op) : Math.min(0.92, state.op + 0.3);
+function ethCol(p){
+  if (p.e_wh == null) return 'rgba(0,0,0,0)';
+  const v = {wh:p.e_wh, ch:p.e_ch, ax:p.e_ax, bk:p.e_bk, mx:p.e_mx, ox:(p.e_ar || 0) + (p.e_ot || 0)};
+  const o = Object.entries(v).sort((a, b) => b[1] - a[1]);
+  if (o[0][1] - o[1][1] < 10) return CAT_NONE;
+  return mixHex('#ffffff', CAT[o[0][0]][1], 0.4 + 0.6 * Math.max(0, Math.min(1, (o[0][1] - 35) / 40)));
+}
+const CONDS = [{m:'e_inc', dir:'hi', top:33}, {m:'nb', dir:'hi', top:33}, {m:'', dir:'lo', top:33}];
+function setStates(fn){ for (const f of LSOA.features) MAP.setFeatureState({source:'lsoa', id:f.properties.c}, {col:fn(f.properties)}); }
+function applyColour(){
+  if (!ready || !LSOA) return;
+  if (CMODE === 'single'){
+    MAP.setPaintProperty('lsoa-fill', 'fill-color', fillColor(metric));
+  } else {
+    MAP.setPaintProperty('lsoa-fill', 'fill-color', ['case', ['==', ['feature-state', 'col'], null], 'rgba(0,0,0,0)', ['to-color', ['feature-state', 'col']]]);
+    if (CMODE === 'eth') setStates(ethCol);
+    else {
+      const act = CONDS.filter(c => c.m);
+      let n = 0;
+      setStates(p => {
+        if (!act.length) return 'rgba(0,0,0,0)';
+        let sc = 0;
+        for (const c of act){
+          const v = p[c.m]; if (v == null) return 'rgba(0,0,0,0)';
+          const r = rankOf(c.m)(v), g = c.dir === 'hi' ? r : 1 - r;
+          if (g < 1 - c.top / 100) return 'rgba(0,0,0,0)';
+          sc += g;
+        }
+        n++;
+        return mixHex('#ffffff', '#1f6f9a', 0.5 + 0.5 * Math.max(0, Math.min(1, (sc / act.length - 0.5) / 0.5)));
+      });
+      $('#condCount').innerHTML = act.length ? `<b>${n}</b> 个小区同时满足（共 ${LSOA.features.length.toLocaleString()} 个）` : '先选一个条件';
+    }
+  }
+  MAP.setPaintProperty('lsoa-fill', 'fill-opacity', lsoaOpacity());
+  drawLegend();
+}
+function buildColourUI(){
+  $('#common').innerHTML = CM_COMMON.map(([k, n]) => `<span class="chip" data-k="${k}" aria-pressed="${k === metric}">${n}</span>`).join('');
+  $('#common').onclick = e => { const c = e.target.closest('.chip'); if (!c) return; $('#metric').value = c.dataset.k; $('#metric').dispatchEvent(new Event('change')); };
+  const opts = '<option value="">（不用）</option>' + $('#metric').innerHTML.replace(/<option value="none">[^<]*<\/option>/, '');
+  $('#condRows').innerHTML = CONDS.map((c, i) => `<div class="cond" data-i="${i}">
+    <select class="cm">${opts}</select>
+    <div class="dir"><button data-d="hi" type="button">高</button><button data-d="lo" type="button">低</button></div>
+    <div class="top"><span>前</span><input class="ct" type="range" min="10" max="60" step="5" value="${c.top}"><b class="cv">${c.top}%</b></div></div>`).join('');
+  for (const row of $('#condRows').children){
+    const i = +row.dataset.i, c = CONDS[i];
+    row.querySelector('.cm').value = c.m;
+    const syncDir = () => { for (const b of row.querySelectorAll('.dir button')) b.setAttribute('aria-pressed', b.dataset.d === c.dir); };
+    syncDir();
+    row.querySelector('.cm').onchange = e => { c.m = e.target.value; applyColour(); };
+    row.querySelector('.dir').onclick = e => { const b = e.target.closest('button'); if (!b) return; c.dir = b.dataset.d; syncDir(); applyColour(); };
+    row.querySelector('.ct').oninput = e => { c.top = +e.target.value; row.querySelector('.cv').textContent = c.top + '%'; };
+    row.querySelector('.ct').onchange = () => applyColour();
+  }
+  $('#cmode').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    CMODE = b.dataset.m;
+    for (const x of $('#cmode').children) x.setAttribute('aria-pressed', x === b);
+    $('#cmSingle').hidden = CMODE !== 'single'; $('#cmEth').hidden = CMODE !== 'eth'; $('#cmFilter').hidden = CMODE !== 'filter';
+    applyColour();
+  };
+}
 function drawLegend(){
+  if (CMODE !== 'single'){
+    $('#legendTitle').textContent = CMODE === 'eth' ? '最大族裔 · 深浅 = 占比' : '交集筛选';
+    $('#legendNote').textContent = CMODE === 'eth' ? '灰色 = 领先不到 10 个百分点，没有明显多数。Census 2021 自报族裔，只作构成参考，不进评分。'
+      : CONDS.filter(c => c.m).map(c => (METRIC[c.m] ? METRIC[c.m].t : c.m) + (c.dir === 'hi' ? ' 前 ' : ' 后 ') + c.top + '%').join(' ＋ ') + '。颜色越深，各项排名越靠前。';
+    $('#ramp').innerHTML = CMODE === 'eth' ? `<div class="catkey">${Object.values(CAT).map(([n, c]) => `<span><i style="background:${c}"></i>${n}</span>`).join('')}<span><i style="background:${CAT_NONE}"></i>无明显多数</span></div>`
+      : `<div class="catkey"><span><i style="background:#1f6f9a"></i>同时满足的小区</span></div>`;
+    $('#rampLo').textContent = ''; $('#rampHi').textContent = '';
+    for (const c of $('#common').children) c.setAttribute('aria-pressed', 'false');
+    return;
+  }
+  for (const c of $('#common').children) c.setAttribute('aria-pressed', c.dataset.k === metric);
+  drawLegendSingle();
+}
+function drawLegendSingle(){
   const m = METRIC[metric];
   $('#legendTitle').textContent = m ? m.t : '只看底图';
   $('#legendNote').textContent = m ? m.n : '';
@@ -1724,9 +1834,7 @@ function drawLegend(){
 function wire(){
   $('#metric').onchange = e => {
     metric = e.target.value;
-    drawLegend();
-    MAP.setPaintProperty('lsoa-fill', 'fill-color', fillColor(metric));
-    MAP.setPaintProperty('lsoa-fill', 'fill-opacity', metric === 'none' ? 0 : state.op);
+    applyColour();
   };
   $('#mode').onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -1764,7 +1872,7 @@ function wire(){
     $('#opV').textContent = Math.round(state.op * 100) + '%';
     rampOpacity();
     if (ready){
-      MAP.setPaintProperty('lsoa-fill', 'fill-opacity', metric === 'none' ? 0 : state.op);
+      MAP.setPaintProperty('lsoa-fill', 'fill-opacity', lsoaOpacity());
       for (const [id, on] of [['line-path', state.layers.line], ['line-casing', state.layers.line],
                               ['rail-path', state.layers.rail], ['rail-casing', state.layers.rail],
                               ['grocer-dot', state.layers.prem], ['grocer-label', state.layers.prem],
@@ -2069,6 +2177,7 @@ async function boot(){
       j('data/schools.json').catch(() => []),
       j('data/projects.json').catch(() => [])]);
   S = stations; AM = amen; BREAKS = breaks; SHORT = short; DEV = devs; SCH = schools;
+  LSOA = lsoa;
   SC = schemes; SC.forEach((x, i) => x.i = i);
   PJ = {}; for (const q of pjs) PJ[q.id] = q;
   SC.forEach(x => x.p = x.pj ? PJ[x.pj] || null : null);
@@ -2096,7 +2205,7 @@ async function boot(){
     // still read through it; a fill on top of the basemap just erases the basemap.
     const firstRoad = (MAP.getStyle().layers.find(l => l.id.startsWith('roads')) || {}).id;
 
-    MAP.addSource('lsoa', {type:'geojson', data:lsoa});
+    MAP.addSource('lsoa', {type:'geojson', data:lsoa, promoteId:'c'});
     MAP.addLayer({id:'lsoa-fill', type:'fill', source:'lsoa',
       paint:{'fill-color':fillColor('br'), 'fill-opacity':state.op}}, firstRoad);
     MAP.addLayer({id:'lsoa-line', type:'line', source:'lsoa',
@@ -2286,7 +2395,7 @@ async function boot(){
     ready = true;
     buildRailOps(lines);
     buildHomeSrc();
-    drawLegend(); wire();
+    buildColourUI(); drawLegend(); wire();
     const have = new Set(lines.features.map(f => f.properties.name));
     const want = ['Elizabeth line', 'London Overground', 'DLR', 'Central', 'Victoria'];
     const gone = want.filter(n => !have.has(n));
