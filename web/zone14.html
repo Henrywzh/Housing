@@ -389,6 +389,13 @@ details.fold .note{margin-top:4px;font-size:11px;line-height:1.5;color:var(--mut
       <div class="note" id="lineNote" style="margin-top:6px"></div>
     </div>
 
+    <div class="block" id="devBlock">
+      <div class="lbl">二手新楼 · 按开发商筛选</div>
+      <div class="seg"><button id="devAll" type="button">全选</button><button id="devNone" type="button">全不选</button><button id="devKnown" type="button">只留查到的</button></div>
+      <div id="devList" style="max-height:190px;overflow:auto;margin-top:6px"></div>
+      <div class="note" id="devNote" style="margin-top:4px"></div>
+    </div>
+
     <div class="block" id="railBlock">
       <div class="lbl">国铁运营商</div>
       <div id="railOps"></div>
@@ -575,7 +582,7 @@ const fmtK = v => v == null ? '—' : '£' + Math.round(v/1000) + 'k';
 const pct = v => Math.round(v*100);
 
 let MAP, S = [], AM = {}, SHORT = null, BREAKS = {}, SEL = null, metric = 'br', ready = false;
-let GP_RANK = () => null, LGROUPS = [], SC = [], PJ = {}, LSOA = null, CMODE = 'single', mode = 'station', RAIL_ON = null, DEV = null, SRC_ON = null;
+let GP_RANK = () => null, LGROUPS = [], SC = [], PJ = {}, LSOA = null, CMODE = 'single', DEVSEL = null, mode = 'station', RAIL_ON = null, DEV = null, SRC_ON = null;
 
 /* ---------- National Rail operators ---------- */
 // A track carrying four companies is four features, one per company, so a
@@ -994,6 +1001,7 @@ function passesScheme(x){
     if (state.minU > 0 && q.units < state.minU) return false;
     if (state.minLv > 0 && !(q.lv_med != null && q.lv_med >= state.minLv)) return false;
     if (state.known && !(q.dq >= 2 || q.hv)) return false;
+    if (DEVSEL && !DEVSEL.has(devKeyOf(q))) return false;
     if (state.noHa && (q.kind === 'ha' || q.kind === 'btr')) return false;
     if (state.minNr > 0 && q.n_resale < state.minNr) return false;
     if (state.min24 > 0 && q.n24 < state.min24) return false;
@@ -1779,6 +1787,28 @@ function applyColour(){
   MAP.setPaintProperty('lsoa-fill', 'fill-opacity', lsoaOpacity());
   drawLegend();
 }
+// ---- which developers' second-hand developments to show (a development is filed under its builder's badge key)
+const DEV_LABEL = {berkeley:'Berkeley（含 St George / St William / St James / St Edward）', barratt:'Barratt（含 David Wilson）', taylorwimpey:'Taylor Wimpey', bellway:'Bellway',
+  galliard:'Galliard', fairview:'Fairview', redrow:'Redrow', mountanvil:'Mount Anvil', londonsquare:'London Square', ballymore:'Ballymore', none:'没查到开发商'};
+const devLabel = k => DEV_LABEL[k] || (DEV_STYLE[k] && DEV_STYLE[k].name) || k;
+function buildDevFilter(){
+  const cnt = {};
+  for (const x of SC) if (x.an && x.p){ const k = devKeyOf(x.p); cnt[k] = (cnt[k] || 0) + 1; }
+  const keys = Object.keys(cnt).sort((a, b) => (a === 'none') - (b === 'none') || cnt[b] - cnt[a]);
+  DEVSEL = new Set(keys);
+  $('#devList').innerHTML = keys.map(k => `<label class="chk" style="margin:2px 0"><input type="checkbox" data-k="${k}" checked><img alt="" src="${badge(k, false, 36).toDataURL()}" style="width:16px;height:16px;margin:0 5px 0 2px"><span style="flex:1">${devLabel(k)}</span><em style="color:var(--muted);font-style:normal">${cnt[k]}</em></label>`).join('');
+  const sync = () => {
+    DEVSEL = new Set([...document.querySelectorAll('#devList input:checked')].map(i => i.dataset.k));
+    $('#devNote').textContent = DEVSEL.size === keys.length ? `全部 ${keys.length} 个开发商，括号外的数字是项目个数` : `只显示 ${DEVSEL.size} / ${keys.length} 个开发商的二手新楼项目`;
+    draw();
+  };
+  $('#devList').onchange = sync;
+  const setAll = f => { for (const i of document.querySelectorAll('#devList input')) i.checked = f(i.dataset.k); sync(); };
+  $('#devAll').onclick = () => setAll(() => true);
+  $('#devNone').onclick = () => setAll(() => false);
+  $('#devKnown').onclick = () => setAll(k => k !== 'none');
+  sync();
+}
 function buildColourUI(){
   $('#common').innerHTML = CM_COMMON.map(([k, n]) => `<span class="chip" data-k="${k}" aria-pressed="${k === metric}">${n}</span>`).join('');
   $('#common').onclick = e => { const c = e.target.closest('.chip'); if (!c) return; $('#metric').value = c.dataset.k; $('#metric').dispatchEvent(new Event('change')); };
@@ -2396,7 +2426,7 @@ async function boot(){
     ready = true;
     buildRailOps(lines);
     buildHomeSrc();
-    buildColourUI(); drawLegend(); wire();
+    buildColourUI(); buildDevFilter(); drawLegend(); wire();
     const have = new Set(lines.features.map(f => f.properties.name));
     const want = ['Elizabeth line', 'London Overground', 'DLR', 'Central', 'Victoria'];
     const gone = want.filter(n => !have.has(n));
