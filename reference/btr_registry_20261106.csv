@@ -1,0 +1,365 @@
+name,operator,status,built,homes,zone,station,station_m,borough,rightmove_studio_1bed,homeviews,source,lat,lon
+2,,open,2022,55,1,South Kensington,731,Kensington and Chelsea,0,,btr,51.487981,-0.170268
+"219 Baker, NW1",ila,open,,,1,Baker Street,101,,0,https://www.homeviews.com/development/219-baker-nw1,btr,51.523335,-0.158399
+225,,open,2024,100,1,Old Street,451,Hackney,0,,btr,51.528897,-0.092443
+65,,building,,856,1,City Thameslink,281,City of London,0,,btr,51.513766,-0.107646
+Alma,Native Communities,open,,,1,Aldgate East,119,Tower Hamlets,0,https://www.homeviews.com/development/alma-e1,hv,51.515189,-0.070686
+Author,Related Argent,open,,,1,London St Pancras International,659,Camden,0,https://www.homeviews.com/development/author-kings-cross-n1c,hv,51.537698,-0.122964
+Bloom Nine Elms,Greystar,open,,,1,Battersea Power Station,387,Nine Elms,0,https://www.homeviews.com/development/bloom-nine-elms-sw11,hv,51.481344,-0.137033
+Buckingham Green,JLL,open,,,1,St. James's Park,213,Westminster,1,https://www.homeviews.com/development/buckingham-green-sw1e,hv,51.498101,-0.135637
+City Wharf,City Wharf,open,2016,475,1,Old Street,718,,1,https://www.homeviews.com/development/a2dominion-rental-only-at-city-wharf-n1,lr,51.530266,-0.095718
+Development Site At 14 To 17,Trillium,open,2020,343,1,Edgware Road (Bakerloo),240,,0,https://www.homeviews.com/development/fenwick-mansions-w-2,both,51.520935,-0.172171
+"Development Site Bounded By Ebury Street, Pimlico Road, Avery Farm Row, Ebury Sq",,building,,200,1,Sloane Square,352,Westminster,0,,btr,51.491373,-0.151501
+Dolphin Square,Dolphin Square Operator Limited,open,,1234,1,Pimlico,285,Westminster,3,https://www.homeviews.com/development/dolphin-square-sw1,hv,51.487212,-0.136542
+Enclave KX,Outpost Management,open,,,1,London St Pancras International,528,Camden,0,https://www.homeviews.com/development/enclave-kx-n1c,hv,51.536788,-0.130059
+Ensign Street,Metra,open,,,1,Tower Gateway,519,Tower Hamlets,2,https://www.homeviews.com/development/ensign-street-e-1,hv,51.509998,-0.067388
+Exchange Gardens by A2Dominion Rental Only,A2Dominion Rental Only,open,,159,1,Nine Elms,342,Nine Elms,0,https://www.homeviews.com/development/exchange-gardens-sw8,hv,51.482091,-0.124986
+Friary Court,,building,,781,1,London Fenchurch Street,134,City of London,0,,btr,51.512264,-0.077228
+Goodmayes Square,Goodmayes,open,,,1,Temple,294,Redbridge,0,https://www.homeviews.com/development/goodmayes-square-ig-3,hv,51.509865,-0.118092
+"Guilford Street, WC1N","Home Made, London",open,,,1,Russell Square,86,,1,,btr,51.52288,-0.12308
+Luke House,Residential Land,open,,,1,St. James's Park,209,Westminster,0,https://www.homeviews.com/development/luke-house-sw1p,hv,51.497966,-0.131961
+Mondrian,,open,,,1,Shoreditch High Street,459,Tower Hamlets,0,https://www.homeviews.com/development/mondrian-e2,hv,51.527386,-0.076799
+MyLo at Nine Elms,Greystar,open,,,1,Nine Elms,144,Nine Elms,0,https://www.homeviews.com/development/mylo-at-nine-elms-sw8,hv,51.481209,-0.128406
+Nine Elms,Nine Elms,open,2024,101,1,Nine Elms,356,,0,https://www.homeviews.com/development/christies-nine-elms-sw-11,lr,51.481574,-0.132862
+OCCC Estate,,building,,215,1,London Waterloo East,72,Lambeth,0,,btr,51.503478,-0.109283
+"Site at Palmerston Court, The Pavilion Public House, Flanagan's of Battersea Pub",,open,2024,852,1,Battersea Power Station,242,Wandsworth,0,,btr,51.478238,-0.144342
+St James,3.7,open,,,1,Piccadilly Circus,374,Southwark,0,https://www.homeviews.com/development/folio-london-at-st-james-se1,hv,51.506993,-0.13606
+"The Folio Collection, London",The Folio Collection,open,,,1,High Street Kensington,103,Kensington and Chelsea,0,https://www.homeviews.com/development/the-folio-collection-london-w-8,hv,51.500498,-0.193975
+"The Lark, SW11",Allsop Letting and Management,open,2025,894,1,Battersea Power Station,324,Wandsworth,1,https://www.homeviews.com/development/the-lark-sw11,btr,51.480273,-0.137491
+Vincent Square,Uncle - Realstar Living,open,2016,22,1,Pimlico,568,City Of Westminster,0,https://www.homeviews.com/development/vincent-square-sw1p,lr,51.494107,-0.132148
+City Lights Point,Lendlease,open,,,1+2,Elephant & Castle,367,Southwark,0,https://www.homeviews.com/development/city-lights-point-se1,hv,51.493905,-0.094402
+Elephant Central,Get Living,open,2024,101,1+2,Elephant & Castle,310,,7,https://www.homeviews.com/development/park-central-east-se17,lr,51.492728,-0.095948
+Elephant Park,Elephant Park,open,2017,687,1+2,Elephant & Castle,307,Southwark,7,,lr,51.492095,-0.096949
+Elephant Quarter,Get Living,open,,,1+2,Elephant & Castle,579,Elephant & Castle,0,https://www.homeviews.com/development/elephant-quarter-se-1,hv,51.49326,-0.091462
+Folio London at Marson Place,Folio London,open,,,1+2,Elephant & Castle,1154,Southwark,0,https://www.homeviews.com/development/folio-london-at-marson-place-se17,hv,51.48769,-0.086793
+Havard Garden,Metra,open,,,1+2,Elephant & Castle,930,Elephant & Castle,0,https://www.homeviews.com/development/havard-garden-se-17,hv,51.489507,-0.088642
+Momento Elephant & Castle,Greystar,open,,,1+2,Elephant & Castle,89,Elephant & Castle,0,https://www.homeviews.com/development/momento-elephant-castle-se-17,hv,51.494744,-0.100722
+One The Elephant,One The Elephant,open,2016,259,1+2,Elephant & Castle,153,,8,https://www.homeviews.com/development/uncle-elephant-castle-se11,lr,51.493517,-0.101503
+"Uncle Elephant & Castle, SE11",Uncle - Realstar Living,open,,,1+2,Elephant & Castle,280,,0,,btr,51.492518,-0.102561
+Walworth Village,Dorrington PLC,open,,,1+2,Elephant & Castle,1146,Elephant & Castle,5,https://www.homeviews.com/development/walworth-village-se-17,hv,51.486437,-0.08893
+"1-8 INC Neville House & Neville House Garages, Neville Road, 1-64 INC Winterleys",,building,,225,2,Queen's Park,277,Brent,0,,btr,51.533846,-0.200794
+"10 George Street, E14",Vertus,open,2020,653,2,South Quay,262,,0,https://www.homeviews.com/development/10-george-street-e14,both,51.502256,-0.014637
+"2 Trafalgar Way, London, E14 5SP",,building,,80,2,Blackwall,192,Tower Hamlets,0,,btr,51.507067,-0.009315
+"333 Kingsland Road, E8",Dolphin Living,open,,68,2,Haggerston,331,,2,https://www.homeviews.com/development/333-kingsland-road-e8,btr,51.541666,-0.076167
+"50-60 Charter Street, E22",Vertus,open,,756,2,South Quay,391,,0,https://www.homeviews.com/development/30-harbord-square-e14,btr,51.501813,-0.011083
+"Alma, E1",Native Communities,open,,,2,Whitechapel,495,,0,,btr,51.518171,-0.066616
+"Alscot, Buckley",Metra,open,,,2,Bermondsey,779,South Bank,0,https://www.homeviews.com/development/alscot-buckley-se-1,hv,51.494156,-0.073653
+"Apartment Wharf, Canary South",FTC Property Ltd,open,,,2,Heron Quays,391,Canary Wharf,2,https://www.homeviews.com/development/canary-south-e14,hv,51.50095,-0.025497
+Bagel Factory,Vive Living,open,2019,93,2,Hackney Wick,129,Tower Hamlets,0,https://www.homeviews.com/development/vive-living-stonemasons-yard-e9,lr,51.542505,-0.026098
+"Balfron Tower, E14",Way of Life,open,,,2,All Saints,408,,6,https://www.homeviews.com/development/balfron-tower-e14,btr,51.51351,-0.008835
+"Bonner Road, London, E2","Hello Neighbour, London",open,,,2,Cambridge Heath (London),572,,0,,btr,51.53133,-0.04908
+"Bow Common Gas Works, Bow Common Lane, London",,building,,316,2,Devons Road,507,Tower Hamlets,0,,btr,51.521,-0.024434
+Bow Road,Metra,open,,,2,Bow Church,357,Bow,1,https://www.homeviews.com/development/bow-road-e-3,hv,51.529892,-0.016935
+Bowling Green,Metra,open,,,2,Oval,255,Elephant & Castle,0,https://www.homeviews.com/development/bowling-green-se-11,hv,51.484136,-0.112234
+Brandenburgh House,Brookfield Properties,open,,,2,Hammersmith (H&C Line),619,Hammersmith,0,https://www.homeviews.com/development/brandenburgh-house-w6,hv,51.487436,-0.222181
+Brent House,Akelius,open,,,2,Hackney Central,416,Hackney,0,https://www.homeviews.com/development/brent-house-e9,hv,51.54383,-0.053144
+Bute Gardens,,open,2016,28,2,Hammersmith (H&C Line),207,,0,,both,51.494066,-0.222073
+CQ London by A2Dominion Rental Only,A2Dominion Rental Only,open,,95,2,Limehouse,421,Tower Hamlets,0,https://www.homeviews.com/development/a2dominion-rental-only-at-cq-london-e14,hv,51.51247,-0.03372
+Camden Town,4.94,open,,,2,Camden Town,25,Camden,0,https://www.homeviews.com/development/camden-town-nw1,hv,51.539487,-0.142556
+Canary Wharf,Canary Wharf,open,,,2,Canary Wharf,17,Tower Hamlets,0,https://www.homeviews.com/development/canary-wharf-e-14,hv,51.504948,-0.019535
+Caspian Wharf,Savills,open,2022,58,2,Devons Road,451,Tower Hamlets,3,https://www.homeviews.com/development/hudson-house-at-caspian-wharf-e3,lr,51.518615,-0.017822
+Chapel House Street,Metra,open,,,2,Mudchute,212,Canary Wharf,0,https://www.homeviews.com/development/chapel-house-street-e-14,hv,51.488839,-0.015342
+Cheviot House,Populo Living,open,,,2,Shadwell,406,Tower Hamlets,2,https://www.homeviews.com/development/cheviot-house-e6,hv,51.514914,-0.058829
+City Mills,Metra,open,,,2,Haggerston,377,Tower Hamlets,0,https://www.homeviews.com/development/city-mills-e-2,hv,51.535658,-0.073278
+"Clapham Park, SW4",Pinnacle Investment,open,,,2,Clapham Common,759,,0,https://www.homeviews.com/development/clapham-park1-sw-4,btr,51.456243,-0.131835
+"Courland Grove, SW8","Home Made, London",open,,,2,Stockwell,549,,0,https://www.homeviews.com/development/uncle-stockwell-sw8,btr,51.47173,-0.13053
+Dalston Works,Hone,open,,,2,Dalston Junction,390,Hackney,0,https://www.homeviews.com/development/dalston-works-e8,hv,51.547224,-0.069781
+"Dressage Court, E2",Essential Living,open,,104,2,Bethnal Green,167,,3,https://www.homeviews.com/development/dressage-court-e2,btr,51.524414,-0.055991
+East Wick + Sweetwater,Touchstone,open,,105,2,Hackney Wick,403,Stratford,0,https://www.homeviews.com/development/east-wick-sweetwater-e20,hv,51.545933,-0.02074
+Eighty Eight Wood Lane,Imperial College London,open,,,2,White City,414,Hammersmith and Fulham,0,https://www.homeviews.com/development/eighty-eight-wood-lane-w12,hv,51.515524,-0.226004
+Electric Lofts,Akelius,open,,,2,London Fields,129,Hackney,0,https://www.homeviews.com/development/electric-lofts-e8,hv,51.541857,-0.056263
+Fawe Street,Metra,open,,,2,Langdon Park,259,Poplar,0,https://www.homeviews.com/development/fawe-street-e-14,hv,51.517316,-0.01561
+Finsbury Park,4.03,open,,,2,Finsbury Park,410,Hackney,0,https://www.homeviews.com/development/finsbury-park-n4,hv,51.565634,-0.101067
+Fizzy Poplar,Fizzy Living,open,,,2,Langdon Park,551,Poplar,3,https://www.homeviews.com/development/fizzy-poplar-e14,hv,51.513539,-0.021666
+Fizzy Stepney Green,Greystar,open,,,2,Stepney Green,440,Tower Hamlets,2,https://www.homeviews.com/development/fizzy-stepney-green-e1,hv,51.519703,-0.04127
+Folio London at Porter's Edge,Folio London,open,,,2,Canada Water,145,Southwark,0,https://www.homeviews.com/development/folio-london-at-porters-edge-se16,hv,51.496766,-0.050396
+George West House,Akelius,open,,,2,Clapham Common,343,Lambeth,2,https://www.homeviews.com/development/george-west-house-sw4,hv,51.463488,-0.142396
+"Gorleston Street, W14",Dolphin Living,open,,28,2,Kensington (Olympia),385,,2,,btr,51.494307,-0.209771
+Gunmakers by A2Dominion Rental Only,A2Dominion Rental Only,open,,,2,Hackney Wick,1088,Bow,0,https://www.homeviews.com/development/gunmakers-e3,hv,51.535351,-0.033831
+Hamlet Gardens,Uncle - Realstar Living,open,2016,43,2,Ravenscourt Park,240,,2,https://www.homeviews.com/development/hamlet-gardens-w6,lr,51.493206,-0.239019
+Horizon Building,Metra,open,,,2,Wandsworth Town,472,Wandsworth,0,https://www.homeviews.com/development/horizon-building-sw-11,hv,51.463633,-0.182723
+"Hoxton Press, N1",Anthology,open,2018,139,2,Haggerston,758,,0,,both,51.536375,-0.085971
+Idaline Court at Peckham Place,Native Communities,open,,,2,Queens Road Peckham,371,Southwark,0,https://www.homeviews.com/development/idaline-court-at-peckham-place-se15,hv,51.474243,-0.062558
+L&Q at 434 Old Kent Road Private Rental,L&Q,open,,,2,South Bermondsey,1196,Southwark,0,https://www.homeviews.com/development/434-old-kent-road-se1,hv,51.485712,-0.071504
+"L&Q at Coolidge Tower, Private Rental",L&Q,open,,,2,South Quay,310,Canary Wharf,2,https://www.homeviews.com/development/liberty-plaza-e14,hv,51.498839,-0.020006
+L&Q at Quebec Quarter Private Rental,L&Q,open,,,2,Surrey Quays,608,Rotherhithe,0,https://www.homeviews.com/development/quebec-quarter-se16,hv,51.49677,-0.040863
+L&Q at The Pavilions Private Rental,L&Q,open,,,2,Caledonian Road & Barnsbury,80,Islington,0,https://www.homeviews.com/development/the-pavilions-n11,hv,51.54253,-0.117537
+L&Q at Twist House Private Rental,L&Q,open,,28,2,Bermondsey,1084,South Bank,0,https://www.homeviews.com/development/twist-se1,hv,51.49581,-0.079341
+Land At 36 St John's Wood Road And 38-44,,open,2023,101,2,St. John's Wood,693,Westminster,0,,btr,51.528549,-0.171073
+"Land To The East Of Montford Place, Kennington",,building,,139,2,Oval,507,Lambeth,0,,btr,51.48639,-0.113072
+Lavender Hill,Metra,open,,,2,Clapham Junction,831,Wandsworth,2,https://www.homeviews.com/development/lavender-hill-sw-11,hv,51.465023,-0.158379
+Mansbridge House,VervLife,open,,,2,Battersea Park,69,Nine Elms,0,https://www.homeviews.com/development/mansbridge-house-sw8,hv,51.476375,-0.147192
+Mason & Fifth,Mason & Fifth,open,,,2,Bermondsey,619,South Bank,0,https://www.homeviews.com/development/mason-fifth-se13,hv,51.500552,-0.071722
+Mitre Yard,"ila, Mitre Yard",open,2024,241,2,Kensal Green,827,Hammersmith & Fulham,5,https://www.homeviews.com/development/north-kensington-gate-nw10,btr,51.527046,-0.235603
+MyLo at Fulham Riverside,,open,2018,40,2,Putney Bridge,222,Hammersmith and Fulham,3,,lr,51.469872,-0.210617
+MyLo at Fulham Riverside,Greystar,open,,,2,Wandsworth Town,633,Fulham,0,https://www.homeviews.com/development/mylo-at-fulham-riverside-sw6,hv,51.466703,-0.187091
+MyLo at Nine Elms,,open,2016,22,2,Wandsworth Road,426,Wandsworth,1,,lr,51.474007,-0.139392
+"Myers Lane, London, SE14","Hello Neighbour, London",open,,,2,South Bermondsey,758,,4,,btr,51.48281,-0.04784
+"Neptune Wharf, SE8",Neptune Wharf London,open,,139,2,South Bermondsey,1032,,3,https://www.homeviews.com/development/neptune-wharf-se8,btr,51.484669,-0.040854
+"Newfoundland, E14",Vertus,open,,,2,Heron Quays,272,,0,https://www.homeviews.com/development/newfoundland-e14,btr,51.50425,-0.025092
+Node Brixton,Node Living,open,,,2,Loughborough Junction,244,Brixton,3,https://www.homeviews.com/development/node-brixton-se24,hv,51.464116,-0.102575
+"Pearl Yard, SE16",Greystar,open,,,2,Bermondsey,311,,1,https://www.homeviews.com/development/pearl-yard-se16,btr,51.495101,-0.062558
+Petrol Station,,open,2022,248,2,Oval,548,,0,,both,51.486487,-0.115132
+"Primrose Hill, NW1",Mason & Fifth,open,,,2,Camden Town,139,,0,https://www.homeviews.com/development/primrose-hill-nw1,btr,51.539287,-0.140732
+Queenstown Place,Metra,open,,,2,Queenstown Road (Battersea),819,Deptford,0,https://www.homeviews.com/development/queenstown-place-sw-8,hv,51.468111,-0.150987
+"Rainville Road, London, W6","Hello Neighbour, London",open,,,2,Barons Court,1098,,2,,btr,51.48278,-0.22368
+Rectory Grove,Lexadon,open,,,2,Wandsworth Road,387,Lambeth,0,https://www.homeviews.com/development/rectory-grove-sw4,hv,51.466998,-0.140634
+Rye Lane,Metra,open,,39,2,Peckham Rye,209,Southwark,0,https://www.homeviews.com/development/rye-lane-se-15,hv,51.469207,-0.066707
+Sailmakers,Greystar,open,,,2,South Quay,261,Canary Wharf,0,https://www.homeviews.com/development/sailmakers-e14,hv,51.500375,-0.019716
+"Sailmakers, E14",Greystar,open,,327,2,Westferry,284,,0,,btr,51.508757,-0.030715
+Shillington Old School,3.55,open,,,2,Clapham Junction,562,Wandsworth,0,https://www.homeviews.com/development/shillington-old-school-sw11,hv,51.468829,-0.167076
+South Quay / Marsh Wall (狗岛),"The Madison, Amory Tower",open,2021,132,2,South Quay,179,,0,https://www.homeviews.com/development/amory-tower-e-14,lr,51.500068,-0.013382
+Sovereign Court,MHA London,open,,,2,Shadwell,241,Tower Hamlets,1,https://www.homeviews.com/development/sovereign-court-e1w,hv,51.509381,-0.057583
+Springfield House Lofts,Grainger,open,,,2,Dalston Junction,215,Hackney,0,https://www.homeviews.com/development/springfield-house-lofts-e8,hv,51.546869,-0.072269
+"St Peters Court, E1",Akelius,open,,,2,Stepney Green,331,,0,https://www.homeviews.com/development/st-peters-court-e1,btr,51.52417,-0.049606
+Strathmore Court,Residential Land,open,,,2,St. John's Wood,687,Westminster,2,https://www.homeviews.com/development/strathmore-court-nw8,hv,51.529622,-0.167885
+Thames Tunnel,Metra,open,,,2,Rotherhithe,159,Rotherhithe,0,https://www.homeviews.com/development/thames-tunnel-se-16,hv,51.501757,-0.053784
+The Brick,Mason & Fifth,open,2017,20,2,Westbourne Park,268,,0,https://www.homeviews.com/development/westbourne-park-w9,lr,51.523147,-0.198986
+"The Gardens, East Dulwich London SE22","Grainger, South",open,,,2,East Dulwich,849,,1,,btr,51.45959,-0.06871
+The High Line,Savills,open,,,2,Langdon Park,41,Poplar,3,https://www.homeviews.com/development/the-high-line-e14,hv,51.515214,-0.014741
+The Viaduct,Lexadon,open,,,2,Brixton,310,Brixton,0,https://www.homeviews.com/development/the-viaduct-sw9,hv,51.462623,-0.110094
+"Uncle New Cross, SE14",Uncle - Realstar Living,open,2019,73,2,New Cross Gate,147,Lewisham,0,https://www.homeviews.com/development/uncle-new-cross-se14,both,51.476185,-0.039118
+Uncle at Deptford Landings,Uncle - Realstar Living,open,2020,108,2,Surrey Quays,1081,Lewisham,2,https://www.homeviews.com/development/uncle-at-deptford-landings-se8,lr,51.48762,-0.034737
+Vida,Pinnacle Investment,open,,,2,Clapham Junction,710,Wandsworth,1,https://www.homeviews.com/development/vida-sw11,hv,51.466166,-0.180034
+Vida House,HCGB,open,2016,18,2,Surrey Quays,693,Lewisham,2,https://www.homeviews.com/development/vida-house-se8,lr,51.487423,-0.043764
+Vive Living Childers Street,Vive Living,open,,,2,New Cross ELL,675,Deptford,0,https://www.homeviews.com/development/vive-living-childers-street-se8,hv,51.482213,-0.034941
+Wandsworth Exchange,L&Q,open,2020,32,2,Wandsworth Town,619,Wandsworth,0,https://www.homeviews.com/development/wandsworth-exchange-private-rental-by-lq-sw18,lr,51.455969,-0.191786
+Weld Works,Lexadon,open,,,2,Brixton,1169,Brixton,0,https://www.homeviews.com/development/weld-works-sw2,hv,51.453799,-0.122811
+"Westbourne Park, W9",Mason & Fifth,open,,,2,Royal Oak,238,,0,,btr,51.518998,-0.192185
+Xchange Point,Span Group,open,,,2,Caledonian Road,205,Holloway,0,https://www.homeviews.com/development/xchange-point-n7,hv,51.546932,-0.120008
+"Bale & Anchor, SE13",Legal & General,open,,3,2+3,Lewisham,206,,4,https://www.homeviews.com/development/bale-anchor-se13,btr,51.466996,-0.014044
+"Brixton Junction, Flat 48, Shakespeare Rd, London, SE24","Node Living, Node Brixton",open,,,2+3,Herne Hill,688,,4,,btr,51.45941,-0.10387
+Faircharm,Metra,open,,,2+3,Deptford Bridge,411,Deptford,1,https://www.homeviews.com/development/faircharm-se-8,hv,51.477614,-0.0201
+Fizzy Lewisham,Fizzy Living,open,2016,21,2+3,Lewisham,370,Lewisham,2,https://www.homeviews.com/development/fizzy-lewisham-se13,lr,51.46289,-0.009571
+L&Q at Thurston Point Private Rental,L&Q,open,,,2+3,Lewisham,270,Lewisham,0,https://www.homeviews.com/development/thurston-point-se13,hv,51.466566,-0.016653
+Mays Crt,Metra,open,,,2+3,Greenwich,546,Greenwich,0,https://www.homeviews.com/development/mays-crt-se-10,hv,51.47708,-0.005804
+One West Point,AWOL,open,,,2+3,North Acton,234,Acton,2,https://www.homeviews.com/development/awol-at-one-west-point-rental-only-w3,hv,51.521903,-0.261906
+Simple Life at Clapham Park,Simple Life Homes,open,,,2+3,Clapham South,1184,Lambeth,1,https://www.homeviews.com/development/clapham-park-sw-4,hv,51.449697,-0.13117
+The Horizon,JLL,open,,,2+3,Elverson Road,388,Greenwich,0,https://www.homeviews.com/development/the-horizon-se10,hv,51.471187,-0.012263
+The Rehearsal Rooms,Savills,open,,,2+3,North Acton,321,Acton,0,https://www.homeviews.com/development/the-rehearsal-rooms-w3,hv,51.526411,-0.25974
+Thurston Point,Metra,open,,,2+3,Lewisham,202,Lewisham,0,https://www.homeviews.com/development/thurston-point-se-13,hv,51.465331,-0.016361
+Union Wharf,Essential Living,open,,,2+3,Greenwich,457,Deptford,7,https://www.homeviews.com/development/union-wharf-se8,hv,51.481303,-0.017662
+Vantage Point,Essential Living,open,2018,28,2+3,Archway,64,Islington,5,https://www.homeviews.com/development/vantage-point-n19,lr,51.565132,-0.135558
+"Willesden Green Garage, St Pauls Avenue, London, NW2 5TG",,open,2023,76,2+3,Willesden Green,436,Brent,0,,btr,51.549885,-0.227724
+East Village,,open,2018,30,2/3,Stratford International,123,Newham,7,,lr,51.545254,-0.007866
+Fizzy Canning Town,Fizzy Living,open,,,2/3,Canning Town,324,Canning Town,3,https://www.homeviews.com/development/fizzy-canning-town-e16,hv,51.516367,0.01059
+Fizzy East16,Greystar,open,,292,2/3,Canning Town,323,Canning Town,1,https://www.homeviews.com/development/fizzy-east16-e16,hv,51.511675,0.011302
+Folio London at Stratford Halo,Notting Hill Genesis,open,,401,2/3,Pudding Mill Lane,431,Stratford,0,https://www.homeviews.com/development/folio-london-stratford-halo-e15,hv,51.534992,-0.006617
+Fortunes Dock,Grainger,open,,,2/3,Canning Town,128,Canning Town,0,https://www.homeviews.com/development/fortunes-dock-e16,hv,51.513625,0.010031
+Hallsville Quarter,Grainger,open,2018,164,2/3,Canning Town,189,Newham,7,https://www.homeviews.com/development/argo-apartments-e16,lr,51.515297,0.009661
+Manhattan Loft Gardens,Manhattan Loft Corporation,open,,,2/3,Stratford International,243,Stratford,1,https://www.homeviews.com/development/manhattan-loft-gardens-e20,hv,51.547019,-0.007548
+Marner Point,Way of Life,open,2022,60,2/3,Bromley-by-Bow,99,Tower Hamlets,8,https://www.homeviews.com/development/riverstone-heights-e3,lr,51.525372,-0.010397
+One Eighty Stratford High Street,Unite Group,open,,,2/3,Stratford High Street,398,Stratford,2,https://www.homeviews.com/development/one-eighty-stratford-high-street-e15,hv,51.535772,-0.005302
+"Plot M0121, Lower Riverside, Greenwich Peninsula, Greenwich, SE10",,building,,300,2/3,North Greenwich,435,Greenwich,0,,btr,51.498637,0.00984
+"Rondo, E20",Legal & General,open,,,2/3,Stratford International,23,,3,https://www.homeviews.com/development/rondo-e20,btr,51.545239,-0.009964
+"Stratford Mill, E15",Anthology,open,,3,2/3,Pudding Mill Lane,550,,0,,btr,51.538621,-0.016624
+"Stratford Studios, E15",BTR Operating Ltd.,open,,,2/3,Pudding Mill Lane,222,,0,https://www.homeviews.com/development/momento-stratford-e-15,btr,51.532633,-0.011001
+Sugar House Island,Vastint,open,,,2/3,Pudding Mill Lane,377,Stratford,0,https://www.homeviews.com/development/sugar-house-island-e15,hv,51.531735,-0.009201
+"The Tanneries, E15",Populo Living,open,,,2/3,Abbey Road,370,,0,https://www.homeviews.com/development/the-tanneries-e15,btr,51.534711,0.006655
+be:here East India,Poplar HARCA,open,,233,2/3,East India,402,Canary Wharf,0,https://www.homeviews.com/development/behere-east-india-e14,hv,51.512909,-0.001211
+"1 bed, 3rd floor, Ouse, Refinery House in Anchors Point","Simple Life London, Anchors Point",open,,81,3,Gallions Reach,237,,1,https://www.homeviews.com/development/anchors-point-e14,btr,51.50776,0.0744
+"3, Crystal Palace Parade, London, SE19","Hello Neighbour, London",open,,,3,Gipsy Hill,608,,0,,btr,51.42592,-0.07539
+42 Lynton Road,Urban Living,open,,,3,Acton Main Line,525,Acton,0,https://www.homeviews.com/development/42-lynton-road-w-3,hv,51.514405,-0.272899
+Acton Gardens,Metra,open,2020,48,3,South Acton,311,,0,https://www.homeviews.com/development/south-acton-w-3,lr,51.502,-0.272696
+Alexandra Gate,Alexandra Gate,open,2020,341,3,Wood Green,627,Haringey,5,https://www.homeviews.com/development/foundry-yard-by-berkeley-living-n-8,lr,51.592257,-0.113292
+Apex,Metra,open,,,3,Catford Bridge,714,Lewisham,0,https://www.homeviews.com/development/apex-se-6,hv,51.441971,-0.015492
+Apex Gardens,Grainger,open,,,3,Seven Sisters,72,Haringey,3,https://www.homeviews.com/development/apex-gardens-n15,hv,51.58256,-0.072961
+"Archway Road, London, N6","Hello Neighbour, London",open,,,3,Highgate,158,,1,,btr,51.57789,-0.14807
+"Ashbee, Brent Cross Town, NW2","Settio Property Experience Ltd, London",open,,,3,Cricklewood,531,,0,,btr,51.55812,-0.22034
+Astral House,Dstrkt,open,,54,3,Norbury,521,South West London,0,https://www.homeviews.com/development/astral-house-sw16,hv,51.406829,-0.120665
+Blackhorse Mills,Legal & General,open,,,3,Blackhorse Road,246,Walthamstow,7,https://www.homeviews.com/development/blackhorse-mills-e17,hv,51.58704,-0.044722
+Blackwall Lane,Metra,open,,,3,Maze Hill,850,Greenwich,0,https://www.homeviews.com/development/blackwall-lane-tw-1,hv,51.489293,0.008905
+"Brent Cross Cricklewood Regeneration Area, North West London",,building,,664,3,Brent Cross West Station,406,London Borough of Barnet,0,,btr,51.571731,-0.222997
+"Britannia Point, SW19",Dstrkt,open,,,3,Colliers Wood,85,,0,https://www.homeviews.com/development/the-tower-sw19,btr,51.417441,-0.178495
+"Brouncker Road, London, W3","Hello Neighbour, London",open,,,3,South Acton,370,,0,https://www.homeviews.com/development/lq-at-acton-gardens-w3,btr,51.50301,-0.26965
+"Churchwood Gardens, SE23",Loromah Estates,open,,71,3,Honor Oak Park,683,,0,https://www.homeviews.com/development/churchwood-gardens-se23,btr,51.446144,-0.053183
+Claremont Grove,,open,,,3,Barnes Bridge,944,Chiswick,0,https://www.homeviews.com/development/folio-london-claremont-grove-w4,hv,51.480503,-0.252496
+"Courthill Road, London, SE13","Hello Neighbour, London",open,,,3,Hither Green,676,,0,,btr,51.45596,-0.00839
+Edenwood House,Occu,open,,,3,Cricklewood,419,Barnet,0,https://www.homeviews.com/development/edenwood-house-nw-2,hv,51.554734,-0.211736
+Elm Grove,Metra,open,,,3,Wimbledon,795,Wandsworth,1,https://www.homeviews.com/development/elm-grove-sw-19,hv,51.416873,-0.215542
+"Equipment Works, E17",ila,open,2018,405,3,Blackhorse Road,186,Waltham Forest,14,https://www.homeviews.com/development/equipment-works-e17,both,51.588377,-0.041893
+"Excalibur, SE6",L&Q,open,,143,3,Bellingham,1328,,0,,btr,51.434728,-0.000403
+Fellows Square by A2Dominion Rental Only,A2Dominion Rental Only,open,,,3,Brent Cross West Station,355,Brent,0,https://www.homeviews.com/development/fellows-square-nw2,hv,51.565339,-0.224222
+"Fendt Close, London, E16","Hello Neighbour, London",open,,,3,Royal Victoria,282,,1,,btr,51.51082,0.0152
+Ferry Island,Related Argent,open,,,3,Tottenham Hale,170,Haringey,8,https://www.homeviews.com/development/ferry-island-n17,hv,51.589123,-0.062055
+Fizzy Walthamstow,Fizzy Living,open,,,3,Blackhorse Road,242,Walthamstow,4,https://www.homeviews.com/development/fizzy-walthamstow-e17,hv,51.588781,-0.03989
+Folio London at Royal Wharf,Folio London,open,,265,3,Pontoon Dock,106,Royal Docks,0,https://www.homeviews.com/development/folio-london-royal-wharf-e16,hv,51.501743,0.030781
+"Halcyon House, Queens Cross, E16","Settio Property Experience Ltd, London",open,2023,299,3,Royal Victoria,235,Newham,15,,both,51.508825,0.021789
+Hannah Court,Urban Spectrum Property Management,open,,,3,Plaistow,377,Stratford,0,https://www.homeviews.com/development/hannah-court-e15,hv,51.532688,0.01245
+Hanover House,Palmers Lodge,open,,,3,Brent Cross West Station,273,Brent,0,https://www.homeviews.com/development/hanover-house-nw2,hv,51.566015,-0.226199
+"Harland Heights, Wallis Walk, Beckton, Newham, London","Greystar, Fleet at Albert Wharf",open,,,3,Gallions Reach,530,,4,,btr,51.50649,0.07812
+Jigsaw by A2Dominion Rental Only,A2Dominion Rental Only,open,,,3,Ealing Broadway,484,Ealing,0,https://www.homeviews.com/development/a2dominion-rental-only-at-jigsaw-w13,hv,51.513654,-0.308298
+Johnson Court at Kidbrooke Village,Savills,open,,,3,Kidbrooke,742,Greenwich,0,https://www.homeviews.com/development/johnson-court-at-kidbrooke-village-se9,hv,51.456274,0.03266
+Kew Bridge Court,4.14,open,2016,20,3,Kew Bridge,71,Hounslow,1,https://www.homeviews.com/development/folio-london-kew-bridge-tw8,lr,51.488874,-0.287153
+Kew Curve,ila,open,,,3,Kew Bridge,153,Brentford,9,https://www.homeviews.com/development/kew-curve-tw8,hv,51.490814,-0.286376
+Kidbrooke Station Square,,building,,619,3,Kidbrooke,76,Greenwich,0,,btr,51.462236,0.028582
+"Kingham Close, London, SW18","Hello Neighbour, London",open,,,3,Earlsfield,758,,0,,btr,51.44912,-0.18663
+L&Q at Apex Apartments Private Rental,L&Q,open,,24,3,Catford Bridge,493,Lewisham,0,https://www.homeviews.com/development/apex-apartments-se6,hv,51.442825,-0.018379
+L&Q at The Treacle Works,L&Q,open,,,3,Pontoon Dock,427,Royal Docks,0,https://www.homeviews.com/development/lq-at-the-treacle-works-e16,hv,51.499874,0.027229
+Land Adjacent To Woolwich Foot Tunnel Entrance,,building,,348,3,King George V,319,London Borough of Newham,0,,btr,51.499235,0.061418
+Land At,,building,,220,3,Cyprus,319,London Borough of Newham,0,,btr,51.510528,0.067145
+Lawrence Road,Metra,open,2016,67,3,Seven Sisters,475,Haringey,2,https://www.homeviews.com/development/lawrence-road-n-15,lr,51.586078,-0.078332
+Lina House,Touchstone,open,,,3,South Acton,274,Acton,0,https://www.homeviews.com/development/lina-house-w3,hv,51.502117,-0.270888
+"Millet Place, E16",Grainger,open,,3,3,Pontoon Dock,110,,4,https://www.homeviews.com/development/millet-place-e16,btr,51.501976,0.033657
+"Montem Road, London, SE23","Hello Neighbour, London",open,,,3,Catford,755,,1,,btr,51.44509,-0.03716
+Myrdale Lodge,Makepeace Investments,open,,61,3,Brent Cross West Station,414,Brent,0,https://www.homeviews.com/development/myrdale-lodge-nw2,hv,51.568957,-0.231422
+Navigator Place by Berkeley Living,Berkeley Living,open,,,3,Kidbrooke,165,Greenwich,2,https://www.homeviews.com/development/navigator-place-by-berkeley-living-se-3,hv,51.460657,0.027897
+Pearl Apartments,Asher and Jonah Perelman,open,,,3,Leyton Midland Road,634,Waltham Forest,0,https://www.homeviews.com/development/pearl-apartments-e10,hv,51.573711,-0.014604
+Pinnacle at Pontoon Reach,Pinnacle Investment,open,,,3,Pontoon Dock,526,Royal Docks,3,https://www.homeviews.com/development/pinnacle-at-pontoon-reach-e16,hv,51.502331,0.039706
+"Plaistow Hub, E13",Populo Living,open,,182,3,Plaistow,40,,2,https://www.homeviews.com/development/plaistow-hub-e13,btr,51.531023,0.017723
+Plashet Oberon,Metra,open,,,3,Upton Park,567,Newham,1,https://www.homeviews.com/development/plashet-oberon-e-6,hv,51.539089,0.040823
+Randall,Metra,open,,,3,Hither Green,620,Lewisham,0,https://www.homeviews.com/development/randall-se-13,hv,51.454034,-0.009291
+"Rowan Close, London, W5","Hello Neighbour, London",open,,,3,Ealing Common,873,,2,,btr,51.50365,-0.29536
+Royal Albert Wharf,Native Communities,open,2016,253,3,Gallions Reach,461,Newham,1,https://www.homeviews.com/development/fleet-at-royal-wharf-e16,lr,51.505976,0.076217
+Royal Wharf,Royal Wharf,open,2017,1463,3,Pontoon Dock,394,Newham,10,https://www.homeviews.com/development/royal-wharf-e-16,lr,51.499765,0.028005
+Stratford Studios,BTR Operating Ltd.,open,,,3,Maryland,467,Stratford,0,https://www.homeviews.com/development/stratford-studios-e15,hv,51.541936,0.004752
+Sunday Mills,Folk Co-living,open,,,3,Earlsfield,366,Wandsworth,1,https://www.homeviews.com/development/sunday-mills-sw18,hv,51.439316,-0.189809
+Tech West Lofts,De Vere Partners,open,,,3,Acton Central,513,Acton,1,https://www.homeviews.com/development/tech-west-lofts-w3,hv,51.506192,-0.256769
+The Eades,Way of Life,open,,,3,Walthamstow Central,170,Walthamstow,26,https://www.homeviews.com/development/the-eades-e17,hv,51.583041,-0.022307
+"The Forge, E6",Savills,open,,192,3,Upton Park,377,,0,https://www.homeviews.com/development/the-forge-e6,btr,51.533554,0.039892
+"The Gessner Apartments (Fmr Berol House, Berol Yard)",Way of Life,open,2021,164,3,Tottenham Hale,232,Haringey,17,https://www.homeviews.com/development/the-sessile-n17,btr,51.590196,-0.061123
+Upton Gardens,Pinnacle Investment,open,2018,445,3,Upton Park,437,Newham,3,https://www.homeviews.com/development/pinnacle-at-upton-gardens-e13,lr,51.53208,0.038802
+Urban Living,Urban Living,open,,,3,Ealing Common,458,Ealing,0,https://www.homeviews.com/development/urban-living-w-5,hv,51.506157,-0.289969
+"WEM Tower, Wembley, HA9","Home Made, London",open,2017,187,3,Stonebridge Park,145,Brent,0,https://www.homeviews.com/development/wem-tower-ha9,both,51.544624,-0.273983
+Windlass Apartments,Grainger,open,,,3,Tottenham Hale,362,Haringey,6,https://www.homeviews.com/development/windlass-apartments-n17,hv,51.58908,-0.055041
+"Abbey Road, London, SW19","Hello Neighbour, London",open,,,3+4,South Wimbledon,423,,0,,btr,51.41494,-0.18593
+Kew Biothane Plant,,building,,88,3+4,Kew Gardens,619,Richmond upon Thames,0,,btr,51.478666,-0.27659
+Montway Heights,Metra,open,,,3+4,South Wimbledon,413,Wandsworth,0,https://www.homeviews.com/development/montway-heights-sw-19,hv,51.418265,-0.195608
+The Brickyard,Populo Living,open,,98,3+4,East Ham,663,Newham,1,https://www.homeviews.com/development/the-brickyard-e6,hv,51.533237,0.053926
+"The Didsbury, E6",Populo Living,open,,,3+4,East Ham,789,,2,https://www.homeviews.com/development/the-didsbury-e6,btr,51.533313,0.058125
+The Hyde,Metra,open,,,3+4,Hendon,764,Colindale,2,https://www.homeviews.com/development/the-hyde-nw-9,hv,51.584217,-0.247482
+"1 bed, 1st floor, Teal, Pelican House in Fresh Wharf","Simple Life London, Fresh Wharf",open,,,4,Barking,1033,,9,,btr,51.53139,0.07343
+"330 Ealing Road, Wembley, HA0 4LL","ila, Alperton Depot",open,,461,4,Alperton,54,Brent,6,,btr,51.540384,-0.300282
+707 High Road,GCP,open,,,4,West Finchley,953,Barnet,0,https://www.homeviews.com/development/707-high-road-n-12,hv,51.611648,-0.17503
+"Abbeville Apartments, IG11",Grainger,open,,3,4,Barking,377,,1,https://www.homeviews.com/development/abbeville-apartments-ig11,btr,51.537386,0.076602
+Abbey Place,Pinnacle Investment,open,,,4,Abbey Wood,148,South East London,0,https://www.homeviews.com/development/abbey-place-se2,hv,51.492152,0.119787
+"Akron House, New Horizons Court, Brentford, Hounslow","Vonder, Vonder Skies",open,,,4,Syon Lane,320,,6,https://www.homeviews.com/development/iconblu-tw8,btr,51.48464,-0.32422
+"Alameda, HA9","Home Made, London",open,,,4,Wembley Stadium,485,,1,https://www.homeviews.com/development/alameda-wembley-park-ha9,btr,51.55773,-0.28105
+Amies Terrace - Barking Riverside,Metra,open,,,4,Barking Riverside,586,Barking,0,https://www.homeviews.com/development/amies-terrace-barking-riverside-ig-11,hv,51.521321,0.123918
+"Arber House, The Green Quarter, UB1","Settio Property Experience Ltd, London",open,2020,350,4,Southall,604,Ealing,21,,both,51.506925,-0.387196
+Argent House - Barking Riverside,Metra,open,,,4,Barking Riverside,539,Barking,0,https://www.homeviews.com/development/argent-house-barking-riverside-ig-11,hv,51.519452,0.108168
+Barbara Langstone House,,open,2023,91,4,Woodside Park,770,London Borough of Barnet,0,,btr,51.613027,-0.177689
+"Barking Riverside, IG11",Bellway Homes,open,,100,4,Barking Riverside,6,,0,,btr,51.519576,0.115909
+"Barking Wharf Square, Barking, London IG11","Greystar, Momento Barking",open,,,4,Barking,731,,5,,btr,51.53501,0.07313
+Becketts House,BRNS Group,open,,,4,Ilford,329,Ilford,6,https://www.homeviews.com/development/becketts-house-ig1,hv,51.55684,0.066648
+"Beton, HA9","Home Made, London",open,,,4,Wembley Stadium,764,,0,,btr,51.56081,-0.28964
+"Brecon Court, TW3","Settio Property Experience Ltd, London",open,2023,52,4,Hounslow Central,393,Hounslow,4,,both,51.474424,-0.369225
+"Canada Gardens, Wembley Park",Quintain Living,open,,,4,Wembley Park,574,Wembley,2,https://www.homeviews.com/development/canada-gardens-wembley-park-ha9,hv,51.558611,-0.275461
+Carna Court,Metra,open,,,4,Richmond,445,Richmond upon Thames,0,https://www.homeviews.com/development/carna-court-tw-9,hv,51.466735,-0.298605
+Central House,"Gravity Co, West Court",open,2022,16,4,Hounslow Central,227,Hounslow,2,,both,51.469267,-0.366961
+Centre Court,Akelius,open,,,4,Totteridge & Whetstone,739,Barnet,0,https://www.homeviews.com/development/centre-court-n20,hv,51.629519,-0.168641
+Charter House,Let It Direct,open,,,4,Seven Kings,603,Ilford,1,https://www.homeviews.com/development/charter-house-ig1,hv,51.562097,0.08895
+Charter Place,Greystar,open,,,4,Hounslow East,318,Hounslow,1,https://www.homeviews.com/development/charter-place-tw3,hv,51.471258,-0.353118
+Coleridge Square,,open,,,4,Drayton Green,95,Ealing,0,https://www.homeviews.com/development/folio-london-coleridge-square-w13,hv,51.516152,-0.329039
+"Conifer Way, Wembley, HA0","Hello Neighbour, London",open,,,4,North Wembley,324,,2,,btr,51.56151,-0.30836
+Connect House,Assetgrove,open,,78,4,Mitcham Junction,496,South London,0,https://www.homeviews.com/development/connect-house-cr4,hv,51.392002,-0.164743
+Coombe Hill House,Vonder,open,,,4,Raynes Park,894,South West London,0,https://www.homeviews.com/development/vonder-coombe-hill-sw20,hv,51.408063,-0.242918
+County House,The Hyde Group,open,,76,4,Clock House,288,Bromley,0,https://www.homeviews.com/development/county-house-br3,hv,51.409416,-0.044586
+Curtiss House at Beaufort Park,Savills,open,,,4,Colindale,511,Colindale,0,https://www.homeviews.com/development/curtiss-house-at-beaufort-park-nw9,hv,51.595388,-0.242525
+Development At Car Park North Of Roding Court,"ila, Aquifer House",open,2026,239,4,Ilford,360,Redbridge,5,,btr,51.557678,0.065012
+"Eagle Drive, London, NW9","Hello Neighbour, London",open,,,4,Colindale,310,,2,,btr,51.59784,-0.24769
+"Elmore Close, Wembley, HA0","Hello Neighbour, London",open,,,4,Alperton,565,,2,,btr,51.53603,-0.29612
+"Emerald Gardens, Wembley Park","Wembley Park Residential, Wembley",open,2016,422,4,Wembley Park,516,Brent,13,https://www.homeviews.com/development/clay-wembley-ha9,both,51.559309,-0.283346
+Euro House and Brook Point,Shaviram Group,open,,,4,Totteridge & Whetstone,415,Barnet,0,https://www.homeviews.com/development/euro-house-and-brook-point-n20,hv,51.633607,-0.175647
+Florence House,Savills,open,,,4,Colindale,119,Colindale,1,https://www.homeviews.com/development/florence-house-nw9,hv,51.595489,-0.248198
+Former Esso Petrol Filling Station Site,"UNCLE, UNCLE Southall",open,2020,166,4,Southall,280,Ealing,5,,btr,51.504312,-0.375556
+Former GlaxoSmithKline Site,"Greystar, Greenford Quay, Greenford",open,,227,4,Greenford,664,Ealing,6,,btr,51.547757,-0.341761
+Former Southall College Site,,open,2025,118,4,Southall,227,Ealing,0,,btr,51.507902,-0.379593
+Gascoigne Estate West Phase 2,,open,2018,104,4,Barking,864,Barking and Dagenham,0,,both,51.532368,0.075708
+Greenford Quay,Greystar,open,,,4,Greenford,653,Ealing,11,https://www.homeviews.com/development/greenford-quay-ub6,hv,51.54808,-0.343676
+Gw2,"Vonder, Vonder Village",open,,110,4,Brentford,250,Hounslow,5,,btr,51.487714,-0.313246
+"High Street, London, SE25","Hello Neighbour, London",open,,,4,Norwood Junction,186,,1,,btr,51.39852,-0.07641
+Ilford,GCP,open,,,4,Seven Kings,456,Redbridge,0,https://www.homeviews.com/development/ilford-ig-3,hv,51.56477,0.103585
+Jasper Wharf,GCP,open,,,4,Barking,636,Barking,0,https://www.homeviews.com/development/jasper-wharf-ig-11,hv,51.536326,0.073235
+Kingsbury Police Station / Metro House,Metra,open,,,4,Kingsbury,300,Brent,0,https://www.homeviews.com/development/kingsbury-police-station-metro-house-ha-3,hv,51.58339,-0.282447
+Kooky Whetstone,Kooky,open,,,4,Totteridge & Whetstone,480,Barnet,0,https://www.homeviews.com/development/kooky-whetstone-n20,hv,51.629117,-0.172678
+L&Q at Academy Central Private Rental,L&Q,open,,1000,4,Upney,1396,Barking and Dagenham,0,https://www.homeviews.com/development/academy-central-private-rental-by-lq-rm8,hv,51.549569,0.110667
+"Land adjacent  81-88 Beresford Street, Woolwich, SE18 6BG",,open,2026,120,4,Woolwich,133,Greenwich,0,,btr,51.492047,0.068686
+Land at,,open,2023,245,4,Abbey Wood,248,Greenwich,0,,btr,51.493255,0.119939
+Land to the east of Rutherford Way (Plot NE02 and Phase 1B of the Northern Park),"Wembley Park Gate, Olympic Way",open,2017,164,4,Wembley Park,473,Brent,10,https://www.homeviews.com/development/madison-ha9,both,51.558942,-0.279053
+"Landsby, Wembley Park",Quintain Living,open,,,4,Wembley Park,461,Wembley,0,https://www.homeviews.com/development/landsby-wembley-park-ha9,hv,51.559163,-0.280819
+"Merevale House, Olympic Way, Wembley, Brent","Vonder, Vonder Wembley",open,,,4,Wembley Park,111,,7,,btr,51.5622,-0.27916
+North Square,Metra,open,,,4,Edmonton Green,298,Haringey,0,https://www.homeviews.com/development/north-square-n-9,hv,51.625357,-0.056852
+One Lampton,Una Living,open,,,4,Hounslow Central,306,Hounslow,7,https://www.homeviews.com/development/one-lampton-tw3,hv,51.468618,-0.365565
+"Parkside, Sydenham",Metra,open,,,4,Penge East,403,Bromley,0,https://www.homeviews.com/development/parkside-sydenham-se-26,hv,51.422574,-0.051606
+Peel Centre,Metra,open,,,4,Colindale,470,Colindale,0,https://www.homeviews.com/development/peel-centre-nw-9,hv,51.593549,-0.243824
+Pinnacle Tower,Hycgans,open,,131,4,Wembley Park,262,Wembley,5,https://www.homeviews.com/development/pinnacle-tower-ha9,hv,51.56088,-0.278591
+Pioneer Point,Uncle - Realstar Living,open,,,4,Ilford,219,Ilford,2,https://www.homeviews.com/development/pioneer-point-sw9,hv,51.557234,0.070613
+"Repton Gardens, Wembley Park",Quintain Living,open,,396,4,Wembley Park,306,Wembley,0,https://www.homeviews.com/development/repton-gardens-wembley-park-ha9,hv,51.560641,-0.280916
+Silchester Apartments by A2Dominion Rental Only,A2Dominion Rental Only,open,,,4,Hounslow East,493,West London,0,https://www.homeviews.com/development/a2dominion-rental-only-at-silchester-apartments-tw7,hv,51.472032,-0.34962
+Southall Sidings,,building,,460,4,Southall,456,Ealing,0,,btr,51.507326,-0.372394
+St Andrews House,Metra,open,,,4,Upney,1555,Barking and Dagenham,0,https://www.homeviews.com/development/st-andrews-house-rm-8,hv,51.551179,0.110561
+Sycamore House,Croydon Council,open,,,4,Thornton Heath,1115,South London,1,https://www.homeviews.com/development/sycamore-house-cr7,hv,51.394741,-0.115013
+TRS Apartments,TRS Asset Management Ltd,open,,,4,Southall,210,Ealing,0,https://www.homeviews.com/development/trs-apartments-ub2,hv,51.504338,-0.380178
+Tankerville Court,,open,,,4,Hounslow East,390,Hounslow,0,https://www.homeviews.com/development/folio-london-tankerville-court-tw3,hv,51.469709,-0.35681
+"The Assembly, HA0",Savills,open,,186,4,Wembley Central,104,,2,https://www.homeviews.com/development/the-assembly-ha0,btr,51.551676,-0.297732
+The Draper,Way of Life,open,,,4,Colindale,691,Colindale,70,https://www.homeviews.com/development/the-draper-nw9,hv,51.594924,-0.23995
+"The Robinson, Wembley Park",Quintain Living,open,,458,4,Wembley Stadium,672,Wembley,3,https://www.homeviews.com/development/the-robinson-ha9,hv,51.556665,-0.276584
+The Shannon Centre,Let It Direct,open,,32,4,Seven Kings,53,Redbridge,0,https://www.homeviews.com/development/the-shannon-centre-ig3,hv,51.564483,0.096903
+The Wiltern,Homes by PIC,open,,,4,Perivale,437,Ealing,4,https://www.homeviews.com/development/the-wiltern-ub6,hv,51.53426,-0.318513
+Trocoll House,Century 21,building,,198,4,Barking,45,Barking & Dagenham,0,https://www.homeviews.com/development/nabeel-house-ig11,btr,51.539727,0.081375
+Uncle Wembley,Uncle - Realstar Living,open,2020,43,4,Wembley Stadium,126,Brent,0,https://www.homeviews.com/development/uncle-wembley-ha9,lr,51.555494,-0.286175
+Walthamstow Dogs,Metra,open,,,4,Highams Park,1125,Waltham Forest,0,https://www.homeviews.com/development/walthamstow-dogs-e-4,hv,51.603759,-0.014731
+Warehouse Court at Royal Arsenal Riverside,Savills,open,,,4,Woolwich,125,Woolwich,1,https://www.homeviews.com/development/warehouse-court-at-royal-arsenal-riverside-se18,hv,51.493227,0.069983
+Watermill Lane,Origin Housing,open,,221,4,Silver Street,643,North London,0,https://www.homeviews.com/development/watermill-lane-n18,hv,51.613027,-0.076167
+"Wembley Parade, HA9",Anthology,open,2020,239,4,Wembley Park,280,Brent,4,,both,51.561296,-0.276604
+"1 bed, 2nd floor, Elements, Enfield, EN3","Simple Life London, Elements",open,,,5,Brimsdown,636,,1,,btr,51.65987,-0.03692
+"1 bed, 3rd floor, Capercaillie Court, in Elements","Simple Life London, Elements",open,,,5,Brimsdown,216,,1,,btr,51.65541,-0.03393
+"1 bed, 5th floor, Pampa, Endura House  in Beam Park","Simple Life London, Beam Park",open,2021,84,5,Dagenham Dock,1416,,2,,both,51.524937,0.167015
+"1 bed, 6th floor, Everest, Verona House in Beam Park","Simple Life London, Beam Park",open,,,5,Dagenham Dock,1037,,4,,btr,51.52491,0.16149
+"10A London Road, Enfield, EN2","Hello Neighbour, London",open,,,5,Enfield Town,75,,1,,btr,51.65176,-0.08032
+30,,building,,146,5,Twickenham,1002,Hounslow,0,,btr,51.457116,-0.339319
+Apo at The Gatefold,Apo,open,,,5,Hayes & Harlington,192,Hayes,1,https://www.homeviews.com/development/apo-at-the-gatefold-ub3,hv,51.50378,-0.423227
+Bms House,,open,2025,63,5,Dagenham East,982,Barking & Dagenham,0,,btr,51.550802,0.156772
+"Bradstowe House, Headstone Road, Harrow","Vonder, Bradstowe House",open,,,5,Harrow-on-the-Hill,293,,3,,btr,51.58069,-0.34072
+Broad House,GCP,open,,,5,Rayners Lane,171,Harrow,8,https://www.homeviews.com/development/broad-house-ha2,hv,51.576246,-0.369404
+Canterbury House,Dstrkt,open,,98,5,West Croydon,371,Croydon,0,https://www.homeviews.com/development/canterbury-house-cr0,hv,51.377499,-0.097445
+"Chester Road, Hounslow, TW4","Hello Neighbour, London",open,,,5,Hounslow West,1235,,1,,btr,51.46988,-0.40342
+Concord House,Croydon Council,open,,,5,West Croydon,1123,Croydon,1,https://www.homeviews.com/development/concord-house-cr9,hv,51.387127,-0.110797
+Croft Way,,open,,,5,Strawberry Hill,1313,Richmond upon Thames,0,https://www.homeviews.com/development/folio-london-croft-way-tw10,hv,51.435844,-0.321084
+Eastman Village,Eastman Village,open,2020,413,5,Harrow & Wealdstone,822,Harrow,0,https://www.homeviews.com/development/eastman-village-ha-1,lr,51.594708,-0.346097
+Empire House,Hamptons International,open,,,5,Hayes & Harlington,563,Hayes,0,https://www.homeviews.com/development/empire-house-ub3,hv,51.50573,-0.427634
+Grafton Quarter,VervLife,open,,,5,West Croydon,654,Croydon,0,https://www.homeviews.com/development/grafton-quarter-cr0,hv,51.378694,-0.112002
+Greenstock Lane,4.32,open,,,5,Harrow-on-the-Hill,449,Harrow,1,https://www.homeviews.com/development/folio-london-at-greenstock-lane-ha1,hv,51.581206,-0.342863
+Kap House,Knightsbridge Asset Porfolio,open,,,5,Harrow & Wealdstone,814,Harrow,0,https://www.homeviews.com/development/kap-house-ha1,hv,51.58565,-0.329709
+Kingmaker House,Heimstaden,open,,,5,New Barnet,186,Barnet,2,https://www.homeviews.com/development/kingmaker-house-en5,hv,51.649396,-0.175348
+Kirkfield House,SAV Group,open,,,5,Harrow & Wealdstone,735,Harrow,4,https://www.homeviews.com/development/kirkfield-house-ha1,hv,51.585862,-0.331954
+"Machine Works House, Hayes, Middlesex, UB3","ila, Machine Works",open,,,5,Hayes & Harlington,656,,1,,btr,51.50886,-0.42271
+"Material Store House, Powerhouse Lane, Hayes, Hillingdon","Fizzy Living, Hayes",open,2022,166,5,Hayes & Harlington,445,Hillingdon,2,,both,51.504263,-0.426838
+Michell House,Metra,open,,,5,Twickenham,624,Richmond upon Thames,0,https://www.homeviews.com/development/michell-house-tw-1,hv,51.444807,-0.333667
+Middlesex,GCP,open,,,5,Edgware,646,Edgware,8,https://www.homeviews.com/development/middlesex-ha-8,hv,51.60797,-0.276901
+Momento Hayes,ila,open,2018,31,5,Hayes & Harlington,353,Hillingdon,9,https://www.homeviews.com/development/machine-works-ub3,lr,51.504354,-0.42536
+Nexus Apartments,Purelake New Homes,open,,,5,Bromley South,195,Bromley,0,https://www.homeviews.com/development/nexus-apartments-br1,hv,51.401609,0.018374
+No.26,Native Communities,open,,,5,East Croydon,238,Croydon,0,https://www.homeviews.com/development/no-26-cr0,hv,51.376573,-0.095698
+Northumberland House,Dstrkt,open,,,5,Sutton (London),144,Sutton,0,https://www.homeviews.com/development/northumberland-house-sm2,hv,51.358305,-0.190558
+RCAM at Twickenham Gateway,RCAM,open,,,5,Twickenham,74,Richmond upon Thames,1,https://www.homeviews.com/development/rcam-at-twickenham-gateway-tw1,hv,51.450444,-0.331228
+Refuge House,Paul Simon Homes,open,,,5,Enfield Town,141,North London,0,https://www.homeviews.com/development/refuge-house-en1,hv,51.652833,-0.077743
+"Saffron Central Square, Croydon, CR0","Hello Neighbour, London",open,2016,355,5,West Croydon,232,Croydon,6,https://www.homeviews.com/development/folio-london-saffron-square-cr0,both,51.378913,-0.099336
+"Sidcup House, DA15",Akelius,open,,51,5,Sidcup,701,,0,https://www.homeviews.com/development/sidcup-house-da15,btr,51.427695,0.101765
+Simple Life London at Beam Park,Simple Life Homes,open,,,5,Dagenham Dock,1197,Havering,4,https://www.homeviews.com/development/simple-life-at-beam-park-rm13,hv,51.525896,0.163955
+Simple Life London at Elements,Simple Life Homes,open,,,5,Brimsdown,738,North London,0,https://www.homeviews.com/development/simple-life-london-at-elements-en3,hv,51.649544,-0.035259
+Stanmore Place,4.23,open,,,5,Canons Park,304,North West London,2,https://www.homeviews.com/development/folio-london-stanmore-place-ha7,hv,51.605696,-0.297695
+The Blossoms,"Home Made, London",open,,,5,East Croydon,110,,7,https://www.homeviews.com/development/the-blossoms-cr0,btr,51.37619,-0.09172
+The Fold,Legal & General,open,,,5,East Croydon,338,Croydon,0,https://www.homeviews.com/development/the-fold-cr0,hv,51.37361,-0.096645
+The Hub,JLL,open,,,5,Harrow-on-the-Hill,85,Harrow,0,https://www.homeviews.com/development/the-hub-ha1,hv,51.579785,-0.336453
+The Porter Building,Sovereign Network Group,open,,,5,Harrow-on-the-Hill,464,Harrow,0,https://www.homeviews.com/development/the-porter-building-ha1,hv,51.580625,-0.330914
+The Residences,GCP,open,,,5,East Croydon,746,Croydon,11,https://www.homeviews.com/development/the-residences-cr-0,hv,51.370066,-0.099177
+"The Stylus, UB3",RCAM,open,2016,129,5,Hayes & Harlington,121,Hillingdon,10,https://www.homeviews.com/development/the-stylus-ub3,both,51.504184,-0.420634
+The Well House,"Greystar, The Well House, Sutton",open,,,5,Sutton (London),182,,8,https://www.homeviews.com/development/the-well-house-sm1,btr,51.3607,-0.18938
+Transport House and part Of Premier Inn Car Park,,open,2025,149,5,Dagenham Dock,543,Barking & Dagenham,0,,btr,51.530686,0.149895
+Verde House,Southern Housing,open,,,5,South Croydon,2031,Croydon,2,https://www.homeviews.com/development/verde-house-cr0,hv,51.362729,-0.064208
+"Warbank Crescent, New Addington, CR0","Hello Neighbour, London",open,,,5,Hayes (Kent),4034,,0,,btr,51.34103,-0.00281
+West Heights,Metra,open,,,5,East Croydon,231,Croydon,0,https://www.homeviews.com/development/west-heights-cr-0,hv,51.374848,-0.089597
+Capella Court,LRC Group,open,,,6,Purley Oaks,452,South London,0,https://www.homeviews.com/development/capella-court-cr8,hv,51.345086,-0.104552
+Car Park Opposite Lidl,,open,2020,56,6,Feltham,105,Hounslow,0,,both,51.448313,-0.411195
+Jefferson House at Parkwest,Savills,open,,,6,West Drayton,828,West London,2,https://www.homeviews.com/development/jefferson-house-at-parkwest-ub7,hv,51.505946,-0.462263
+Kyle House,Metra,open,,,6,Fulwell,1096,Hounslow,0,https://www.homeviews.com/development/kyle-house-tw-12,hv,51.425303,-0.357109
+"Lady booth Road, Kingston upon Thames, KT1","Hello Neighbour, London",open,,,6,Kingston,381,,0,,btr,51.40935,-0.30187
+Mercantile House,GCP,open,,,6,Uxbridge,201,Hillingdon,9,https://www.homeviews.com/development/mercantile-house-ub-8,hv,51.546468,-0.480845
+Papermill House,GCP,open,,,6,Uxbridge,647,Hillingdon,0,https://www.homeviews.com/development/papermill-house-ub8,hv,51.550141,-0.485323
+Pinnpoint,Touchstone,open,,,6,Uxbridge,900,Hillingdon,0,https://www.homeviews.com/development/pinnpoint-ub10,hv,51.540824,-0.468777
+Red Clover Gardens,Centrick - Built for Renters,open,,,6,Coulsdon South,369,South London,0,https://www.homeviews.com/development/red-clover-gardens-cr5,hv,51.318755,-0.140417
+Regent and Wood,Regent and Wood,open,,,6,Caterham,5702319,Westminster,0,https://www.homeviews.com/development/regent-and-wood-nw-8,hv,0.0,0.0
+Smith House,Better Properties,open,,,6,Feltham,987,West London,1,https://www.homeviews.com/development/smith-house-tw13,hv,51.439841,-0.403848
+Voyager House,LRC Group,open,,,6,Heathrow Terminal 4,542,West London,4,https://www.homeviews.com/development/voyager-house-tw14,hv,51.453564,-0.444631
+Whyteleafe House,Comer Homes,open,,,6,Whyteleafe South,245,South London,0,https://www.homeviews.com/development/whyteleafe-house-cr3,hv,51.301685,-0.074683

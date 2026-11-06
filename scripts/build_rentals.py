@@ -21,6 +21,7 @@ Without arguments it reads data/processed/clean_{one_bed,studio}_listings.json.
 """
 import collections
 import csv
+import gzip
 import datetime as dt
 import json
 import math
@@ -80,9 +81,122 @@ def developments():
                 d['name'] = b['name']
         else:
             devs.append(rec)
+    hv_btr(devs)
+    devs = dedupe_btr(devs)
     for d in devs:
         d['station'], d['zone'], d['station_m'] = nearest(d['lat'], d['lon'])
+        d.setdefault('hv', '')
     return devs
+
+
+# HomeViews names the operator as the "developer" of a build-to-rent block; these are
+# operators and lettings managers of whole rental buildings. Co-living brands are left out.
+BTR_OPERATORS = {'Greystar', 'Uncle - Realstar Living', 'Grainger', 'Quintain Living', 'A2Dominion Rental Only',
+                 'Way of Life', 'VervLife', 'Populo Living', 'Native Communities', 'ila', 'Dstrkt', 'Simple Life Homes',
+                 'Folio London', 'The Folio Collection', 'Fizzy Living', 'Vertus', 'Legal & General', 'Get Living',
+                 'Essential Living', 'Allsop Letting and Management', 'Mason & Fifth', 'Canary Wharf Group',
+                 'Berkeley Living', 'Dolphin Living', 'Let It Direct', 'Savills', 'JLL', 'CompassRock', 'urbanbubble',
+                 'Outpost Management', 'Related Argent', 'Pinnacle Investment', 'Home Made', 'Hello Neighbour'}
+BTR_NAME = re.compile(r'fizzy|\buncle\b|tipi|vertus|get living|greystar|way of life|folio|be:here|hello neighbour|'
+                      r'essential living|vervlife|populo|simple life|\bila\b|dstrkt|rental only', re.I)
+BTR_DESC = re.compile(r'build[- ]to[- ]rent|purpose[- ]built (for )?rent|homes? (are )?(available )?(only )?for rent\b|'
+                      r'rental[- ]only|professionally managed rental', re.I)
+COLIVING_OPS = {'ARK Co-living', 'The Quarters by Bravo', 'Dandi Living', 'Gravity Co', 'Rooms and Studios'}
+
+
+HV_TYPE = re.compile(r'\\"slug\\":\\"([a-z0-9\-]+)\\",\\"state\\":\\"[a-z]+\\",\\"lat\\":(-?[\d.]+|null),'
+                     r'\\"lng\\":(-?[\d.]+|null),\\"type\\":\\"([a-z\-]+)\\"')
+COLIVING_NAME = re.compile(r'morro|dandi|quarters|\bark\b|gravity|vonder|collective|lyle|co-?living|noho|folk co', re.I)
+
+
+def dedupe_btr(devs):
+    """The same BTR block can come from GLA planning, HomeViews and Rightmove under slightly
+    different names and pins ("Elephant Central", "Elephant Central, SE1"). Same name within
+    800 m is one block: keep the richest record and fold the others into it."""
+    def norm(n):
+        n = re.sub(r',.*$', '', (n or '').lower())
+        n = re.sub(r'\b(the|apartments|london|by [a-z0-9 &]+)\b', '', n)
+        return re.sub(r'[^a-z0-9]', '', n)
+    rank = {'both': 0, 'lr': 1, 'btr': 2, 'hv': 3}
+    groups = collections.defaultdict(list)
+    for d in devs:
+        if d['type'] == 'btr' and len(norm(d['name'])) >= 5:
+            groups[norm(d['name'])].append(d)
+    gone = set()
+    for g in groups.values():
+        g.sort(key=lambda d: rank.get(d['src'], 9))
+        for i, keep in enumerate(g):
+            if id(keep) in gone:
+                continue
+            for other in g[i + 1:]:
+                if id(other) in gone or hav(keep['lat'], keep['lon'], other['lat'], other['lon']) > 800:
+                    continue
+                keep['hv'] = keep.get('hv') or other.get('hv', '')
+                keep['units'] = keep['units'] or other['units']
+                keep['built'] = keep['built'] or other['built']
+                keep['operator'] = keep['operator'] or other['operator']
+                keep['names'] = keep['names'] + other['names'] + [other['name']]
+                keep['streets'] = keep['streets'] + other['streets']
+                gone.add(id(other))
+    print(f'BTR duplicates folded: {len(gone)}', file=sys.stderr)
+    return [d for d in devs if id(d) not in gone]
+
+
+def hv_types():
+    """HomeViews' own classification of each development (build-to-rent, build-to-sell,
+    housing-association) and its map pin, read from the saved development pages."""
+    out = {}
+    for f in (ROOT / 'data/raw/homeviews/pages').glob('*.html.gz'):
+        slug = f.name[:-8]
+        for s, la, ln, ty in HV_TYPE.findall(gzip.open(f).read().decode('utf-8', 'replace')):
+            if s == slug and la != 'null':
+                out[slug] = (float(la), float(ln), ty)
+                break
+    return out
+
+
+def hv_btr(devs):
+    """Add every development HomeViews classes as build-to-rent: merged into a development
+    already on the list when one is within 120 m and is a BTR or shares a name word,
+    otherwise added. Co-living is left out."""
+    hv = json.load(open(ROOT / 'data/raw/homeviews/developments.json'))['developments']
+    types = hv_types()
+    added = merged = 0
+    for h in hv:
+        t = types.get(h['slug'])
+        if not t or t[2] != 'build-to-rent':
+            continue
+        dev = h.get('developer') or ''
+        if dev in COLIVING_OPS or COLIVING_NAME.search(h['name']) or re.search(r'co-?living', h.get('desc') or '', re.I):
+            continue
+        lat, lon = t[0], t[1]
+        name = re.sub(r',\s*[A-Z]{1,2}\d[\dA-Z]?\s*$', '', h['name']).strip()
+        words = {w for w in re.findall(r'[a-z]{4,}', name.lower()) if w not in GENERIC}
+        best = None
+        for d in devs:
+            dist = hav(lat, lon, d['lat'], d['lon'])
+            if dist > 120:
+                continue
+            same = d['type'] == 'btr' or words & set(re.findall(r'[a-z]{4,}', ' '.join([d['name'] or ''] + d['names']).lower()))
+            if same and (best is None or dist < best[0]):
+                best = (dist, d)
+        homes = None
+        m = re.search(r'(\d[\d,]{1,5})\s+(?:new\s+)?(?:rental\s+)?(?:homes|apartments|flats|residences)', h.get('desc') or '')
+        if m and 10 <= int(m.group(1).replace(',', '')) <= 6000:
+            homes = int(m.group(1).replace(',', ''))
+        if best:
+            d = best[1]
+            d.update(type='btr', hv=d.get('hv') or h['slug'], operator=d['operator'] or (dev if dev != '0' else ''))
+            d['names'] = d['names'] + [name]
+            d['units'] = d['units'] or homes
+            merged += 1
+        else:
+            devs.append(dict(id='H:' + h['slug'], name=name, type='btr', lat=lat, lon=lon, units=homes,
+                             built='', status='open', operator=dev if dev != '0' else '',
+                             borough=(h.get('crumbs') or [''])[-1].replace('Borough of ', ''),
+                             coliving=False, src='hv', streets=[], names=[name], hv=h['slug']))
+            added += 1
+    print(f'HomeViews BTR: {merged} merged into listed developments, {added} added', file=sys.stderr)
 
 
 def sqft(s):
@@ -202,11 +316,12 @@ def main():
     devs = developments()
     rents, stamp = listings(sys.argv[1:])
     attach(devs, rents)
-    keep = [d for d in devs if d['lst'] and not d['coliving']]
+    # every build-to-rent block is kept, listed on Rightmove or not: many operators let only from their own site
+    keep = [d for d in devs if (d['lst'] or d['type'] == 'btr') and not d['coliving']]
     page = {'checked': stamp, 'built': dt.date.today().isoformat(),
             'note': 'Rightmove studio and one-bed rent listings attached to developments first sold from 2016 '
-                    'and to build-to-rent schemes; matching by distance and name, so a few may be a neighbouring building.',
-            'devs': [dict(n=d['name'], t=d['type'], o=d['operator'], b=d['built'], u=d['units'], s=d['status'],
+                    'and to build-to-rent schemes; matching by name, operator or street, so a few may be a neighbouring building.',
+            'devs': [dict(n=d['name'], t=d['type'], o=d['operator'], b=d['built'], u=d['units'], s=d['status'], h=d['hv'],
                           z=d['zone'], st=d['station'], sm=d['station_m'], x=round(d['lon'], 6), y=round(d['lat'], 6),
                           L=[[l['beds'], l['rent'], l['sq'], l['url'], l['address'], l['agent']]
                              for l in sorted(d['lst'], key=lambda l: (l['beds'], l['rent']))])
@@ -232,13 +347,24 @@ def main():
                          example_urls=' '.join(l['url'] for l in sorted(L, key=lambda l: (l['sq'] is None, l['rent']))[:3]),
                          lat=d['lat'], lon=d['lon']))
     rows.sort(key=lambda r: (r['zone'], -r['listings']))
+    btr = sorted((d for d in keep if d['type'] == 'btr'), key=lambda d: (d['zone'], d['name'] or ''))
+    with open(ROOT / f'reference/btr_registry_{(stamp or "").replace("-", "")}.csv', 'w', newline='') as fh:
+        w = csv.writer(fh)
+        w.writerow(['name', 'operator', 'status', 'built', 'homes', 'zone', 'station', 'station_m', 'borough',
+                    'rightmove_studio_1bed', 'homeviews', 'source', 'lat', 'lon'])
+        for d in btr:
+            w.writerow([d['name'], d['operator'], d['status'], d['built'], d['units'] or '', d['zone'], d['station'],
+                        d['station_m'], d['borough'], len(d['lst']),
+                        'https://www.homeviews.com/development/' + d['hv'] if d['hv'] else '', d['src'],
+                        round(d['lat'], 6), round(d['lon'], 6)])
     out = ROOT / f'reference/new_rentals_1400_2000_{(stamp or "").replace("-", "")}.csv'
     with open(out, 'w', newline='') as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
     print(json.dumps({'checked': stamp, 'rent_listings': len(rents), 'attached': sum(len(d['lst']) for d in keep),
-                      'map_devs': len(keep), 'csv_rows': len(rows),
+                      'map_devs': len(keep), 'btr': len(btr), 'btr_with_listings': sum(1 for d in btr if d['lst']),
+                      'btr_homes_known': sum(d['units'] or 0 for d in btr), 'csv_rows': len(rows),
                       'csv_listings': sum(r['listings'] for r in rows),
                       'csv_studio': sum(r['studio'] for r in rows), 'csv_one_bed': sum(r['one_bed'] for r in rows),
                       'csv': str(out.relative_to(ROOT))}))

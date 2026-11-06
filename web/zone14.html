@@ -361,6 +361,7 @@ details.fold .note{margin-top:4px;font-size:11px;line-height:1.5;color:var(--mut
         <div class="glbl">楼盘类型</div>
         <label class="chk" title="整栋只租不卖：运营方（Greystar、Get Living、Quintain、Fizzy 等）统一出租和管理"><input type="checkbox" id="rtBtr" checked> BTR 整栋出租 <span class="hint">运营方直租</span></label>
         <label class="chk" title="开发商卖给个人业主的新楼盘，业主自己或通过中介出租"><input type="checkbox" id="rtSale" checked> 新楼盘 · 业主出租 <span class="hint">经中介</span></label>
+        <label class="chk" title="很多 BTR 运营方（Tipi、Vertus、L&amp;G 等）不在 Rightmove 挂房，只在官网出租"><input type="checkbox" id="rNoList" checked> 也显示 Rightmove 上暂无房源的 BTR <span class="hint">空心点</span></label>
         <label class="chk" title="由住房协会（L&amp;Q、Peabody、Notting Hill Genesis 等非营利房东）开发的楼盘：一部分是社会住房和共有产权，挂到 Rightmove 上的是其中按市场价出租的单元"><input type="checkbox" id="rtHa" checked> 住房协会楼盘 <span class="hint">L&amp;Q、Peabody…</span></label>
       </div>
       <div class="grp">
@@ -704,7 +705,7 @@ let MAP, S = [], AM = {}, SHORT = null, BREAKS = {}, SEL = null, metric = 'br', 
 let GP_RANK = () => null, LGROUPS = [], SC = [], PJ = {}, LSOA = null, CMODE = 'single', DEVSEL = null, mode = 'station', RAIL_ON = null, DEV = null, SRC_ON = null;
 // Rent view: developments built since 2016 with studio / one-bed listings to let (data/rentals.json).
 let VIEW = 'buy', RENT = null, RSEL = null, rentSort = 'rent';
-const rstate = {beds:new Set([0, 1]), lo:1400, hi:2000, sq:300, unk:true, year:0, yunk:true, types:new Set(['btr', 'sale', 'ha']), tmax:75, zones:new Set([1,2,3,4,5,6])};
+const rstate = {beds:new Set([0, 1]), lo:1400, hi:2000, sq:300, unk:true, year:0, yunk:true, nolist:true, types:new Set(['btr', 'sale', 'ha']), tmax:75, zones:new Set([1,2,3,4,5,6])};
 
 /* ---------- National Rail operators ---------- */
 // A track carrying four companies is four features, one per company, so a
@@ -1499,6 +1500,8 @@ function rentMatch(d){
   if (d.zs.length && !d.zs.some(z => rstate.zones.has(z))) return null;
   if (rstate.tmax < 75 && d.gp != null && d.gp > rstate.tmax) return null;
   if (rstate.year && (d.b ? +d.b < rstate.year : !rstate.yunk)) return null;
+  // a BTR block with nothing on Rightmove is still shown: many operators let only from their own site
+  if (!d.L.length) return d.t === 'btr' && rstate.nolist ? {rows:[], st:[], one:[], from:-1, sq:0, none:true} : null;
   const rows = d.L.filter(([b, r, q]) => rstate.beds.has(b) && r >= rstate.lo && r <= rstate.hi
     && (q == null ? rstate.unk : q >= rstate.sq));
   if (!rows.length) return null;
@@ -1522,19 +1525,21 @@ function rentFC(){
     if (!m) continue;
     f.push({type:'Feature', geometry:{type:'Point', coordinates:[d.x, d.y]},
             properties:{i:d.i, n:m.rows.length, from:m.from, sel:d === RSEL ? 1 : 0,
-                        label:gbp(m.from) + (m.rows.length > 1 ? ' 起 · ' + m.rows.length + ' 套' : '')}});
+                        label:m.none ? '' : gbp(m.from) + (m.rows.length > 1 ? ' 起 · ' + m.rows.length + ' 套' : '')}});
   }
   return {type:'FeatureCollection', features:f};
 }
 function drawRentList(){
   const keep = RENT ? RENT.devs.filter(d => d._m) : [];
-  const key = {rent:(a, b) => a._m.from - b._m.from,
+  const key0 = {rent:(a, b) => a._m.from - b._m.from,
                time:(a, b) => (a.gp ?? 999) - (b.gp ?? 999) || a._m.from - b._m.from,
                n:(a, b) => b._m.rows.length - a._m.rows.length,
                sq:(a, b) => b._m.sq - a._m.sq}[rentSort];
+  const key = (a, b) => (!!a._m.none - !!b._m.none) || key0(a, b);
   const sorted = keep.slice().sort(key);
+  const nNone = keep.filter(d => d._m.none).length;
   const nSt = keep.reduce((a, d) => a + d._m.st.length, 0), nOne = keep.reduce((a, d) => a + d._m.one.length, 0);
-  $('#count').textContent = RENT ? `${keep.length} 个楼盘 · ${nSt + nOne} 套在租（Studio ${nSt} · 1 房 ${nOne}）· Rightmove ${RENT.checked}`
+  $('#count').textContent = RENT ? `${keep.length - nNone} 个楼盘 · ${nSt + nOne} 套在租（Studio ${nSt} · 1 房 ${nOne}）${nNone ? ' · 另有 ' + nNone + ' 个 BTR 在 Rightmove 上暂无房源' : ''} · Rightmove ${RENT.checked}`
                                  : '没有租房数据（data/rentals.json）';
   const rng = rows => { const r = rows.map(x => x[1]); return gbp(Math.min(...r)) + (r.length > 1 && Math.max(...r) > Math.min(...r) ? '–' + gbp(Math.max(...r)).slice(1) : ''); };
   $('#list').innerHTML = sorted.slice(0, 200).map(d => {
@@ -1543,8 +1548,8 @@ function drawRentList(){
     const sq = span(m.rows.map(r => r[2]).filter(Boolean));
     return `<button class="item ritem" data-k="r" data-n="${d.i}" aria-current="${d === RSEL}">
       <span class="nm">${d.n}</span>
-      <span class="sc">${gbp(m.from)}<small>起</small></span>
-      <span class="meta">${part('st', 'Studio', m.st)}${part('one', '1 房', m.one)}</span>
+      <span class="sc">${m.none ? '<small>官网看价</small>' : gbp(m.from) + '<small>起</small>'}</span>
+      <span class="meta">${m.none ? `<span class="rc">Rightmove 暂无房源${d.o ? ' · ' + d.o : ''}</span>` : part('st', 'Studio', m.st) + part('one', '1 房', m.one)}</span>
       <span class="meta"><span class="ttag ${d.t}">${RENT_TAG[d.t]}</span><span class="pill z">Z${d.z}</span>
         <span>${d.st} ${d.sm}m${d.gp != null ? ' · GP ' + d.gp + '′' : ''}</span>${d.b ? `<span>${d.b} 建成</span>` : ''}${sq ? `<span>${sq} ft²</span>` : ''}</span>
     </button>`;
@@ -1581,6 +1586,7 @@ function selectRent(d){
     <dl class="kv">
       <dt>类型</dt><dd>${RENT_TYPE[d.t]}${d.s === 'building' ? '<span class="na"> · 部分楼栋还在建</span>' : ''}</dd>
       ${d.o ? `<dt>开发商 / 运营方</dt><dd>${esc(d.o)}</dd>` : ''}
+      <dt>链接</dt><dd>${d.h ? `<a href="https://www.homeviews.com/development/${d.h}" target="_blank" rel="noopener">HomeViews 住户评价</a> · ` : ''}<a href="https://www.google.com/search?q=${encodeURIComponent(d.n + ' ' + (d.o || '') + ' London apartments to rent')}" target="_blank" rel="noopener">搜官网</a></dd>
       <dt>建成</dt><dd>${d.b || '<span class="na">—</span>'}${d.t === 'btr' ? '' : '<span class="na"> 首批新房成交年份</span>'}</dd>
       <dt>套数</dt><dd>${d.u ?? '<span class="na">—</span>'}</dd>
     </dl>
@@ -1589,7 +1595,7 @@ function selectRent(d){
     ${m.rows.length ? `<table class="rl"><thead><tr><th>户型</th><th class="n">月租</th><th class="n">sq ft</th><th>挂牌</th></tr></thead><tbody>
       ${m.rows.map(([b, r, q, u, a, ag]) => `<tr><td>${b ? '1 房' : 'Studio'}</td><td class="n">${gbp(r)}</td><td class="n">${q || '<span class="na">—</span>'}</td>
         <td><a href="${u}" target="_blank" rel="noopener">${esc(a).slice(0, 46)}</a>${ag ? `<br><span class="na">${esc(ag).slice(0, 40)}</span>` : ''}</td></tr>`).join('')}
-    </tbody></table>` : '<p class="caveat">这个楼盘目前没有符合筛选的房源。</p>'}
+    </tbody></table>` : `<p class="caveat">${d.L.length ? '这个楼盘目前没有符合筛选的房源。' : '今天 Rightmove 上没有这个楼盘的 studio 或一居室。很多 BTR 运营方只在自己官网放房源和租金，用上面的「搜官网」看。'}</p>`}
     <div class="sect">这个楼盘的全部挂牌（不受筛选）</div>
     <dl class="kv"><dt>Studio</dt><dd>${sum(aSt)}</dd><dt>1 房</dt><dd>${sum(aOne)}</dd></dl>
     <p class="caveat">Rightmove ${RENT.checked} 的挂牌快照，之后可能已经租出。房源按坐标和楼名归到楼盘，少数可能是隔壁的楼，点开挂牌核对。
@@ -1628,11 +1634,11 @@ function wireRent(){
   const pressed = (box, on) => { for (const b of box.children) b.setAttribute('aria-pressed', on(b)); };
   $('#rKey').innerHTML = [['< 1,500', 0], ['1,500+', 1], ['1,650+', 2], ['1,800+', 3]]
     .map(([t, i]) => `<span style="background:${RENT_COL[i]}">£${t}</span>`).join('');
-  $('#rNote').textContent = RENT ? `${RENT.devs.length} 个楼盘有 studio 或一居室在租（Rightmove ${RENT.checked}）。楼盘 = 2016 年起首批新房成交的项目 + BTR 整栋出租。`
+  $('#rNote').textContent = RENT ? `${RENT.devs.filter(d => d.L.length).length} 个楼盘有 studio 或一居室在租（Rightmove ${RENT.checked}）；BTR 清单 ${RENT.devs.filter(d => d.t === 'btr').length} 栋（HomeViews 分类 + GLA 规划 + Rightmove）。楼盘 = 2016 年起首批新房成交的项目 + BTR。`
                                  : '还没有生成租房数据：运行 python3 scripts/build_rentals.py。';
   const sync = () => {
     rstate.lo = +$('#rlo').value; rstate.hi = +$('#rhi').value; rstate.tmax = +$('#rtmax').value;
-    rstate.unk = $('#rUnk').checked; rstate.yunk = $('#rYunk').checked;
+    rstate.unk = $('#rUnk').checked; rstate.yunk = $('#rYunk').checked; rstate.nolist = $('#rNoList').checked;
     rstate.types = new Set([['btr', 'rtBtr'], ['sale', 'rtSale'], ['ha', 'rtHa']].filter(([, id]) => $('#' + id).checked).map(([k]) => k));
     $('#rPriceV').textContent = gbp(rstate.lo) + ' – ' + gbp(rstate.hi);
     $('#rFill').style.left = (rstate.lo - 900) / 17 + '%';
@@ -1642,7 +1648,7 @@ function wireRent(){
   };
   $('#rlo').addEventListener('input', () => { if (+$('#rlo').value > +$('#rhi').value) $('#rhi').value = $('#rlo').value; sync(); });
   $('#rhi').addEventListener('input', () => { if (+$('#rhi').value < +$('#rlo').value) $('#rlo').value = $('#rhi').value; sync(); });
-  for (const id of ['rtmax', 'rUnk', 'rYunk', 'rtBtr', 'rtSale', 'rtHa']) $('#' + id).addEventListener('input', sync);
+  for (const id of ['rtmax', 'rUnk', 'rYunk', 'rNoList', 'rtBtr', 'rtSale', 'rtHa']) $('#' + id).addEventListener('input', sync);
   $('#rYear').onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     rstate.year = +b.dataset.n; pressed($('#rYear'), x => +x.dataset.n === rstate.year); draw();
@@ -2702,18 +2708,19 @@ async function boot(){
     MAP.addSource('rent', {type:'geojson', data:{type:'FeatureCollection', features:[]}});
     MAP.addLayer({id:'rent-dot', type:'circle', source:'rent', layout:{visibility:'none'},
       paint:{'circle-radius':['interpolate', ['linear'], ['zoom'], 9, ['+', 3, ['*', 0.6, ['sqrt', ['get', 'n']]]], 13, ['+', 6, ['*', 1.4, ['sqrt', ['get', 'n']]]], 16, ['+', 9, ['*', 2, ['sqrt', ['get', 'n']]]]],
-             'circle-color':['step', ['get', 'from'], RENT_COL[0], 1500, RENT_COL[1], 1650, RENT_COL[2], 1800, RENT_COL[3]],
-             'circle-stroke-color':['case', ['==', ['get', 'sel'], 1], '#16202b', '#ffffff'],
-             'circle-stroke-width':['case', ['==', ['get', 'sel'], 1], 2.6, 1.4], 'circle-opacity':0.95}});
+             'circle-color':['case', ['<', ['get', 'from'], 0], '#ffffff', ['step', ['get', 'from'], RENT_COL[0], 1500, RENT_COL[1], 1650, RENT_COL[2], 1800, RENT_COL[3]]],
+             'circle-stroke-color':['case', ['==', ['get', 'sel'], 1], '#16202b', ['<', ['get', 'from'], 0], '#4f86b5', '#ffffff'],
+             'circle-stroke-width':['case', ['==', ['get', 'sel'], 1], 2.6, ['<', ['get', 'from'], 0], 2, 1.4], 'circle-opacity':0.95}});
     // the price label is a white pill with dark text: fixed colours, readable on the light basemap in either theme
     MAP.addImage('rent-pill', imgData(pillIcon()), {pixelRatio:2, stretchX:[[14, 34]], stretchY:[[14, 26]], content:[10, 6, 38, 34]});
-    MAP.addLayer({id:'rent-label', type:'symbol', source:'rent', minzoom:12, layout:{visibility:'none',
+    MAP.addLayer({id:'rent-label', type:'symbol', source:'rent', minzoom:12, filter:['!=', ['get', 'label'], ''], layout:{visibility:'none',
       'text-field':['get', 'label'], 'text-font':['NotoSansMedium'], 'text-size':11, 'text-anchor':'left',
       'text-offset':[1.6, 0], 'icon-image':'rent-pill', 'icon-text-fit':'both', 'icon-text-fit-padding':[2, 6, 2, 6]},
       paint:{'text-color':'#16202b'}});
     const rpop = new maplibregl.Popup({closeButton:false, closeOnClick:false, offset:10});
     MAP.on('mousemove', 'rent-dot', e => {
       const d = RENT.devs[e.features[0].properties.i], m = d._m; if (!m) return;
+      if (m.none){ rpop.setLngLat([d.x, d.y]).setHTML(`<b>${d.n.replace(/</g, '&lt;')}</b><br><span class="na">BTR${d.o ? ' · ' + d.o.replace(/</g, '&lt;') : ''}<br>Rightmove 暂无房源，点开找官网</span>`).addTo(MAP); return; }
       rpop.setLngLat([d.x, d.y]).setHTML(`<b>${d.n.replace(/</g, '&lt;')}</b><br><span class="na">${RENT_TYPE[d.t]}${d.b ? ' · ' + d.b + ' 建成' : ''}</span><br>`
         + (m.st.length ? `Studio ${m.st.length} 套 · 从 ${gbp(Math.min(...m.st.map(r => r[1])))}<br>` : '')
         + (m.one.length ? `1 房 ${m.one.length} 套 · 从 ${gbp(Math.min(...m.one.map(r => r[1])))}` : '')).addTo(MAP);
