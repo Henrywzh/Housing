@@ -59,7 +59,9 @@ def developments():
                          type={'btr': 'btr', 'ha': 'ha'}.get(p['kind'], 'sale'),
                          lat=p['lat'], lon=p['lon'], units=p['units'], built=(p['first'] or '')[:4],
                          status='open', operator=p.get('dev_name') or '',
-                         borough=p.get('borough') or u.get('district') or '', coliving=False, src='lr'))
+                         borough=p.get('borough') or u.get('district') or '', coliving=False, src='lr',
+                         streets=[s.lower() for s in (p.get('streets') or []) + [p.get('street') or ''] if s],
+                         names=[re.sub(r'^[\d\-–, ]+', '', s) for s in (p.get('labels') or []) + (p.get('osm_names') or [])]))
     lr = list(devs)
     for b in csv.DictReader(open(ROOT / 'reference/btr_london_20261104.csv')):
         if b['exists'] == 'pipeline':
@@ -69,7 +71,7 @@ def developments():
                    lat=lat, lon=lon, units=int(b['homes']) if b['homes'] else None,
                    built=b['completed'][-4:] if b['completed'] else '',
                    status='open' if b['exists'] == 'yes' else 'building', operator=b['operator'],
-                   borough=b['borough'], coliving=b['coliving'] == 'True', src='btr')
+                   borough=b['borough'], coliving=b['coliving'] == 'True', src='btr', streets=[], names=[])
         near = [d for d in lr if hav(lat, lon, d['lat'], d['lon']) < 100]
         if near:
             d = near[0]
@@ -136,30 +138,64 @@ def listings(paths):
 GENERIC = set('house court road street place square tower towers building apartments the gardens park quarter '
               'point wharf village west east north south london lane way new phase block station land adjacent '
               'former site rear'.split())
+COMMON_STREET_END = set('road street lane avenue way drive close high'.split())
+# long streets of mixed age: being on one says nothing about the building
+BUSY_STREETS = {'high street', 'high road', 'station road', 'london road', 'church road', 'church street',
+                'the broadway', 'broadway', 'king street', 'queens road', 'park road', 'north end', 'uxbridge road',
+                'lower road', 'old kent road', 'kingsland road', 'holloway road', 'seven sisters road', 'ealing road'}
 
 
-def attach(devs, rents):
+def attach(devs, rents, why=None):
+    """Distance alone is not evidence: an old conversion 80 m from a new block shares its
+    coordinates. A listing is attached only when it names the development (a distinctive
+    word of its name, a building label or an OSM building name), is on one of its streets
+    (with a new-build reading, or practically on top of it), or carries the operator's name."""
     df = collections.Counter(t for r in rents for t in set(re.findall(r'[a-z]{4,}', r['text'])))
+    # place names say where a flat is, not which building it is in ("Stanmore Hill" vs "The Broadway, Stanmore")
+    place = {t for s in csv.DictReader(open(ROOT / 'data/processed/stations.csv')) for t in re.findall(r'[a-z]{4,}', s['name'].lower())}
+    stn_names = {s['name'].lower() for s in csv.DictReader(open(ROOT / 'data/processed/stations.csv'))}
+    place |= {t for d in devs for t in re.findall(r'[a-z]{4,}', (d['borough'] or '').lower())}
+    def toks(s):
+        return [t for t in re.findall(r'[a-z]{4,}', (s or '').lower()) if t not in GENERIC and t not in place and df[t] <= 25]
     for d in devs:
-        d['tok'] = [t for t in re.findall(r'[a-z]{4,}', (d['name'] or '').lower()) if t not in GENERIC and df[t] <= 25]
+        d['tok'] = sorted(set(toks(d['name']) + [t for n in d['names'] for t in toks(n)]))
+        phrase = re.sub(r'\s+', ' ', re.split(r',|\(', (d['name'] or '').lower())[0]).strip()
+        d['phrase'] = phrase if len(phrase) >= 9 and not re.search(r'\d', phrase) and phrase.split()[-1] not in COMMON_STREET_END \
+            and phrase not in stn_names else ''
+        d['op'] = [t for t in re.findall(r'[a-z]{4,}', (d['operator'] or '').lower()) if t not in GENERIC]
         d['lst'] = []
     grid = collections.defaultdict(list)
     for d in devs:
         grid[(round(d['lat'] * 200), round(d['lon'] * 120))].append(d)
     for r in rents:
         gi, gj = round(r['lat'] * 200), round(r['lon'] * 120)
+        street = r['address'].lower().split(',')[0]
         best = None
         for i in (gi - 1, gi, gi + 1):
             for j in (gj - 1, gj, gj + 1):
                 for d in grid[(i, j)]:
                     dist = hav(r['lat'], r['lon'], d['lat'], d['lon'])
-                    hit = any(t in r['text'] for t in d['tok'])
-                    if dist <= 120 or (dist <= 350 and hit) or (dist <= 200 and r['newsig']):
-                        score = dist - (300 if hit else 0)
-                        if best is None or score < best[0]:
-                            best = (score, d)
+                    if dist > 350:
+                        continue
+                    name = any(re.search(r'\b' + t + r'\b', r['text']) for t in d['tok']) or bool(d['phrase'] and d['phrase'] in r['text'])
+                    oper = d['type'] == 'btr' and any(t in r['agent'].lower() for t in d['op'])
+                    on_street = [s for s in d['streets'] if s and s in r['address'].lower()]
+                    busy = on_street and all(s in BUSY_STREETS for s in on_street)
+                    if name or oper:
+                        reason = 'name' if name else 'operator'
+                    elif on_street and dist <= 200 and (r['newsig'] or (dist <= 60 and not busy)):
+                        reason = 'street'
+                    elif r['newsig'] and dist <= 60 and not re.search(r'\d', street):
+                        reason = 'new-build next door'
+                    else:
+                        continue
+                    score = dist - (300 if name or oper else 0)
+                    if best is None or score < best[0]:
+                        best = (score, d, reason)
         if best:
             best[1]['lst'].append(r)
+            if why is not None:
+                why[best[2]] += 1
 
 
 def main():

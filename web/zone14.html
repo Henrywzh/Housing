@@ -122,9 +122,42 @@ label.chk input{accent-color:var(--signal)}
 .rentonly{display:none!important}
 #app.rent .rentonly{display:flex!important}
 #app.rent .buyonly{display:none!important}
-#rentBlock .seg button{padding:3px 8px;font-size:11.5px}
-.rkey{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:11px;color:var(--ink-2)}
-.rkey i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px;border:1px solid #fff}
+#rentBlock{gap:0;padding-top:12px}
+#rentBlock .rhead{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}
+#rentBlock .rhead b{font:700 15px/1.2 Archivo,sans-serif}
+#rentBlock .rhead span{font-size:11.5px;color:var(--muted)}
+#rentBlock .grp{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--rule)}
+#rentBlock .glbl{font:600 11.5px/1.3 Archivo,sans-serif;color:var(--ink-2)}
+#rentBlock .hint{font:400 10.5px/1.3 "Source Sans 3",sans-serif;color:var(--muted);margin-left:4px}
+#rentBlock label.chk{font-size:12.5px}
+#rentBlock .seg button{padding:4px 8px;font-size:11.5px;border-radius:6px}
+#rentBlock .seg2,#rentBlock .seg4{display:grid;gap:4px}
+#rentBlock .seg2{grid-template-columns:1fr 1fr}#rentBlock .seg4{grid-template-columns:repeat(4,1fr)}
+#rentBlock .seg2 button,#rentBlock .seg4 button{padding:5px 0;text-align:center}
+i.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:0}
+i.dot.st{background:#4f86b5}i.dot.one{background:#c98a3a}
+.rkey{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-radius:6px;overflow:hidden;border:1px solid var(--rule)}
+.rkey span{display:block;padding:5px 2px 4px;text-align:center;font:600 10.5px/1.2 "IBM Plex Mono",monospace;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.25)}
+#rNote{font-size:11px;color:var(--muted);line-height:1.55}
+/* rent list rows and detail */
+.item.ritem .nm{font-size:13.5px}
+.item.ritem .sc{font-size:14px;font-weight:600}
+.item.ritem .sc small{font:400 10.5px Archivo,sans-serif;color:var(--muted);margin-left:2px}
+.item.ritem .meta{gap:6px 8px}
+.rc{display:inline-flex;align-items:center;gap:2px;padding:1px 7px 1px 6px;border-radius:10px;background:var(--panel-2);border:1px solid var(--rule);color:var(--ink-2);font-size:11px}
+.rc b{color:var(--ink);font-weight:600}
+.ttag{font:600 10.5px/1 Archivo,sans-serif;padding:3px 6px;border-radius:4px;border:1px solid var(--rule);color:var(--ink-2)}
+.ttag.btr{border-color:#4f86b5;color:#4f86b5}.ttag.ha{border-color:#8a6fb5;color:#8a6fb5}
+.rtiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 12px}
+.rtile{background:var(--panel-2);border:1px solid var(--rule);border-radius:8px;padding:9px 10px}
+.rtile .k{font:600 11px/1.2 Archivo,sans-serif;color:var(--ink-2)}
+.rtile .v{font:600 15px/1.3 "IBM Plex Mono",monospace;color:var(--ink);margin-top:3px;font-variant-numeric:tabular-nums}
+.rtile .s{font-size:11px;color:var(--muted);margin-top:1px}
+.rtile.off .v{color:var(--muted);font-weight:400}
+/* MapLibre popups are white boxes: give them dark text in either theme */
+.maplibregl-popup-content{color:#16202b;font:12px/1.45 Archivo,"Source Sans 3",sans-serif;border-radius:7px;padding:8px 11px;box-shadow:0 3px 12px rgba(0,0,0,.2)}
+.maplibregl-popup-content a{color:#1f5fa0}
+.maplibregl-popup-content .na{color:#5b6b78}
 table.rl{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums;margin:4px 0 8px}
 table.rl th{font-weight:600;text-align:left;color:var(--muted);font-size:10.5px;padding:3px 4px;border-bottom:1px solid var(--rule)}
 table.rl td{padding:4px;border-bottom:1px solid var(--rule);vertical-align:top}
@@ -288,43 +321,65 @@ details.fold .note{margin-top:4px;font-size:11px;line-height:1.5;color:var(--mut
     </div>
     <div id="controls">
     <div class="block rentonly" id="rentBlock">
-      <div class="lbl">租房 · 2016 年后建成的楼盘</div>
-      <div class="row"><span class="lbl">户型</span></div>
-      <div class="seg" id="rBeds" role="group" aria-label="户型">
-        <button data-b="0" type="button" aria-pressed="true">Studio</button>
-        <button data-b="1" type="button" aria-pressed="true">1 房</button>
+      <div class="rhead"><b>租房</b><span>2016 年后建成的楼盘 · Studio 与一居室</span></div>
+      <div class="grp">
+        <div class="glbl">户型</div>
+        <div class="seg seg2" id="rBeds" role="group" aria-label="户型">
+          <button data-b="0" type="button" aria-pressed="true"><i class="dot st"></i>Studio</button>
+          <button data-b="1" type="button" aria-pressed="true"><i class="dot one"></i>1 房</button>
+        </div>
       </div>
-      <div class="row"><span class="lbl">月租</span><span class="v" id="rPriceV">—</span></div>
-      <div class="dual">
-        <div class="rail"><i id="rFill"></i></div>
-        <input type="range" id="rlo" min="900" max="2600" step="25" value="1400" aria-label="最低月租">
-        <input type="range" id="rhi" min="900" max="2600" step="25" value="2000" aria-label="最高月租">
+      <div class="grp">
+        <div class="row"><span class="glbl">月租</span><span class="v" id="rPriceV">—</span></div>
+        <div class="dual">
+          <div class="rail"><i id="rFill"></i></div>
+          <input type="range" id="rlo" min="900" max="2600" step="25" value="1400" aria-label="最低月租">
+          <input type="range" id="rhi" min="900" max="2600" step="25" value="2000" aria-label="最高月租">
+        </div>
       </div>
-      <div class="row"><span class="lbl">面积至少</span><span class="v" style="font-size:10.5px">挂牌写的面积</span></div>
-      <div class="seg" id="rSq" role="group" aria-label="最小面积">
-        <button data-n="0" type="button" aria-pressed="false">不限</button>
-        <button data-n="300" type="button" aria-pressed="true">300 sq ft</button>
-        <button data-n="350" type="button" aria-pressed="false">350</button>
-        <button data-n="400" type="button" aria-pressed="false">400</button>
+      <div class="grp">
+        <div class="glbl">面积至少 <span class="hint">挂牌上写的</span></div>
+        <div class="seg seg4" id="rSq" role="group" aria-label="最小面积">
+          <button data-n="0" type="button" aria-pressed="false">不限</button>
+          <button data-n="300" type="button" aria-pressed="true">300 ft²</button>
+          <button data-n="350" type="button" aria-pressed="false">350</button>
+          <button data-n="400" type="button" aria-pressed="false">400</button>
+        </div>
+        <label class="chk"><input type="checkbox" id="rUnk" checked> 也显示没写面积的挂牌</label>
       </div>
-      <label class="chk"><input type="checkbox" id="rUnk" checked> 含没写面积的挂牌</label>
-      <div class="row"><span class="lbl">楼盘类型</span></div>
-      <label class="chk" title="整栋只租不卖，运营方直接出租"><input type="checkbox" id="rtBtr" checked> BTR 整栋出租</label>
-      <label class="chk" title="卖给个人的新楼盘，业主或中介出租"><input type="checkbox" id="rtSale" checked> 新楼盘 · 业主出租</label>
-      <label class="chk"><input type="checkbox" id="rtHa" checked> 住房协会楼盘</label>
-      <div class="row"><span class="lbl">通勤 · 8:40 到 Green Park</span><span class="v" id="rTimeV">—</span></div>
-      <input type="range" id="rtmax" min="15" max="75" step="1" value="75" aria-label="通勤时间上限（分钟）">
-      <div class="seg" id="rZones" role="group" aria-label="Zone">
-        <button data-z="1" aria-pressed="true">Zone 1</button>
-        <button data-z="2" aria-pressed="true">2</button>
-        <button data-z="3" aria-pressed="true">3</button>
-        <button data-z="4" aria-pressed="true">4</button>
-        <button data-z="5" aria-pressed="true">5</button>
-        <button data-z="6" aria-pressed="true">6</button>
+      <div class="grp">
+        <div class="glbl">建成年份 <span class="hint">首批新房成交 / BTR 完工</span></div>
+        <div class="seg seg4" id="rYear" role="group" aria-label="建成年份">
+          <button data-n="0" type="button" aria-pressed="true">不限</button>
+          <button data-n="2019" type="button" aria-pressed="false">2019 起</button>
+          <button data-n="2021" type="button" aria-pressed="false">2021 起</button>
+          <button data-n="2023" type="button" aria-pressed="false">2023 起</button>
+        </div>
+        <label class="chk"><input type="checkbox" id="rYunk" checked> 也显示年份不明的 BTR</label>
       </div>
-      <div class="lbl" style="margin-top:4px">圆点 = 楼盘，颜色 = 符合条件的最低月租，大小 = 房源数</div>
-      <div class="rkey" id="rKey"></div>
-      <div class="note" id="rNote" style="font-size:11px;color:var(--muted);line-height:1.55"></div>
+      <div class="grp">
+        <div class="glbl">楼盘类型</div>
+        <label class="chk" title="整栋只租不卖：运营方（Greystar、Get Living、Quintain、Fizzy 等）统一出租和管理"><input type="checkbox" id="rtBtr" checked> BTR 整栋出租 <span class="hint">运营方直租</span></label>
+        <label class="chk" title="开发商卖给个人业主的新楼盘，业主自己或通过中介出租"><input type="checkbox" id="rtSale" checked> 新楼盘 · 业主出租 <span class="hint">经中介</span></label>
+        <label class="chk" title="由住房协会（L&amp;Q、Peabody、Notting Hill Genesis 等非营利房东）开发的楼盘：一部分是社会住房和共有产权，挂到 Rightmove 上的是其中按市场价出租的单元"><input type="checkbox" id="rtHa" checked> 住房协会楼盘 <span class="hint">L&amp;Q、Peabody…</span></label>
+      </div>
+      <div class="grp">
+        <div class="row"><span class="glbl">通勤 · 8:40 到 Green Park</span><span class="v" id="rTimeV">—</span></div>
+        <input type="range" id="rtmax" min="15" max="75" step="1" value="75" aria-label="通勤时间上限（分钟）">
+        <div class="seg" id="rZones" role="group" aria-label="Zone">
+          <button data-z="1" aria-pressed="true">Zone 1</button>
+          <button data-z="2" aria-pressed="true">2</button>
+          <button data-z="3" aria-pressed="true">3</button>
+          <button data-z="4" aria-pressed="true">4</button>
+          <button data-z="5" aria-pressed="true">5</button>
+          <button data-z="6" aria-pressed="true">6</button>
+        </div>
+      </div>
+      <div class="grp">
+        <div class="glbl">地图圆点 <span class="hint">颜色 = 最低月租 · 大小 = 套数</span></div>
+        <div class="rkey" id="rKey"></div>
+        <div class="note" id="rNote"></div>
+      </div>
     </div>
     <div class="block">
       <div class="lbl">地图着色</div>
@@ -649,7 +704,7 @@ let MAP, S = [], AM = {}, SHORT = null, BREAKS = {}, SEL = null, metric = 'br', 
 let GP_RANK = () => null, LGROUPS = [], SC = [], PJ = {}, LSOA = null, CMODE = 'single', DEVSEL = null, mode = 'station', RAIL_ON = null, DEV = null, SRC_ON = null;
 // Rent view: developments built since 2016 with studio / one-bed listings to let (data/rentals.json).
 let VIEW = 'buy', RENT = null, RSEL = null, rentSort = 'rent';
-const rstate = {beds:new Set([0, 1]), lo:1400, hi:2000, sq:300, unk:true, types:new Set(['btr', 'sale', 'ha']), tmax:75, zones:new Set([1,2,3,4,5,6])};
+const rstate = {beds:new Set([0, 1]), lo:1400, hi:2000, sq:300, unk:true, year:0, yunk:true, types:new Set(['btr', 'sale', 'ha']), tmax:75, zones:new Set([1,2,3,4,5,6])};
 
 /* ---------- National Rail operators ---------- */
 // A track carrying four companies is four features, one per company, so a
@@ -1434,6 +1489,7 @@ function shopFC(kinds){
 /* ---------- rent view ---------- */
 const RENT_COL = ['#2f7d4f', '#8bb04a', '#d89a2b', '#c2402a'];
 const RENT_TYPE = {btr:'BTR 整栋出租', sale:'新楼盘 · 业主出租', ha:'住房协会楼盘'};
+const RENT_TAG = {btr:'BTR', sale:'业主出租', ha:'住房协会'};
 const gbp = v => '£' + Math.round(v).toLocaleString();
 const span = v => !v.length ? null : Math.min(...v) === Math.max(...v) ? String(Math.min(...v)) : Math.min(...v) + '–' + Math.max(...v);
 // The listings of one development that pass the rent filter, or null when none do
@@ -1442,12 +1498,21 @@ function rentMatch(d){
   if (!rstate.types.has(d.t)) return null;
   if (d.zs.length && !d.zs.some(z => rstate.zones.has(z))) return null;
   if (rstate.tmax < 75 && d.gp != null && d.gp > rstate.tmax) return null;
+  if (rstate.year && (d.b ? +d.b < rstate.year : !rstate.yunk)) return null;
   const rows = d.L.filter(([b, r, q]) => rstate.beds.has(b) && r >= rstate.lo && r <= rstate.hi
     && (q == null ? rstate.unk : q >= rstate.sq));
   if (!rows.length) return null;
   const st = rows.filter(r => r[0] === 0), one = rows.filter(r => r[0] === 1);
   return {rows, st, one, from:Math.min(...rows.map(r => r[1])),
           sq:Math.max(0, ...rows.map(r => r[2] || 0))};
+}
+function pillIcon(){
+  const c = document.createElement('canvas'); c.width = 48; c.height = 40;
+  const g = c.getContext('2d'), r = 14, w = 48, h = 40;
+  g.beginPath(); g.moveTo(r, 1); g.lineTo(w - r, 1); g.arcTo(w - 1, 1, w - 1, r, r); g.lineTo(w - 1, h - r); g.arcTo(w - 1, h - 1, w - r, h - 1, r);
+  g.lineTo(r, h - 1); g.arcTo(1, h - 1, 1, h - r, r); g.lineTo(1, r); g.arcTo(1, 1, r, 1, r); g.closePath();
+  g.fillStyle = '#ffffff'; g.fill(); g.lineWidth = 2; g.strokeStyle = 'rgba(22,32,43,0.22)'; g.stroke();
+  return c;
 }
 function rentFC(){
   if (!RENT || VIEW !== 'rent') return {type:'FeatureCollection', features:[]};
@@ -1457,7 +1522,7 @@ function rentFC(){
     if (!m) continue;
     f.push({type:'Feature', geometry:{type:'Point', coordinates:[d.x, d.y]},
             properties:{i:d.i, n:m.rows.length, from:m.from, sel:d === RSEL ? 1 : 0,
-                        label:gbp(m.from) + (m.rows.length > 1 ? ' · ' + m.rows.length + ' 套' : '')}});
+                        label:gbp(m.from) + (m.rows.length > 1 ? ' 起 · ' + m.rows.length + ' 套' : '')}});
   }
   return {type:'FeatureCollection', features:f};
 }
@@ -1471,15 +1536,17 @@ function drawRentList(){
   const nSt = keep.reduce((a, d) => a + d._m.st.length, 0), nOne = keep.reduce((a, d) => a + d._m.one.length, 0);
   $('#count').textContent = RENT ? `${keep.length} 个楼盘 · ${nSt + nOne} 套在租（Studio ${nSt} · 1 房 ${nOne}）· Rightmove ${RENT.checked}`
                                  : '没有租房数据（data/rentals.json）';
+  const rng = rows => { const r = rows.map(x => x[1]); return gbp(Math.min(...r)) + (r.length > 1 && Math.max(...r) > Math.min(...r) ? '–' + gbp(Math.max(...r)).slice(1) : ''); };
   $('#list').innerHTML = sorted.slice(0, 200).map(d => {
     const m = d._m;
-    const part = (lab, rows) => rows.length ? `<span><b>${lab} ${rows.length}</b> · ${gbp(Math.min(...rows.map(r => r[1])))}${rows.length > 1 ? '–' + gbp(Math.max(...rows.map(r => r[1]))).slice(1) : ''}${span(rows.map(r => r[2]).filter(Boolean)) ? ' · ' + span(rows.map(r => r[2]).filter(Boolean)) + ' sq ft' : ''}</span>` : '';
-    return `<button class="item" data-k="r" data-n="${d.i}" aria-current="${d === RSEL}">
+    const part = (cls, lab, rows) => rows.length ? `<span class="rc"><i class="dot ${cls}"></i>${lab} <b>${rows.length}</b> · ${rng(rows)}</span>` : '';
+    const sq = span(m.rows.map(r => r[2]).filter(Boolean));
+    return `<button class="item ritem" data-k="r" data-n="${d.i}" aria-current="${d === RSEL}">
       <span class="nm">${d.n}</span>
-      <span class="sc">${gbp(m.from)}</span>
-      <span class="meta"><span class="pill z">Z${d.z}</span><span>${RENT_TYPE[d.t]}</span>
-        ${part('Studio', m.st)}${part('1 房', m.one)}
-        <span>${d.st} ${d.sm}m</span>${d.gp != null ? `<span>GP ${d.gp}′</span>` : ''}${d.b ? `<span>${d.b} 建成</span>` : ''}</span>
+      <span class="sc">${gbp(m.from)}<small>起</small></span>
+      <span class="meta">${part('st', 'Studio', m.st)}${part('one', '1 房', m.one)}</span>
+      <span class="meta"><span class="ttag ${d.t}">${RENT_TAG[d.t]}</span><span class="pill z">Z${d.z}</span>
+        <span>${d.st} ${d.sm}m${d.gp != null ? ' · GP ' + d.gp + '′' : ''}</span>${d.b ? `<span>${d.b} 建成</span>` : ''}${sq ? `<span>${sq} ft²</span>` : ''}</span>
     </button>`;
   }).join('') || empty();
   bindList();
@@ -1499,6 +1566,13 @@ function selectRent(d){
   const all = d.L, aSt = all.filter(r => r[0] === 0), aOne = all.filter(r => r[0] === 1);
   const sum = (rows) => rows.length ? `<b>${rows.length} 套</b> · ${gbp(Math.min(...rows.map(r => r[1])))}${rows.length > 1 ? ' – ' + gbp(Math.max(...rows.map(r => r[1]))) : ''}${span(rows.map(r => r[2]).filter(Boolean)) ? `<span class="na"> · ${span(rows.map(r => r[2]).filter(Boolean))} sq ft${rows.some(r => !r[2]) ? '（' + rows.filter(r => !r[2]).length + ' 套没写面积）' : ''}</span>` : '<span class="na"> · 没写面积</span>'}` : '<span class="na">—</span>';
   const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const tile = (cls, lab, rows) => {
+    if (!rows.length) return `<div class="rtile off"><div class="k"><i class="dot ${cls}"></i>${lab}</div><div class="v">—</div><div class="s">没有符合条件的</div></div>`;
+    const r = rows.map(x => x[1]), q = rows.map(x => x[2]).filter(Boolean);
+    return `<div class="rtile"><div class="k"><i class="dot ${cls}"></i>${lab} · ${rows.length} 套</div>
+      <div class="v">${gbp(Math.min(...r))}${Math.max(...r) > Math.min(...r) ? '–' + gbp(Math.max(...r)).slice(1) : ''}</div>
+      <div class="s">${q.length ? span(q) + ' ft²' : '没写面积'}${q.length && q.length < rows.length ? ' · ' + (rows.length - q.length) + ' 套没写' : ''}</div></div>`;
+  };
   el.innerHTML = `<button class="close" aria-label="关闭">&times;</button>
     <h2>${esc(d.n)}</h2>
     <div class="where">${RENT_TYPE[d.t]} · ${d.st} 步行 ${d.sm} 米 · Zone ${d.z}${d.gp != null ? ` · 8:40 到 Green Park 约 ${d.gp} 分钟` : ''}</div>
@@ -1511,7 +1585,7 @@ function selectRent(d){
       <dt>套数</dt><dd>${d.u ?? '<span class="na">—</span>'}</dd>
     </dl>
     <div class="sect">符合筛选的在租房源 · ${gbp(rstate.lo)}–${gbp(rstate.hi)}</div>
-    <dl class="kv"><dt>Studio</dt><dd>${sum(m.st)}</dd><dt>1 房</dt><dd>${sum(m.one)}</dd></dl>
+    <div class="rtiles">${tile('st', 'Studio', m.st)}${tile('one', '1 房', m.one)}</div>
     ${m.rows.length ? `<table class="rl"><thead><tr><th>户型</th><th class="n">月租</th><th class="n">sq ft</th><th>挂牌</th></tr></thead><tbody>
       ${m.rows.map(([b, r, q, u, a, ag]) => `<tr><td>${b ? '1 房' : 'Studio'}</td><td class="n">${gbp(r)}</td><td class="n">${q || '<span class="na">—</span>'}</td>
         <td><a href="${u}" target="_blank" rel="noopener">${esc(a).slice(0, 46)}</a>${ag ? `<br><span class="na">${esc(ag).slice(0, 40)}</span>` : ''}</td></tr>`).join('')}
@@ -1552,13 +1626,13 @@ function setView(v){
 }
 function wireRent(){
   const pressed = (box, on) => { for (const b of box.children) b.setAttribute('aria-pressed', on(b)); };
-  $('#rKey').innerHTML = [['< £1,500', 0], ['£1,500–1,649', 1], ['£1,650–1,799', 2], ['£1,800+', 3]]
-    .map(([t, i]) => `<span><i style="background:${RENT_COL[i]}"></i>${t}</span>`).join('');
+  $('#rKey').innerHTML = [['< 1,500', 0], ['1,500+', 1], ['1,650+', 2], ['1,800+', 3]]
+    .map(([t, i]) => `<span style="background:${RENT_COL[i]}">£${t}</span>`).join('');
   $('#rNote').textContent = RENT ? `${RENT.devs.length} 个楼盘有 studio 或一居室在租（Rightmove ${RENT.checked}）。楼盘 = 2016 年起首批新房成交的项目 + BTR 整栋出租。`
                                  : '还没有生成租房数据：运行 python3 scripts/build_rentals.py。';
   const sync = () => {
     rstate.lo = +$('#rlo').value; rstate.hi = +$('#rhi').value; rstate.tmax = +$('#rtmax').value;
-    rstate.unk = $('#rUnk').checked;
+    rstate.unk = $('#rUnk').checked; rstate.yunk = $('#rYunk').checked;
     rstate.types = new Set([['btr', 'rtBtr'], ['sale', 'rtSale'], ['ha', 'rtHa']].filter(([, id]) => $('#' + id).checked).map(([k]) => k));
     $('#rPriceV').textContent = gbp(rstate.lo) + ' – ' + gbp(rstate.hi);
     $('#rFill').style.left = (rstate.lo - 900) / 17 + '%';
@@ -1568,7 +1642,11 @@ function wireRent(){
   };
   $('#rlo').addEventListener('input', () => { if (+$('#rlo').value > +$('#rhi').value) $('#rhi').value = $('#rlo').value; sync(); });
   $('#rhi').addEventListener('input', () => { if (+$('#rhi').value < +$('#rlo').value) $('#rlo').value = $('#rhi').value; sync(); });
-  for (const id of ['rtmax', 'rUnk', 'rtBtr', 'rtSale', 'rtHa']) $('#' + id).addEventListener('input', sync);
+  for (const id of ['rtmax', 'rUnk', 'rYunk', 'rtBtr', 'rtSale', 'rtHa']) $('#' + id).addEventListener('input', sync);
+  $('#rYear').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    rstate.year = +b.dataset.n; pressed($('#rYear'), x => +x.dataset.n === rstate.year); draw();
+  };
   $('#rBeds').onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     const k = +b.dataset.b;
@@ -2627,10 +2705,20 @@ async function boot(){
              'circle-color':['step', ['get', 'from'], RENT_COL[0], 1500, RENT_COL[1], 1650, RENT_COL[2], 1800, RENT_COL[3]],
              'circle-stroke-color':['case', ['==', ['get', 'sel'], 1], '#16202b', '#ffffff'],
              'circle-stroke-width':['case', ['==', ['get', 'sel'], 1], 2.6, 1.4], 'circle-opacity':0.95}});
+    // the price label is a white pill with dark text: fixed colours, readable on the light basemap in either theme
+    MAP.addImage('rent-pill', imgData(pillIcon()), {pixelRatio:2, stretchX:[[14, 34]], stretchY:[[14, 26]], content:[10, 6, 38, 34]});
     MAP.addLayer({id:'rent-label', type:'symbol', source:'rent', minzoom:12, layout:{visibility:'none',
       'text-field':['get', 'label'], 'text-font':['NotoSansMedium'], 'text-size':11, 'text-anchor':'left',
-      'text-offset':[1.1, 0], 'text-optional':true},
-      paint:{'text-color':'#16202b', 'text-halo-color':'#ffffff', 'text-halo-width':1.6}});
+      'text-offset':[1.6, 0], 'icon-image':'rent-pill', 'icon-text-fit':'both', 'icon-text-fit-padding':[2, 6, 2, 6]},
+      paint:{'text-color':'#16202b'}});
+    const rpop = new maplibregl.Popup({closeButton:false, closeOnClick:false, offset:10});
+    MAP.on('mousemove', 'rent-dot', e => {
+      const d = RENT.devs[e.features[0].properties.i], m = d._m; if (!m) return;
+      rpop.setLngLat([d.x, d.y]).setHTML(`<b>${d.n.replace(/</g, '&lt;')}</b><br><span class="na">${RENT_TYPE[d.t]}${d.b ? ' · ' + d.b + ' 建成' : ''}</span><br>`
+        + (m.st.length ? `Studio ${m.st.length} 套 · 从 ${gbp(Math.min(...m.st.map(r => r[1])))}<br>` : '')
+        + (m.one.length ? `1 房 ${m.one.length} 套 · 从 ${gbp(Math.min(...m.one.map(r => r[1])))}` : '')).addTo(MAP);
+    });
+    MAP.on('mouseleave', 'rent-dot', () => rpop.remove());
     MAP.on('click', 'rent-dot', e => selectRent(RENT.devs[e.features[0].properties.i]));
     MAP.on('mouseenter', 'rent-dot', () => MAP.getCanvas().style.cursor = 'pointer');
     MAP.on('mouseleave', 'rent-dot', () => MAP.getCanvas().style.cursor = '');
