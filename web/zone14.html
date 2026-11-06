@@ -116,6 +116,19 @@ label.chk input{accent-color:var(--signal)}
   background:var(--panel);border:2px solid var(--signal);cursor:pointer}
 .item .dv{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
 #railBlock.off,#homeBlock.off{opacity:.4;pointer-events:none}
+/* Buy and rent are two views of the same map: each hides the other's controls. */
+#viewBar{flex:0 0 auto;padding:9px 14px;border-bottom:1px solid var(--rule)}
+#viewBar .seg button{flex:1;padding:6px 0;font-size:13px;font-weight:600}
+.rentonly{display:none!important}
+#app.rent .rentonly{display:flex!important}
+#app.rent .buyonly{display:none!important}
+#rentBlock .seg button{padding:3px 8px;font-size:11.5px}
+.rkey{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:11px;color:var(--ink-2)}
+.rkey i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px;border:1px solid #fff}
+table.rl{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums;margin:4px 0 8px}
+table.rl th{font-weight:600;text-align:left;color:var(--muted);font-size:10.5px;padding:3px 4px;border-bottom:1px solid var(--rule)}
+table.rl td{padding:4px;border-bottom:1px solid var(--rule);vertical-align:top}
+table.rl td.n{text-align:right;white-space:nowrap}
 #homeSrc{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
 #homeSrc label{display:flex;align-items:center;gap:6px;font-size:11.5px;cursor:pointer;min-width:0}
 #homeSrc input{accent-color:var(--signal);flex:0 0 auto;margin:0}
@@ -267,7 +280,52 @@ details.fold .note{margin-top:4px;font-size:11px;line-height:1.5;color:var(--mut
   </header>
 
   <div id="rail">
+    <div id="viewBar">
+      <div class="seg" id="view" role="group" aria-label="买房还是租房">
+        <button data-v="buy" type="button" aria-pressed="true">买房</button>
+        <button data-v="rent" type="button" aria-pressed="false">租房</button>
+      </div>
+    </div>
     <div id="controls">
+    <div class="block rentonly" id="rentBlock">
+      <div class="lbl">租房 · 2016 年后建成的楼盘</div>
+      <div class="row"><span class="lbl">户型</span></div>
+      <div class="seg" id="rBeds" role="group" aria-label="户型">
+        <button data-b="0" type="button" aria-pressed="true">Studio</button>
+        <button data-b="1" type="button" aria-pressed="true">1 房</button>
+      </div>
+      <div class="row"><span class="lbl">月租</span><span class="v" id="rPriceV">—</span></div>
+      <div class="dual">
+        <div class="rail"><i id="rFill"></i></div>
+        <input type="range" id="rlo" min="900" max="2600" step="25" value="1400" aria-label="最低月租">
+        <input type="range" id="rhi" min="900" max="2600" step="25" value="2000" aria-label="最高月租">
+      </div>
+      <div class="row"><span class="lbl">面积至少</span><span class="v" style="font-size:10.5px">挂牌写的面积</span></div>
+      <div class="seg" id="rSq" role="group" aria-label="最小面积">
+        <button data-n="0" type="button" aria-pressed="false">不限</button>
+        <button data-n="300" type="button" aria-pressed="true">300 sq ft</button>
+        <button data-n="350" type="button" aria-pressed="false">350</button>
+        <button data-n="400" type="button" aria-pressed="false">400</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="rUnk" checked> 含没写面积的挂牌</label>
+      <div class="row"><span class="lbl">楼盘类型</span></div>
+      <label class="chk" title="整栋只租不卖，运营方直接出租"><input type="checkbox" id="rtBtr" checked> BTR 整栋出租</label>
+      <label class="chk" title="卖给个人的新楼盘，业主或中介出租"><input type="checkbox" id="rtSale" checked> 新楼盘 · 业主出租</label>
+      <label class="chk"><input type="checkbox" id="rtHa" checked> 住房协会楼盘</label>
+      <div class="row"><span class="lbl">通勤 · 8:40 到 Green Park</span><span class="v" id="rTimeV">—</span></div>
+      <input type="range" id="rtmax" min="15" max="75" step="1" value="75" aria-label="通勤时间上限（分钟）">
+      <div class="seg" id="rZones" role="group" aria-label="Zone">
+        <button data-z="1" aria-pressed="true">Zone 1</button>
+        <button data-z="2" aria-pressed="true">2</button>
+        <button data-z="3" aria-pressed="true">3</button>
+        <button data-z="4" aria-pressed="true">4</button>
+        <button data-z="5" aria-pressed="true">5</button>
+        <button data-z="6" aria-pressed="true">6</button>
+      </div>
+      <div class="lbl" style="margin-top:4px">圆点 = 楼盘，颜色 = 符合条件的最低月租，大小 = 房源数</div>
+      <div class="rkey" id="rKey"></div>
+      <div class="note" id="rNote" style="font-size:11px;color:var(--muted);line-height:1.55"></div>
+    </div>
     <div class="block">
       <div class="lbl">地图着色</div>
       <div class="seg" id="cmode" role="group" aria-label="着色方式">
@@ -375,7 +433,7 @@ details.fold .note{margin-top:4px;font-size:11px;line-height:1.5;color:var(--mut
       <label class="chk"><input type="checkbox" id="lySch"> 中小学（颜色 = Ofsted + 成绩）</label>
     </div>
 
-    <div class="block" id="keyBlock">
+    <div class="block buyonly" id="keyBlock">
       <div class="lbl">图标说明</div>
       <div class="note" id="iconKey"></div>
       <div class="lbl" style="margin-top:10px">二手新楼项目 · 外圈颜色</div>
@@ -389,7 +447,7 @@ details.fold .note{margin-top:4px;font-size:11px;line-height:1.5;color:var(--mut
       <div class="note" id="lineNote" style="margin-top:6px"></div>
     </div>
 
-    <div class="block" id="devBlock">
+    <div class="block buyonly" id="devBlock">
       <div class="lbl">二手新楼 · 按开发商筛选</div>
       <div class="seg"><button id="devAll" type="button">全选</button><button id="devNone" type="button">全不选</button><button id="devKnown" type="button">只留查到的</button></div>
       <div id="devList" style="max-height:190px;overflow:auto;margin-top:6px"></div>
@@ -403,14 +461,14 @@ details.fold .note{margin-top:4px;font-size:11px;line-height:1.5;color:var(--mut
       <div class="seg"><button id="railAll" type="button">全选</button><button id="railNone" type="button">全不选</button></div>
     </div>
 
-    <div class="block" id="homeBlock">
+    <div class="block buyonly" id="homeBlock">
       <div class="lbl">楼盘与房源</div>
       <div id="homeSrc"></div>
       <label class="chk"><input type="checkbox" id="homeSoon" checked> 显示即将开售</label>
       <div class="seg"><button id="homeAll" type="button">全选</button><button id="homeNone" type="button">全不选</button></div>
     </div>
 
-    <div class="block" id="filterBlock">
+    <div class="block buyonly" id="filterBlock">
       <div class="lbl" style="display:flex;justify-content:space-between;align-items:center">快速筛选
         <button id="fReset" class="lnk" type="button">重置</button></div>
       <div class="seg" id="presets">
@@ -485,7 +543,7 @@ details.fold .note{margin-top:4px;font-size:11px;line-height:1.5;color:var(--mut
       <label class="chk" title="监狱 500 米、垃圾场/污水厂 400 米、发电厂 500 米、高速 120 米、高架铁路 60 米、跑道 1.8 公里内"><input type="checkbox" id="noNu"> 排除有负面邻居的（监狱、垃圾场、高速…）</label>
     </div>
 
-    <div class="block">
+    <div class="block buyonly">
       <div class="lbl">评分口径</div>
       <div class="seg" id="phase" role="group" aria-label="评分口径">
         <button data-ph="live" type="button" aria-pressed="true" title="通勤只看到 Green Park（上班地点）">自住期 2027–32</button>
@@ -502,7 +560,7 @@ details.fold .note{margin-top:4px;font-size:11px;line-height:1.5;color:var(--mut
 
     </div><!-- /#controls -->
 
-    <div class="block" style="border-bottom:0;padding-bottom:6px">
+    <div class="block buyonly" style="border-bottom:0;padding-bottom:6px">
       <div class="seg" id="mode" role="group" aria-label="列表内容">
         <button data-k="station" aria-pressed="true">车站排名</button>
         <button data-k="scheme" aria-pressed="false">二手新楼</button>
@@ -518,6 +576,12 @@ details.fold .note{margin-top:4px;font-size:11px;line-height:1.5;color:var(--mut
       <button data-s="units" type="button" aria-pressed="false">规模大</button>
       <button data-s="price" type="button" aria-pressed="false">价格低</button>
       <button data-s="loss" type="button" aria-pressed="false">亏本少</button>
+    </div>
+    <div class="seg" id="rentSort" hidden style="padding:0 14px 6px">
+      <button data-s="rent" type="button" aria-pressed="true">租金低</button>
+      <button data-s="time" type="button" aria-pressed="false">通勤短</button>
+      <button data-s="n" type="button" aria-pressed="false">房源多</button>
+      <button data-s="sq" type="button" aria-pressed="false">面积大</button>
     </div>
     <div class="seg" id="homeSort" hidden style="padding:0 14px 6px">
       <button data-s="price" type="button" aria-pressed="true">价格低</button>
@@ -583,6 +647,9 @@ const pct = v => Math.round(v*100);
 
 let MAP, S = [], AM = {}, SHORT = null, BREAKS = {}, SEL = null, metric = 'br', ready = false;
 let GP_RANK = () => null, LGROUPS = [], SC = [], PJ = {}, LSOA = null, CMODE = 'single', DEVSEL = null, mode = 'station', RAIL_ON = null, DEV = null, SRC_ON = null;
+// Rent view: developments built since 2016 with studio / one-bed listings to let (data/rentals.json).
+let VIEW = 'buy', RENT = null, RSEL = null, rentSort = 'rent';
+const rstate = {beds:new Set([0, 1]), lo:1400, hi:2000, sq:300, unk:true, types:new Set(['btr', 'sale', 'ha']), tmax:75, zones:new Set([1,2,3,4,5,6])};
 
 /* ---------- National Rail operators ---------- */
 // A track carrying four companies is four features, one per company, so a
@@ -1364,6 +1431,170 @@ function shopFC(kinds){
 }
 
 /* ---------- render ---------- */
+/* ---------- rent view ---------- */
+const RENT_COL = ['#2f7d4f', '#8bb04a', '#d89a2b', '#c2402a'];
+const RENT_TYPE = {btr:'BTR 整栋出租', sale:'新楼盘 · 业主出租', ha:'住房协会楼盘'};
+const gbp = v => '£' + Math.round(v).toLocaleString();
+const span = v => !v.length ? null : Math.min(...v) === Math.max(...v) ? String(Math.min(...v)) : Math.min(...v) + '–' + Math.max(...v);
+// The listings of one development that pass the rent filter, or null when none do
+// or the development itself is filtered out (type, zone, commute).
+function rentMatch(d){
+  if (!rstate.types.has(d.t)) return null;
+  if (d.zs.length && !d.zs.some(z => rstate.zones.has(z))) return null;
+  if (rstate.tmax < 75 && d.gp != null && d.gp > rstate.tmax) return null;
+  const rows = d.L.filter(([b, r, q]) => rstate.beds.has(b) && r >= rstate.lo && r <= rstate.hi
+    && (q == null ? rstate.unk : q >= rstate.sq));
+  if (!rows.length) return null;
+  const st = rows.filter(r => r[0] === 0), one = rows.filter(r => r[0] === 1);
+  return {rows, st, one, from:Math.min(...rows.map(r => r[1])),
+          sq:Math.max(0, ...rows.map(r => r[2] || 0))};
+}
+function rentFC(){
+  if (!RENT || VIEW !== 'rent') return {type:'FeatureCollection', features:[]};
+  const f = [];
+  for (const d of RENT.devs){
+    const m = d._m = rentMatch(d);
+    if (!m) continue;
+    f.push({type:'Feature', geometry:{type:'Point', coordinates:[d.x, d.y]},
+            properties:{i:d.i, n:m.rows.length, from:m.from, sel:d === RSEL ? 1 : 0,
+                        label:gbp(m.from) + (m.rows.length > 1 ? ' · ' + m.rows.length + ' 套' : '')}});
+  }
+  return {type:'FeatureCollection', features:f};
+}
+function drawRentList(){
+  const keep = RENT ? RENT.devs.filter(d => d._m) : [];
+  const key = {rent:(a, b) => a._m.from - b._m.from,
+               time:(a, b) => (a.gp ?? 999) - (b.gp ?? 999) || a._m.from - b._m.from,
+               n:(a, b) => b._m.rows.length - a._m.rows.length,
+               sq:(a, b) => b._m.sq - a._m.sq}[rentSort];
+  const sorted = keep.slice().sort(key);
+  const nSt = keep.reduce((a, d) => a + d._m.st.length, 0), nOne = keep.reduce((a, d) => a + d._m.one.length, 0);
+  $('#count').textContent = RENT ? `${keep.length} 个楼盘 · ${nSt + nOne} 套在租（Studio ${nSt} · 1 房 ${nOne}）· Rightmove ${RENT.checked}`
+                                 : '没有租房数据（data/rentals.json）';
+  $('#list').innerHTML = sorted.slice(0, 200).map(d => {
+    const m = d._m;
+    const part = (lab, rows) => rows.length ? `<span><b>${lab} ${rows.length}</b> · ${gbp(Math.min(...rows.map(r => r[1])))}${rows.length > 1 ? '–' + gbp(Math.max(...rows.map(r => r[1]))).slice(1) : ''}${span(rows.map(r => r[2]).filter(Boolean)) ? ' · ' + span(rows.map(r => r[2]).filter(Boolean)) + ' sq ft' : ''}</span>` : '';
+    return `<button class="item" data-k="r" data-n="${d.i}" aria-current="${d === RSEL}">
+      <span class="nm">${d.n}</span>
+      <span class="sc">${gbp(m.from)}</span>
+      <span class="meta"><span class="pill z">Z${d.z}</span><span>${RENT_TYPE[d.t]}</span>
+        ${part('Studio', m.st)}${part('1 房', m.one)}
+        <span>${d.st} ${d.sm}m</span>${d.gp != null ? `<span>GP ${d.gp}′</span>` : ''}${d.b ? `<span>${d.b} 建成</span>` : ''}</span>
+    </button>`;
+  }).join('') || empty();
+  bindList();
+}
+function selectRent(d){
+  if (!d) return;
+  RSEL = d; SEL = null;
+  MAP.easeTo({center:[d.x, d.y], zoom:Math.max(MAP.getZoom(), 15), duration:600});
+  MAP.getSource('ring').setData(ringFC({x:d.x, y:d.y}));
+  MAP.getSource('amen').setData(amenFC({x:d.x, y:d.y}));
+  const el = $('#detail');
+  el.hidden = false;
+  $('#app').classList.add('with-detail');
+  requestAnimationFrame(() => MAP.resize());
+  el.scrollTop = 0;
+  const m = rentMatch(d) || {rows:[], st:[], one:[]};
+  const all = d.L, aSt = all.filter(r => r[0] === 0), aOne = all.filter(r => r[0] === 1);
+  const sum = (rows) => rows.length ? `<b>${rows.length} 套</b> · ${gbp(Math.min(...rows.map(r => r[1])))}${rows.length > 1 ? ' – ' + gbp(Math.max(...rows.map(r => r[1]))) : ''}${span(rows.map(r => r[2]).filter(Boolean)) ? `<span class="na"> · ${span(rows.map(r => r[2]).filter(Boolean))} sq ft${rows.some(r => !r[2]) ? '（' + rows.filter(r => !r[2]).length + ' 套没写面积）' : ''}</span>` : '<span class="na"> · 没写面积</span>'}` : '<span class="na">—</span>';
+  const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  el.innerHTML = `<button class="close" aria-label="关闭">&times;</button>
+    <h2>${esc(d.n)}</h2>
+    <div class="where">${RENT_TYPE[d.t]} · ${d.st} 步行 ${d.sm} 米 · Zone ${d.z}${d.gp != null ? ` · 8:40 到 Green Park 约 ${d.gp} 分钟` : ''}</div>
+    <div class="sect">到达 · 工作日 8:40</div>${commuteKv(d.gp, d.cw, d.ls, (S.find(q => q.n === d.st) || {}).gp, d.gp != null ? '先步行到最近的车站（总时间已含），再乘车' : '')}
+    <div class="sect">楼盘</div>
+    <dl class="kv">
+      <dt>类型</dt><dd>${RENT_TYPE[d.t]}${d.s === 'building' ? '<span class="na"> · 部分楼栋还在建</span>' : ''}</dd>
+      ${d.o ? `<dt>开发商 / 运营方</dt><dd>${esc(d.o)}</dd>` : ''}
+      <dt>建成</dt><dd>${d.b || '<span class="na">—</span>'}${d.t === 'btr' ? '' : '<span class="na"> 首批新房成交年份</span>'}</dd>
+      <dt>套数</dt><dd>${d.u ?? '<span class="na">—</span>'}</dd>
+    </dl>
+    <div class="sect">符合筛选的在租房源 · ${gbp(rstate.lo)}–${gbp(rstate.hi)}</div>
+    <dl class="kv"><dt>Studio</dt><dd>${sum(m.st)}</dd><dt>1 房</dt><dd>${sum(m.one)}</dd></dl>
+    ${m.rows.length ? `<table class="rl"><thead><tr><th>户型</th><th class="n">月租</th><th class="n">sq ft</th><th>挂牌</th></tr></thead><tbody>
+      ${m.rows.map(([b, r, q, u, a, ag]) => `<tr><td>${b ? '1 房' : 'Studio'}</td><td class="n">${gbp(r)}</td><td class="n">${q || '<span class="na">—</span>'}</td>
+        <td><a href="${u}" target="_blank" rel="noopener">${esc(a).slice(0, 46)}</a>${ag ? `<br><span class="na">${esc(ag).slice(0, 40)}</span>` : ''}</td></tr>`).join('')}
+    </tbody></table>` : '<p class="caveat">这个楼盘目前没有符合筛选的房源。</p>'}
+    <div class="sect">这个楼盘的全部挂牌（不受筛选）</div>
+    <dl class="kv"><dt>Studio</dt><dd>${sum(aSt)}</dd><dt>1 房</dt><dd>${sum(aOne)}</dd></dl>
+    <p class="caveat">Rightmove ${RENT.checked} 的挂牌快照，之后可能已经租出。房源按坐标和楼名归到楼盘，少数可能是隔壁的楼，点开挂牌核对。
+      面积以挂牌写的为准，很多挂牌没写。BTR 一般没有中介费、可以直接找运营方；业主出租的同楼盘价格差别更大。</p>`;
+  el.querySelector('.close').onclick = () => {
+    el.hidden = true; RSEL = null;
+    $('#app').classList.remove('with-detail');
+    MAP.getSource('ring').setData(ringFC(null));
+    MAP.getSource('amen').setData(amenFC(null));
+    requestAnimationFrame(() => MAP.resize());
+    draw();
+  };
+  draw();
+}
+function setView(v){
+  VIEW = v === 'rent' ? 'rent' : 'buy';
+  $('#app').classList.toggle('rent', VIEW === 'rent');
+  for (const b of $('#view').children) b.setAttribute('aria-pressed', b.dataset.v === VIEW);
+  $('header h1').textContent = VIEW === 'rent' ? '伦敦租房地图' : '伦敦买房地图';
+  try { localStorage.setItem('zone14.view', VIEW); } catch (e) {}
+  const d = $('#detail');
+  if (!d.hidden){ d.hidden = true; $('#app').classList.remove('with-detail'); requestAnimationFrame(() => MAP.resize()); }
+  RSEL = null; SEL = null;
+  MAP.getSource('ring').setData(ringFC(null));
+  MAP.getSource('amen').setData(amenFC(null));
+  const rent = VIEW === 'rent';
+  for (const id of ['scheme-ring', 'scheme-dot', 'listing-dot', 'listing-count'])
+    MAP.setLayoutProperty(id, 'visibility', rent ? 'none' : 'visible');
+  for (const id of ['dev-icon', 'dev-label'])
+    MAP.setLayoutProperty(id, 'visibility', !rent && state.layers.home ? 'visible' : 'none');
+  for (const id of ['rent-dot', 'rent-label'])
+    MAP.setLayoutProperty(id, 'visibility', rent ? 'visible' : 'none');
+  draw();
+}
+function wireRent(){
+  const pressed = (box, on) => { for (const b of box.children) b.setAttribute('aria-pressed', on(b)); };
+  $('#rKey').innerHTML = [['< £1,500', 0], ['£1,500–1,649', 1], ['£1,650–1,799', 2], ['£1,800+', 3]]
+    .map(([t, i]) => `<span><i style="background:${RENT_COL[i]}"></i>${t}</span>`).join('');
+  $('#rNote').textContent = RENT ? `${RENT.devs.length} 个楼盘有 studio 或一居室在租（Rightmove ${RENT.checked}）。楼盘 = 2016 年起首批新房成交的项目 + BTR 整栋出租。`
+                                 : '还没有生成租房数据：运行 python3 scripts/build_rentals.py。';
+  const sync = () => {
+    rstate.lo = +$('#rlo').value; rstate.hi = +$('#rhi').value; rstate.tmax = +$('#rtmax').value;
+    rstate.unk = $('#rUnk').checked;
+    rstate.types = new Set([['btr', 'rtBtr'], ['sale', 'rtSale'], ['ha', 'rtHa']].filter(([, id]) => $('#' + id).checked).map(([k]) => k));
+    $('#rPriceV').textContent = gbp(rstate.lo) + ' – ' + gbp(rstate.hi);
+    $('#rFill').style.left = (rstate.lo - 900) / 17 + '%';
+    $('#rFill').style.right = (2600 - rstate.hi) / 17 + '%';
+    $('#rTimeV').textContent = rstate.tmax >= 75 ? '不限' : '≤ ' + rstate.tmax + ' 分钟';
+    if (VIEW === 'rent') draw();
+  };
+  $('#rlo').addEventListener('input', () => { if (+$('#rlo').value > +$('#rhi').value) $('#rhi').value = $('#rlo').value; sync(); });
+  $('#rhi').addEventListener('input', () => { if (+$('#rhi').value < +$('#rlo').value) $('#rlo').value = $('#rhi').value; sync(); });
+  for (const id of ['rtmax', 'rUnk', 'rtBtr', 'rtSale', 'rtHa']) $('#' + id).addEventListener('input', sync);
+  $('#rBeds').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const k = +b.dataset.b;
+    rstate.beds.has(k) ? rstate.beds.delete(k) : rstate.beds.add(k);
+    pressed($('#rBeds'), x => rstate.beds.has(+x.dataset.b)); draw();
+  };
+  $('#rSq').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    rstate.sq = +b.dataset.n; pressed($('#rSq'), x => +x.dataset.n === rstate.sq); draw();
+  };
+  $('#rZones').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const z = +b.dataset.z, on = b.getAttribute('aria-pressed') === 'true';
+    on ? rstate.zones.delete(z) : rstate.zones.add(z);
+    b.setAttribute('aria-pressed', !on); draw();
+  };
+  $('#rentSort').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    rentSort = b.dataset.s; pressed($('#rentSort'), x => x.dataset.s === rentSort); draw();
+  };
+  $('#view').onclick = e => { const b = e.target.closest('button'); if (b) setView(b.dataset.v); };
+  sync();
+  let v = 'buy'; try { v = localStorage.getItem('zone14.view') || 'buy'; } catch (e) {}
+  if (v === 'rent') setView('rent');
+}
+
 function draw(){
   const keepS = S.filter(passes), keepC = SC.filter(passesScheme);
   if (ready){
@@ -1371,7 +1602,10 @@ function draw(){
     MAP.getSource('schemes').setData(schemeFC(srcOn('sch') ? keepC : []));
     MAP.getSource('devs').setData(devFC());
     MAP.getSource('listings').setData(listingFC());
+    MAP.getSource('rent').setData(rentFC());
   }
+  $('#rentSort').hidden = VIEW !== 'rent';
+  if (VIEW === 'rent'){ $('#homeSort').hidden = true; $('#schSort').hidden = true; drawRentList(); return; }
   $('#homeSort').hidden = mode !== 'homes';
   $('#schSort').hidden = mode !== 'scheme';
   if (mode === 'station') drawStations(keepS);
@@ -1483,6 +1717,7 @@ function bindList(){
   for (const el of $('#list').querySelectorAll('.item'))
     el.onclick = () => {
       if (el.dataset.k === 's') return select(S.find(x => x.n === el.dataset.n));
+      if (el.dataset.k === 'r') return selectRent(RENT.devs[+el.dataset.n]);
       if (el.dataset.k === 'h'){
         const o = HOME_ITEMS[+el.dataset.n];
         return o.kind === 'd' ? selectDev(o.d) : selectGroup(o.g);
@@ -1908,7 +2143,7 @@ function wire(){
                               ['rail-path', state.layers.rail], ['rail-casing', state.layers.rail],
                               ['grocer-dot', state.layers.prem], ['grocer-label', state.layers.prem],
                               ['market-dot', state.layers.mkt],
-                              ['dev-icon', state.layers.home], ['dev-label', state.layers.home],
+                              ['dev-icon', state.layers.home && VIEW !== 'rent'], ['dev-label', state.layers.home && VIEW !== 'rent'],
                               ['school-dot', state.layers.sch], ['school-label', state.layers.sch],
                               ['stations-label', state.layers.stn]])
         MAP.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
@@ -2196,7 +2431,7 @@ async function boot(){
   const opt = {cache:'no-cache'};
   const j = p => fetch(p, opt).then(r => r.json());
   note('底图 14.7 MB…');
-  const [buffer, lsoa, bor, stations, amen, breaks, schemes, lines, short, devs, schools, pjs] =
+  const [buffer, lsoa, bor, stations, amen, breaks, schemes, lines, short, devs, schools, pjs, rentals] =
     await Promise.all([
       fetch('data/london.pmtiles.wasm', opt).then(r => r.arrayBuffer()),
       j('data/lsoa.geojson'), j('data/boroughs.geojson'), j('data/stations.json'),
@@ -2206,8 +2441,15 @@ async function boot(){
       j('data/shortlist.json').catch(() => null),
       j('data/devs.json').catch(() => null),
       j('data/schools.json').catch(() => []),
-      j('data/projects.json').catch(() => [])]);
+      j('data/projects.json').catch(() => []),
+      j('data/rentals.json').catch(() => null)]);
   S = stations; AM = amen; BREAKS = breaks; SHORT = short; DEV = devs; SCH = schools;
+  RENT = rentals;
+  if (RENT) RENT.devs.forEach((d, i) => {
+    d.i = i; d.lat = d.y; d.lon = d.x;
+    d.zs = (String(d.z).match(/\d/g) || []).map(Number);
+    d.gp = gpOf(d); d.cw = cwOf(d); d.ls = lsOf(d);
+  });
   LSOA = lsoa;
   SC = schemes; SC.forEach((x, i) => x.i = i);
   PJ = {}; for (const q of pjs) PJ[q.id] = q;
@@ -2378,6 +2620,21 @@ async function boot(){
               'text-anchor':'left', 'text-offset':[1.4, 0], 'text-justify':'left', 'text-optional':true},
       paint:{'text-color':['get','color'], 'text-halo-color':'#ffffff', 'text-halo-width':1.6}});
 
+    // Rent view: one dot per development, coloured by the cheapest listing that passes the rent filter.
+    MAP.addSource('rent', {type:'geojson', data:{type:'FeatureCollection', features:[]}});
+    MAP.addLayer({id:'rent-dot', type:'circle', source:'rent', layout:{visibility:'none'},
+      paint:{'circle-radius':['interpolate', ['linear'], ['zoom'], 9, ['+', 3, ['*', 0.6, ['sqrt', ['get', 'n']]]], 13, ['+', 6, ['*', 1.4, ['sqrt', ['get', 'n']]]], 16, ['+', 9, ['*', 2, ['sqrt', ['get', 'n']]]]],
+             'circle-color':['step', ['get', 'from'], RENT_COL[0], 1500, RENT_COL[1], 1650, RENT_COL[2], 1800, RENT_COL[3]],
+             'circle-stroke-color':['case', ['==', ['get', 'sel'], 1], '#16202b', '#ffffff'],
+             'circle-stroke-width':['case', ['==', ['get', 'sel'], 1], 2.6, 1.4], 'circle-opacity':0.95}});
+    MAP.addLayer({id:'rent-label', type:'symbol', source:'rent', minzoom:12, layout:{visibility:'none',
+      'text-field':['get', 'label'], 'text-font':['NotoSansMedium'], 'text-size':11, 'text-anchor':'left',
+      'text-offset':[1.1, 0], 'text-optional':true},
+      paint:{'text-color':'#16202b', 'text-halo-color':'#ffffff', 'text-halo-width':1.6}});
+    MAP.on('click', 'rent-dot', e => selectRent(RENT.devs[e.features[0].properties.i]));
+    MAP.on('mouseenter', 'rent-dot', () => MAP.getCanvas().style.cursor = 'pointer');
+    MAP.on('mouseleave', 'rent-dot', () => MAP.getCanvas().style.cursor = '');
+
     // Schools, optional: the colour is the school's own 0-1 quality number.
     MAP.addSource('schools', {type:'geojson', data:{type:'FeatureCollection', features:SCH.map((s, i) => ({
       type:'Feature', geometry:{type:'Point', coordinates:[s.x, s.y]},
@@ -2426,7 +2683,7 @@ async function boot(){
     ready = true;
     buildRailOps(lines);
     buildHomeSrc();
-    buildColourUI(); buildDevFilter(); drawLegend(); wire();
+    buildColourUI(); buildDevFilter(); drawLegend(); wire(); wireRent();
     const have = new Set(lines.features.map(f => f.properties.name));
     const want = ['Elizabeth line', 'London Overground', 'DLR', 'Central', 'Victoria'];
     const gone = want.filter(n => !have.has(n));

@@ -1,0 +1,217 @@
+exists,name,operator,station,zone,station_m,gp_min,route,homes,completed,pld_status,decision_date,commenced,pld_ref,borough,hv_rating,hv_reviews,rm_studio,rm_one,coliving,map_project,sources,lat,lon
+yes,2,,South Kensington,1,731,12,District → Victoria,55,31/03/2022,Completed,07/09/2017,31/03/2018,PP/17/00583,Kensington and Chelsea,,,,,False,,PLD,51.4879815,-0.1702676
+yes,"219 Baker, NW1",ila,Baker Street,1,101,13,Jubilee,,,,,,,,5.0,1,,,False,,HomeViews,51.5233353,-0.1583991
+yes,"Courland Grove, SW8","Home Made, London",Stockwell,2,549,13,Victoria,,,,,,,,,,"[1395, 1600]",,False,,Rightmove,51.47173,-0.13053
+yes,Land At 36 St John's Wood Road And 38-44,,St. John's Wood,2,693,14,Jubilee,101,01/04/2023,Completed,27/03/2024,01/04/2023,23/02226/FULL,Westminster,,,,,False,P0297 The Compton,PLD,51.528549,-0.171073
+yes,"The Quarters, 120 Finchley Road, London, NW3 5JB","The Quarters, Swiss Cottage",Finchley Road,2,43,14,Jubilee,,,,,,,,,,"[1890, 1890]",,True,,Rightmove,51.54695,-0.17926
+yes,"Pearl Yard, SE16",Greystar,Bermondsey,2,311,16,Jubilee,,,,,,,,4.82,6,,,False,,HomeViews,51.4951011,-0.062558
+yes,"Guilford Street, WC1N","Home Made, London",Russell Square,1,86,16,Piccadilly,,,,,,,,,,"[1550, 1550]",,False,,Rightmove,51.52288,-0.12308
+yes,"Clapham Park, SW4",Pinnacle Investment,Clapham Common,2,759,18,Northern → Victoria,,,,,,,,0.0,0,,,False,,HomeViews,51.4562426,-0.1318354
+yes,"Elephant Central, SE1",Get Living,Elephant & Castle,1+2,245,20,BL1 → Jubilee,,,,,,,,4.46,149,,,False,P0768 Elephant Central,HomeViews,51.493935,-0.0961681
+yes,"Newfoundland, E14",Vertus,Heron Quays,2,272,20,Jubilee,,,,,,,,4.19,94,,,False,,HomeViews,51.5042495,-0.0250922
+yes,"Uncle Elephant & Castle, SE11",Uncle - Realstar Living,Elephant & Castle,1+2,281,20,BL1 → Jubilee,,,,,,,,3.8,42,,,False,P0359 One The Elephant,HomeViews,51.4925178,-0.1025607
+yes,"The Lark, SW11",Allsop Letting and Management,Battersea Power Station,1,324,20,156 → Victoria,894,31/03/2025,Completed,29/03/2019,03/09/2019,2017/6764,Wandsworth,4.53,100,,,False,,HomeViews+PLD,51.4802734,-0.1374907
+yes,"Site at Palmerston Court, The Pavilion Public House, Flanagan's of Battersea Pub",,Battersea Power Station,1,242,20,156 → Victoria,852,30/10/2024,Completed,25/02/2022,01/06/2021,2021/5545,Wandsworth,,,,,False,,PLD,51.478238,-0.144342
+yes,200,,Hammersmith (H&C Line),2,202,20,Piccadilly,118,01/01/2026,Completed,15/10/2025,15/10/2025,2025/01945/PMA56,London Borough of Hammersmith and Fulham,,,,,False,P0347 Bute Gardens,PLD,51.493264,-0.221479
+yes,"50 Marsh Wall,  63-69 And 68-70 Manilla Street London, E14 9TP",,Heron Quays,2,287,20,Jubilee,69,30/10/2024,Completed,10/01/2020,,PA/19/01855/NC,Tower Hamlets,,,,,True,P0246 South Quay / Marsh Wall (狗岛),PLD,51.500897,-0.022566
+yes,"Willesden Green Garage, St Pauls Avenue, London, NW2 5TG",,Willesden Green,2+3,436,21,Jubilee,76,12/04/2023,Completed,09/08/2021,,20/2257,Brent,,,,,False,,PLD,51.549885,-0.227724
+yes,"Willesden Lane, Willesden, Brent, London","DANDI, London",Willesden Green,2+3,404,21,Jubilee,,,,,,,,,,"[1607, 1835]",,True,,Rightmove,51.54581,-0.21923
+yes,"Uncle New Cross, SE14",Uncle - Realstar Living,New Cross Gate,2,171,22,Windrush → Jubilee,,,,,,,,4.17,27,,,False,P0032 Uncle New Cross,HomeViews,51.4756202,-0.0380651
+yes,"Alma, E1",Native Communities,Whitechapel,2,495,23,Elizabeth line → Northern → Piccadilly,,,,,,,,4.88,28,,,False,,HomeViews,51.5181708,-0.0666158
+yes,225,,Old Street,1,451,24,Northern → Victoria,100,06/03/2024,Completed,05/01/2018,25/01/2021,2016/1814,Hackney,,,,,False,,PLD,51.528897,-0.092443
+yes,"Archway Road, London, N6","Hello Neighbour, London",Highgate,3,158,24,Northern → Victoria,,,,,,,,,,,"[1500, 1540]",False,,Rightmove,51.57789,-0.14807
+yes,"Hamlet Gardens, W6",Uncle - Realstar Living,Stamford Brook,2,340,25,District → Piccadilly,,,,,,,,3.96,3,,,False,,HomeViews,51.4944839,-0.2408475
+yes,"Primrose Hill, NW1",Mason & Fifth,Camden Town,2,139,25,253 → Northern → Victoria,,,,,,,,0.0,0,,,False,,HomeViews,51.5392869,-0.1407317
+yes,"The Gessner Apartments (Fmr Berol House, Berol Yard)",,Tottenham Hale,3,232,25,Victoria,164,16/03/2021,Completed,08/06/2018,01/01/2019,HGY/2017/2044,Haringey,,,,,False,P0325 Hale Village,PLD,51.5901965,-0.0611235
+yes,"1, 3-11 Wellfit Street, 7-9 Hinton Road & Units 1-4 Hardess Street","Home Made, London",Loughborough Junction,2,165,25,P4 → Victoria,320,,Approved,03/07/2026,,24/00073/FUL,Lambeth,,,,"[1760, 1860]",True,P0670 Herne Hill Road,PLD+Rightmove,51.46494,-0.101216
+yes,"Equipment Works, E17",ila,Blackhorse Road,3,186,26,Victoria,,,,,,,,4.38,106,,,False,P0496 Blackhorse Mills,HomeViews,51.5882668,-0.042367
+yes,"Westbourne Park, W9",Mason & Fifth,Royal Oak,2,238,26,Hammersmith & City → Jubilee,,,,,,,,0.0,0,,,False,,HomeViews,51.5189979,-0.192185
+yes,"Gorleston Street, W14",Dolphin Living,Kensington (Olympia),2,385,26,Mildmay → District → Victoria,28,,,,,,,4.9,1,,,False,,HomeViews,51.4943069,-0.2097709
+yes,"Wembley Parade, HA9",Anthology,Wembley Park,4,252,26,Metropolitan → Jubilee,3,,Approved,23/05/2025,,21/2130,Brent,4.28,39,,,False,P0599 Wembley Parade,HomeViews+PLD,51.561535,-0.2767793
+yes,Mitre Yard,"ila, Mitre Yard",Kensal Green,2,827,26,Bakerloo → Jubilee,241,31/08/2024,Completed,26/08/2022,01/03/2021,21/0130/VAROPDC,Hammersmith & Fulham,,,"[1887, 1887]",,False,,PLD+Rightmove,51.527046,-0.235603
+yes,Land to the east of Rutherford Way (Plot NE02 and Phase 1B of the Northern Park),,Wembley Park,4,424,26,Metropolitan → Jubilee,487,01/08/2025,Completed,22/10/2021,01/04/2024,21/2517,Brent,,,,,False,"P0014 Wembley Park Gate, Olympic Way",PLD,51.559432,-0.278278
+yes,"Merevale House, Olympic Way, Wembley, Brent","Vonder, Vonder Wembley",Wembley Park,4,111,26,Metropolitan → Jubilee,,,,,,,,,,"[1695, 1775]","[1895, 1895]",False,,Rightmove,51.5622,-0.27916
+yes,"Bale & Anchor, SE13",Legal & General,Lewisham,2+3,206,27,Southeastern → Jubilee,3,,,,,,,4.28,98,,"[1560, 1560]",False,,HomeViews+Rightmove,51.4669959,-0.0140443
+yes,1A & 3 The Mall,"VervLife, The Apiary",Ealing Broadway,3,67,27,Elizabeth line → Jubilee,81,28/03/2024,Completed,27/08/2021,01/05/2022,210038FUL,Ealing,,,"[1600, 1645]",,True,,PLD+Rightmove,51.514374,-0.301236
+yes,"Beton, HA9","Home Made, London",Wembley Stadium,4,764,27,Metropolitan → Jubilee,,,,,,,,,,"[1800, 1900]",,False,,Rightmove,51.56081,-0.28964
+yes,"Halcyon House, Queens Cross, E16","Settio Property Experience Ltd, London",Royal Victoria,3,167,27,DLR → Jubilee,,,,,,,,,,"[1700, 1700]",,False,P0271 Canning Town 新盘,Rightmove,51.50868,0.02067
+yes,"Quarters Apartments, Kilburn High Road, Camden, London","The Quarters, Kilburn",Kilburn High Road,2,94,27,Bakerloo → Jubilee,,,,,,,,,,"[1450, 1750]",,True,P0345 The Quarters Kilburn,Rightmove,51.5366,-0.19143
+yes,"Fendt Close, London, E16","Hello Neighbour, London",Royal Victoria,3,282,27,DLR → Jubilee,,,,,,,,,,,"[1000, 1000]",False,,Rightmove,51.51082,0.0152
+yes,"Rowan Close, London, W5","Hello Neighbour, London",Ealing Common,3,873,27,Piccadilly,,,,,,,,,,,"[1650, 1650]",False,,Rightmove,51.50365,-0.29536
+yes,"Brixton Junction, Flat 48, Shakespeare Rd, London, SE24","Node Living, Node Brixton",Herne Hill,2+3,688,27,322 → Victoria,,,,,,,,,,,"[1760, 1895]",False,,Rightmove,51.45941,-0.10387
+yes,"St Peters Court, E1",Akelius,Stepney Green,2,331,28,District → Elizabeth line → Jubilee,,,,,,,,2.8,4,,,False,,HomeViews,51.5241705,-0.0496057
+yes,"Millet Place, E16",Grainger,Pontoon Dock,3,110,28,DLR → Jubilee,3,,,,,,,4.41,69,,,False,,HomeViews,51.5019761,0.0336575
+yes,"Britannia Point, SW19",Dstrkt,Colliers Wood,3,85,28,Northern → Victoria,,,,,,,,2.67,4,,,False,,HomeViews,51.4174412,-0.1784952
+yes,"Chatfield Road, London, SW11","urbanbubble, Folk at Florence Dock",Wandsworth Town,2,664,28,South Western Railway → Victoria,,,,,,,,,,"[1854, 1854]",,True,P0356 A2Dominion at Coda,Rightmove,51.4654,-0.18156
+yes,"Haydon Way, Wandsworth, London","DANDI, London",Wandsworth Town,2,595,28,South Western Railway → Victoria,,,,,,,,,,"[1750, 1750]",,True,,Rightmove,51.46029,-0.17962
+yes,"Kingham Close, London, SW18","Hello Neighbour, London",Earlsfield,3,758,28,South Western Railway → Victoria,,,,,,,,,,,"[1600, 1600]",False,,Rightmove,51.44912,-0.18663
+yes,"50-60 Charter Street, E22",Vertus,South Quay,2,391,29,Jubilee,756,,,,,,,3.96,14,,,False,P0152 Dollar Bay,HomeViews,51.5018127,-0.0110834
+yes,"Neptune Wharf, SE8",Neptune Wharf London,South Bermondsey,2,1032,29,225 → Jubilee,139,,,,,,,4.68,26,,,False,,HomeViews,51.4846692,-0.0408536
+yes,"Dressage Court, E2",Essential Living,Bethnal Green,2,167,29,Central → Victoria,104,,,,,,,4.72,206,,,False,,HomeViews,51.5244137,-0.0559915
+yes,"10 George Street, E14",Vertus,South Quay,2,296,29,Jubilee,327,,,,,,,4.58,89,,,False,P0022 Wood Wharf (狗岛),HomeViews,51.5021474,-0.013345
+yes,"Churchwood Gardens, SE23",Loromah Estates,Honor Oak Park,3,683,29,Windrush → Jubilee,71,,,,,,,4.64,4,,,False,,HomeViews,51.4461436,-0.0531826
+yes,The Castle Hotel,"Home Made, London",North Acton,2+3,137,29,Central → Jubilee,462,11/10/2025,Commenced,03/05/2023,12/06/2023,214465OPDFUL,Ealing,,,"[1522, 1600]",,True,,PLD+Rightmove,51.522464,-0.258757
+yes,"Ashbee, Brent Cross Town, NW2","Settio Property Experience Ltd, London",Cricklewood,3,531,29,Thameslink → Jubilee,,,,,,,,,,"[1650, 1650]",,False,,Rightmove,51.55812,-0.22034
+yes,"Sailmakers, E14",Greystar,Westferry,2,284,30,135 → Jubilee,327,,,,,,,4.71,276,,,False,,HomeViews,51.5087566,-0.0307147
+yes,"The Collective Old Oak, NW10",VervLife,Willesden Junction,2+3,601,30,Bakerloo → Jubilee,500,,,,,,,4.17,66,,,True,,HomeViews,51.5286669,-0.2507246
+yes,Former Esso Petrol Filling Station Site,"UNCLE, UNCLE Southall",Southall,4,280,30,Elizabeth line → Jubilee,166,01/09/2020,Completed,28/06/2019,20/08/2018,185938VAR,Ealing,,,,"[1850, 1850]",False,P0260 Healum Avenue,PLD+Rightmove,51.504312,-0.375556
+yes,"The Heights, Lowlands Road, Harrow","DANDI, London",Harrow-on-the-Hill,5,69,30,Metropolitan → Jubilee,,,,,,,,,,"[1301, 1438]",,True,,Rightmove,51.57918,-0.33823
+yes,"Ferme House, Greenhill Way, Harrow","DANDI, London",Harrow-on-the-Hill,5,547,30,Metropolitan → Jubilee,,,,,,,,,,"[1354, 1354]",,True,,Rightmove,51.58368,-0.33399
+yes,"Node Limehouse, E14","Settio Property Experience Ltd, London",Westferry,2,356,30,135 → Jubilee,,,,,,,,,,"[1550, 1550]",,True,P0477 Angela Court,Rightmove,51.51233,-0.02893
+yes,"Bradstowe House, Headstone Road, Harrow","Vonder, Bradstowe House",Harrow-on-the-Hill,5,293,30,Metropolitan → Jubilee,,,,,,,,,,,"[1695, 1765]",False,,Rightmove,51.58069,-0.34072
+yes,"Abbey Road, London, SW19","Hello Neighbour, London",South Wimbledon,3+4,423,30,Northern → Victoria,,,,,,,,,,,"[1700, 1700]",False,P0455 Station Road,Rightmove,51.41494,-0.18593
+yes,"Rainville Road, London, W6","Hello Neighbour, London",Barons Court,2,1098,30,Piccadilly,,,,,,,,,,,"[1800, 1800]",False,,Rightmove,51.48278,-0.22368
+yes,"Rondo, E20",Legal & General,Stratford International,2/3,23,31,Southeastern → Victoria,,,,,,,,4.67,10,,,False,P0308 East Village,HomeViews,51.5452388,-0.0099641
+yes,"Balfron Tower, E14",Way of Life,All Saints,2,408,31,309 → Jubilee,,,,,,,,4.69,71,,,False,,HomeViews,51.5135097,-0.0088348
+yes,"Bonner Road, London, E2","Hello Neighbour, London",Cambridge Heath (London),2,572,31,254 → Central → Victoria,,,,,,,,,,"[1250, 1250]",,False,,Rightmove,51.53133,-0.04908
+yes,"Holm Wimbledon Park, 44 Augustus Road, Wandsworth, London","True North Management, Holm Wimbledon Park",Southfields,3,324,31,District → Victoria,,,,,,,,,,"[1625, 1875]","[1325, 1575]",True,,Rightmove,51.44422,-0.21107
+yes,"The Tanneries, E15",Populo Living,Abbey Road,2/3,370,32,DLR → Jubilee,,,,,,,,4.01,6,,,False,,HomeViews,51.5347109,0.0066553
+yes,Barbara Langstone House,,Woodside Park,4,770,32,Northern → Victoria,91,10/10/2023,Completed,10/10/2023,10/10/2023,23/3537/191,London Borough of Barnet,,,,,False,,PLD,51.613027,-0.177689
+yes,"High Street, London, SE25","Hello Neighbour, London",Norwood Junction,4,186,32,Southern → Jubilee,,,,,,,,,,,"[1350, 1350]",False,,Rightmove,51.39852,-0.07641
+yes,"Eagle Drive, London, NW9","Hello Neighbour, London",Colindale,4,310,32,Northern → Victoria,,,,,,,,,,,"[1450, 1450]",False,,Rightmove,51.59784,-0.24769
+yes,"Montem Road, London, SE23","Hello Neighbour, London",Catford,3,755,32,Southeastern → Jubilee,,,,,,,,,,,"[1540, 1540]",False,,Rightmove,51.44509,-0.03716
+yes,"Plaistow Hub, E13",Populo Living,Plaistow,3,40,33,District → Jubilee,182,,,,,,,3.29,10,,,False,,HomeViews,51.5310233,0.017723
+yes,"333 Kingsland Road, E8",Dolphin Living,Haggerston,2,331,33,Windrush → Elizabeth line → Jubilee,68,,,,,,,0.0,0,,,False,,HomeViews,51.5416659,-0.0761673
+yes,"Hoxton Press, N1",Anthology,Haggerston,2,759,33,Windrush → Elizabeth line → Jubilee,3,,,,,,,4.77,23,,,False,P0536 Hoxton Press,HomeViews,51.5363121,-0.085946
+yes,Former Southall College Site,,Southall,4,227,33,Elizabeth line → Jubilee,118,26/08/2025,Completed,12/05/2021,19/10/2022,203705FUL,Ealing,,,,,False,,PLD,51.507902,-0.379593
+yes,"The Gardens, East Dulwich London SE22","Grainger, South",East Dulwich,2,849,33,Southern → Jubilee,,,,,,,,,,"[1465, 1465]","[1540, 1540]",False,,Rightmove,51.45959,-0.06871
+yes,"Arber House, The Green Quarter, UB1","Settio Property Experience Ltd, London",Southall,4,555,33,Elizabeth line → Jubilee,,,,,,,,,,"[1550, 1550]",,False,P0076 Greenleaf Walk,Rightmove,51.5068,-0.38651
+yes,"Myers Lane, London, SE14","Hello Neighbour, London",South Bermondsey,2,758,33,Southern → Jubilee,,,,,,,,,,,"[1525, 1525]",False,,Rightmove,51.48281,-0.04784
+yes,"Stratford Mill, E15",Anthology,Pudding Mill Lane,2/3,550,34,DLR → Jubilee,3,,,,,,,4.01,3,,,False,,HomeViews,51.5386207,-0.0166238
+yes,"The Forge, E6",Savills,Upton Park,3,377,34,District → Jubilee,192,,,,,,,4.29,35,,,False,,HomeViews,51.5335542,0.0398925
+yes,"Stratford Studios, E15",BTR Operating Ltd.,Pudding Mill Lane,2/3,222,34,DLR → Jubilee,,,,,,,,4.4,2,,,False,,HomeViews,51.5326326,-0.0110009
+yes,"Folk House, Palmerston Road, Harrow","The Palm House, Harrow",Harrow & Wealdstone,5,205,34,West Midlands Trains → Victoria,,,,,,,,,,"[1357, 1574]",,True,,Rightmove,51.59321,-0.33239
+yes,"WEM Tower, Wembley, HA9","Home Made, London",Stonebridge Park,3,154,34,Bakerloo → Jubilee,,,,,,,,,,"[1500, 1750]","[1500, 1750]",False,P0609 WEM Tower,Rightmove,51.5446,-0.27382
+yes,"Courthill Road, London, SE13","Hello Neighbour, London",Hither Green,3,676,34,Southeastern → Jubilee,,,,,,,,,,,"[1700, 1700]",False,,Rightmove,51.45596,-0.00839
+yes,"Momento Hayes, UB3",Greystar,Hayes & Harlington,5,351,35,Elizabeth line → Jubilee,,,,,,,,4.93,98,"[1660, 1660]","[1782, 1816]",False,,HomeViews+Rightmove,51.5054439,-0.4240828
+yes,"Uncle Wembley, HA9",Uncle - Realstar Living,Wembley Central,4,364,35,297 → Metropolitan → Jubilee,239,,Commenced,17/04/2024,18/03/2026,23/2811,Brent,4.49,42,,,False,,HomeViews+PLD,51.5541128,-0.2922504
+yes,"The Stylus, UB3",RCAM,Hayes & Harlington,5,50,35,Elizabeth line → Jubilee,3,,,,,,,3.71,11,,,False,P0461 Trident House,HomeViews,51.5034659,-0.4210874
+yes,"The Assembly, HA0",Savills,Wembley Central,4,104,35,297 → Metropolitan → Jubilee,186,,,,,,,3.81,50,,,False,,HomeViews,51.5516755,-0.297732
+yes,"Land Adjacent To Croydon College
+College Road
+Croydon, CR0 1PF","Home Made, London",East Croydon,5,201,35,Thameslink → Jubilee,937,08/01/2024,Completed,30/10/2020,21/01/2021,19/04987/FUL,London Borough of Croydon,,,"[1000, 1500]","[1394, 1500]",True,,PLD+Rightmove,51.3737113,-0.0935594
+yes,"Land adjacent  81-88 Beresford Street, Woolwich, SE18 6BG",,Woolwich,4,133,35,Elizabeth line → Jubilee,120,27/02/2026,Commenced,07/04/2025,28/07/2025,24/3095/F,Greenwich,,,,,False,,PLD,51.492047,0.068686
+yes,"Quarters Apartments, Wellesley Road, Croydon","The Quarters, Croydon",East Croydon,5,339,35,Thameslink → Jubilee,,,,,,,,,,"[1100, 1250]",,True,P0497 The Quarters Croydon,Rightmove,51.37594,-0.0976
+yes,The Blossoms,"Home Made, London",East Croydon,5,110,35,Thameslink → Jubilee,,,,,,,,,,,"[1779, 1779]",False,,Rightmove,51.37619,-0.09172
+yes,"Machine Works House, Hayes, Middlesex, UB3","ila, Machine Works",Hayes & Harlington,5,656,35,Elizabeth line → Jubilee,,,,,,,,,,,"[1680, 1700]",False,,Rightmove,51.50886,-0.42271
+yes,"Material Store House, Powerhouse Lane, Hayes, Hillingdon","Fizzy Living, Hayes",Hayes & Harlington,5,384,35,Elizabeth line → Jubilee,,,,,,,,,,,"[1730, 1885]",False,P0256 Gramophone Lane,Rightmove,51.50391,-0.42608
+yes,"Abbeville Apartments, IG11",Grainger,Barking,4,377,36,c2c → Jubilee,3,,,,,,,4.08,76,,"[1730, 1730]",False,,HomeViews+Rightmove,51.5373862,0.0766019
+yes,"Kew Bridge Court, W4",Grainger,Kew Bridge,3,150,36,267 → District → Piccadilly,,,,,,,,4.2,11,,,False,P0594 Kew Bridge Court,HomeViews,51.4888102,-0.2852599
+yes,"330 Ealing Road, Wembley, HA0 4LL","ila, Alperton Depot",Alperton,4,54,36,Piccadilly,461,,Commenced,29/10/2021,24/02/2022,20/3914,Brent,,,"[1625, 1655]","[1840, 1840]",False,,PLD+Rightmove,51.540384,-0.300282
+yes,"Barking Wharf Square, Barking, London IG11","Greystar, Momento Barking",Barking,4,731,36,c2c → Jubilee,,,,,,,,,,"[1425, 1505]","[1645, 1695]",False,,Rightmove,51.53501,0.07313
+yes,"Elmore Close, Wembley, HA0","Hello Neighbour, London",Alperton,4,565,36,Piccadilly,,,,,,,,,,"[1250, 1250]","[1450, 1450]",False,,Rightmove,51.53603,-0.29612
+yes,"1 bed, 1st floor, Teal, Pelican House in Fresh Wharf","Simple Life London, Fresh Wharf",Barking,4,1033,36,c2c → Jubilee,,,,,,,,,,,"[1650, 1740]",False,,Rightmove,51.53139,0.07343
+yes,"Harland Heights, Wallis Walk, Beckton, Newham, London","Greystar, Fleet at Albert Wharf",Gallions Reach,3,530,36,DLR → Jubilee,,,,,,,,,,,"[1880, 1900]",False,P0107 Magellan Boulevard,Rightmove,51.50649,0.07812
+yes,"1 bed, 3rd floor, Ouse, Refinery House in Anchors Point","Simple Life London, Anchors Point",Gallions Reach,3,237,36,DLR → Jubilee,,,,,,,,,,,"[1875, 1875]",False,P0192 Riverscape / Silvertown,Rightmove,51.50776,0.0744
+yes,"The Didsbury, E6",Populo Living,East Ham,3+4,789,37,District → Jubilee,,,,,,,,4.11,4,,,False,,HomeViews,51.5333129,0.0581255
+yes,Development At Car Park North Of Roding Court,"ila, Aquifer House",Ilford,4,360,37,Elizabeth line → Northern → Piccadilly,239,27/03/2026,Completed,14/02/2022,22/04/2022,1843/21,Redbridge,,,,"[1750, 1900]",False,,PLD+Rightmove,51.557678,0.065012
+yes,"(PLOT W10) Interim Red Car Park, Royal Route, Wembley, HA9","Savills Lettings, Dandi Wembley",Wembley Stadium,4,218,37,83 → Jubilee,230,,Approved,31/07/2026,,26/0515,Brent,,,"[1420, 1500]","[1750, 1750]",True,,PLD+Rightmove,51.555692,-0.283223
+yes,"Alameda, HA9","Home Made, London",Wembley Stadium,4,485,37,83 → Jubilee,,,,,,,,,,"[1800, 1900]",,False,,Rightmove,51.55773,-0.28105
+yes,"Cambium House, Wembley Park","Wembley Park Residential, Wembley",Wembley Stadium,4,501,37,83 → Jubilee,,,,,,,,,,"[1700, 1700]","[1750, 1850]",False,"P0231 Emerald Gardens, Wembley Park",Rightmove,51.55886,-0.28443
+yes,"Saffron Central Square, Croydon, CR0","Hello Neighbour, London",West Croydon,5,232,38,Windrush → Thameslink → Jubilee,,,,,,,,,,,"[1500, 1500]",False,P0059 Saffron Square,Rightmove,51.37891,-0.09934
+yes,Land at,,Abbey Wood,4,248,39,Elizabeth line → Jubilee,245,17/03/2023,Completed,27/09/2018,17/12/2020,16/2878/F,Greenwich,,,,,False,,PLD,51.4932552,0.11993899999999999
+yes,"Conifer Way, Wembley, HA0","Hello Neighbour, London",North Wembley,4,324,39,Bakerloo → Jubilee,,,,,,,,,,,"[1350, 1350]",False,,Rightmove,51.56151,-0.30836
+yes,"1 bed, 3rd floor, Capercaillie Court, in Elements","Simple Life London, Elements",Brimsdown,5,216,39,Greater Anglia → Victoria,,,,,,,,,,,"[1675, 1675]",False,,Rightmove,51.65541,-0.03393
+yes,"1 bed, 2nd floor, Elements, Enfield, EN3","Simple Life London, Elements",Brimsdown,5,636,39,Greater Anglia → Victoria,,,,,,,,,,,"[1700, 1700]",False,,Rightmove,51.65987,-0.03692
+yes,"Brouncker Road, London, W3","Hello Neighbour, London",South Acton,3,370,39,District → Piccadilly,,,,,,,,,,,"[1850, 1850]",False,,Rightmove,51.50301,-0.26965
+yes,Former GlaxoSmithKline Site,"Greystar, Greenford Quay, Greenford",Greenford,4,664,41,Central → Jubilee,227,,Commenced,10/01/2020,15/09/2020,184888VAR,Ealing,,,"[1455, 1797]","[1720, 1865]",False,,PLD+Rightmove,51.547757,-0.341761
+yes,Transport House and part Of Premier Inn Car Park,,Dagenham Dock,5,543,41,c2c → Jubilee,149,31/01/2025,Completed,30/08/2022,01/04/2025,21/02200/FULL,Barking & Dagenham,,,,,False,,PLD,51.530686,0.149895
+yes,"10A London Road, Enfield, EN2","Hello Neighbour, London",Enfield Town,5,75,41,Weaver → Victoria,,,,,,,,,,,"[1400, 1400]",False,,Rightmove,51.65176,-0.08032
+yes,"1 bed, 6th floor, Everest, Verona House in Beam Park","Simple Life London, Beam Park",Dagenham Dock,5,1037,41,c2c → Jubilee,,,,,,,,,,,"[1565, 1575]",False,,Rightmove,51.52491,0.16149
+yes,"Sidcup House, DA15",Akelius,Sidcup,5,701,42,Southeastern → Jubilee,51,,,,,,,4.5,2,,,False,,HomeViews,51.4276955,0.1017651
+yes,"3, Crystal Palace Parade, London, SE19","Hello Neighbour, London",Gipsy Hill,3,608,42,Southern → Victoria,,,,,,,,,,,"[1625, 1625]",False,,Rightmove,51.42592,-0.07539
+yes,1,"Gravity Co, West Court",Hounslow Central,4,314,44,Piccadilly,249,,Commenced,25/11/2020,13/05/2024,P/2019/3140,Hounslow,,,"[1280, 1545]",,False,P0747 Central House,PLD+Rightmove,51.468471,-0.366636
+yes,"Brecon Court, TW3","Settio Property Experience Ltd, London",Hounslow Central,4,394,44,Piccadilly,,,,,,,,,,,"[1650, 1700]",False,P0097 Civic Street,Rightmove,51.47442,-0.36925
+yes,Gw2,"Vonder, Vonder Village",Brentford,4,250,45,E8 → Piccadilly,110,,Approved,15/08/2024,,PAC/2024/1398,Hounslow,,,"[1505, 1525]","[1730, 1750]",False,,PLD+Rightmove,51.487714,-0.313246
+yes,Car Park Opposite Lidl,,Feltham,6,94,47,South Western Railway → Victoria,176,01/01/2025,Completed,07/06/2024,01/05/2022,P/2022/3981,Hounslow,,,,,False,P0631 New Road,PLD,51.448685,-0.410314
+yes,Greencoat House,"Home Made, London",Kingston,6,99,47,South Western Railway → Victoria,211,,Commenced,27/04/2023,07/03/2023,22/03217/FUL,Kingston,,,"[1400, 1750]",,True,,PLD+Rightmove,51.411874,-0.300939
+yes,"Lady booth Road, Kingston upon Thames, KT1","Hello Neighbour, London",Kingston,6,381,47,South Western Railway → Victoria,,,,,,,,,,,"[1595, 1595]",False,P0634 Royal Exchange,Rightmove,51.40935,-0.30187
+yes,"Akron House, New Horizons Court, Brentford, Hounslow","Vonder, Vonder Skies",Syon Lane,4,320,48,South Western Railway → Victoria,,,,,,,,,,"[1480, 1480]","[1675, 1675]",False,,Rightmove,51.48464,-0.32422
+yes,"Barking Riverside, IG11",Bellway Homes,Barking Riverside,4,6,49,Suffragette → c2c → Jubilee,100,,,,,,,3.45,111,,,False,,HomeViews,51.5195758,0.1159086
+yes,Bms House,,Dagenham East,5,982,49,District → Jubilee,63,30/06/2025,Completed,29/05/2018,01/04/2021,16/00981/FUL,Barking & Dagenham,,,,,False,,PLD,51.550802,0.156772
+yes,The Well House,"Greystar, The Well House, Sutton",Sutton (London),5,182,56,Southern → Victoria,,,,,,,,,,,"[1725, 1770]",False,P0353 Sutton Garden Square,Rightmove,51.3607,-0.18938
+yes,"Excalibur, SE6",L&Q,Bellingham,3,1328,,,143,,,,,,,0.0,0,,,False,,HomeViews,51.4347281,-0.0004025
+yes,"301-303 Ilderton Road
+London
+Southwark
+SE15 1NW",,Heathrow Terminal 5,6,541714,,,169,08/08/2025,Approved,11/12/2025,,24/AP/3819,London Borough of Southwark,,,,,True,,PLD,49.766807,-7.55716
+yes,"1 bed, 5th floor, Pampa, Endura House  in Beam Park","Simple Life London, Beam Park",Dagenham Dock,5,1353,,,,,,,,,,,,,"[1480, 1610]",False,P0811 Fairmont Road,Rightmove,51.52558,0.16619
+yes,"Chester Road, Hounslow, TW4","Hello Neighbour, London",Hounslow West,5,1235,,,,,,,,,,,,,"[1485, 1485]",False,,Rightmove,51.46988,-0.40342
+yes,"Warbank Crescent, New Addington, CR0","Hello Neighbour, London",Hayes (Kent),5,4034,,,,,,,,,,,,"[950, 950]",,False,,Rightmove,51.34103,-0.00281
+building,"Development Site Bounded By Ebury Street, Pimlico Road, Avery Farm Row, Ebury Sq",,Sloane Square,1,352,12,District → Victoria,200,,Commenced,18/10/2022,01/04/2023,20/03307/FULL,Westminster,,,,,False,,PLD,51.491373,-0.151501
+building,OCCC Estate,,London Waterloo East,1,72,15,Jubilee,215,,Commenced,19/12/2019,01/03/2022,16/06172/FUL,Lambeth,,,,,False,,PLD,51.503478,-0.109283
+building,"Land To The East Of Montford Place, Kennington",,Oval,2,507,17,Victoria,139,,Commenced,16/09/2021,24/01/2023,20/01086/FUL,Lambeth,,,,,False,P0541 Oval Village,PLD,51.48639,-0.113072
+building,Development Site At 14 To 17,,Edgware Road (Bakerloo),1,288,17,Bakerloo → Jubilee,177,,Commenced,05/01/2023,01/04/2023,22/03790/FULL,Westminster,,,,,False,P0100 Trillium,PLD,51.520684,-0.173032
+building,Petrol Station,,Vauxhall,1+2,569,17,Victoria,185,,Commenced,13/09/2023,08/01/2024,22/02522/FUL,Lambeth,,,,,False,P0541 Oval Village,PLD,51.487068,-0.115522
+building,65,,City Thameslink,1,281,23,Thameslink → Elizabeth line → Jubilee,856,,Commenced,18/12/2024,01/04/2024,24/00648/FULMAJ,City of London,,,,,False,,PLD,51.513766,-0.107646
+building,"1-8 INC Neville House & Neville House Garages, Neville Road, 1-64 INC Winterleys",,Queen's Park,2,277,23,Bakerloo → Jubilee,225,,Commenced,31/10/2023,03/05/2024,23/1935,Brent,,,,,False,,PLD,51.533846,-0.200794
+building,"Plot M0121, Lower Riverside, Greenwich Peninsula, Greenwich, SE10",,North Greenwich,2/3,435,24,Jubilee,300,,Commenced,27/02/2024,01/03/2024,23/1565/F,Greenwich,,,,,False,,PLD,51.498637,0.00984
+building,Friary Court,,London Fenchurch Street,1,134,26,District → Jubilee,781,,Commenced,27/06/2023,01/04/2024,22/00882/FULMAJ,City of London,,,,,False,,PLD,51.512264,-0.077228
+building,"2 Trafalgar Way, London, E14 5SP",,Blackwall,2,192,26,DLR → Jubilee,80,,Commenced,30/06/2022,07/07/2023,PA/20/01402/A2,Tower Hamlets,,,,,False,,PLD,51.507067,-0.009315
+building,"Aston Grange, 484 Forest Road, Walthamstow, London, E17 4NZ",,Walthamstow Central,3,809,28,Victoria,50,,Commenced,02/07/2024,04/03/2026,230623,Waltham Forest,,,,,True,P0026 Forest Road,PLD,51.590169,-0.01846
+building,Southall Sidings,,Southall,4,456,30,Elizabeth line → Jubilee,460,,Commenced,19/01/2022,04/05/2023,201888FUL,Ealing,,,,,False,,PLD,51.507326,-0.372394
+building,Land At,,Cyprus,3,319,30,DLR → Jubilee,220,,Commenced,19/05/2025,01/04/2025,23/00840/FUL,London Borough of Newham,,,,,False,,PLD,51.510528,0.067145
+building,Kew Biothane Plant,,Kew Gardens,3+4,619,32,District → Piccadilly,88,,Commenced,16/09/2020,12/09/2023,18/3310/FUL,Richmond upon Thames,,,,,False,,PLD,51.4786656,-0.27659
+building,Land Adjacent To Woolwich Foot Tunnel Entrance,,King George V,3,319,34,DLR → Jubilee,348,,Commenced,18/07/2025,01/04/2025,22/02662/FUL,London Borough of Newham,,,,,False,,PLD,51.499235,0.061418
+building,"Brent Cross Cricklewood Regeneration Area, North West London",,Brent Cross West Station,3,406,34,Thameslink → Jubilee,664,,Commenced,22/10/2021,01/03/2022,21/4063/RMA,London Borough of Barnet,,,,,False,P0661 Ribbon Lane,PLD,51.5717312,-0.222997
+building,Trocoll House,,Barking,4,45,36,c2c → Jubilee,198,,Commenced,14/07/2021,01/09/2022,18/01927/FUL,Barking & Dagenham,,,,,False,P0491 360 Barking,PLD,51.539727,0.081375
+building,Gascoigne Estate West Phase 2,,Barking,4,832,36,c2c → Jubilee,386,,Commenced,05/03/2021,08/09/2021,20/01675/FULL,Barking and Dagenham,,,,,False,P0207 Fresh Wharf,PLD,51.532419,0.076687
+building,"Bow Common Gas Works, Bow Common Lane, London",,Devons Road,2,507,37,323 → Central → Victoria,316,,Commenced,20/12/2023,,PA/23/00872/NC,Tower Hamlets,,,,,False,,PLD,51.521,-0.024434
+building,Kidbrooke Station Square,,Kidbrooke,3,76,39,Southeastern → Jubilee,619,,Commenced,20/12/2019,14/06/2021,18/4187/F,Greenwich,,,,,False,P0178 Kidbrooke Village,PLD,51.462236,0.028582
+building,Development Site At 52 To 58,,South Woodford,4,473,43,Central → Victoria,50,,Commenced,06/04/2022,13/03/2023,0956/21,Redbridge,,,,,True,,PLD,51.5910888,0.034055499999999995
+building,30,,Twickenham,5,1002,50,South Western Railway → Victoria,146,,Commenced,05/10/2020,02/05/2024,P/2019/3339,Hounslow,,,,,False,,PLD,51.457116,-0.339319
+pipeline,36-46 Albert Embankment,,Vauxhall,1+2,394,11,Victoria,780,,Approved,21/11/2025,,24/04003/FUL,London Borough of Lambeth,,,,,False,P0387 Merano Residences,PLD,51.489467,-0.122697
+pipeline,"Land Between Somerleyton Rd And Rail Line, Excluding Brixton House And 16-22 Som",,Brixton,2,372,15,Victoria,378,,Approved,10/03/2026,,25/01377/RG4,Lambeth,,,,,False,,PLD,51.461082,-0.110086
+pipeline,22,,Holborn,1,370,16,Piccadilly,355,,Approved,31/10/2024,,24/00898/FULL,Westminster,,,,,False,P0760 Kingsway,PLD,51.514625,-0.118017
+pipeline,"Royal Street Site, South Bank",,Lambeth North,1,254,17,Bakerloo → Piccadilly,133,,Approved,20/12/2023,,22/01222/LB,London Borough of Lambeth,,,,,False,,PLD,51.4989293,-0.1159728
+pipeline,Skipton House,,Elephant & Castle,1+2,238,20,BL1 → Jubilee,1617,,Approved,08/09/2026,,24/AP/3432,London Borough of Southwark,,,,,False,P0598 Two Fifty One,PLD,51.496317,-0.100748
+pipeline,Travis And Perkins Building,,Paddington (H&C Line)-Underground,1,159,21,Bakerloo → Jubilee,605,,Approved,27/03/2026,,24/03600/FULL,Westminster,,,,,False,,PLD,51.519602,-0.17861
+pipeline,"Hereford House and garages, Carlton Vale & Exeter Court, Cambridge Road & Open S",,Kilburn Park,2,246,22,Bakerloo → Jubilee,250,,Approved,03/10/2025,,21/2587,Brent,,,,,False,,PLD,51.532767,-0.194319
+pipeline,,,Camden Town,2,80,25,253 → Northern → Victoria,584,,Approved,27/05/2026,,2025/4055/P,Camden,,,,,False,,PLD,51.538855,-0.143666
+pipeline,"29-33, The Hale, London, N17 9JZ",,Tottenham Hale,3,234,25,Victoria,501,,Approved,30/08/2023,,HGY/2021/2304,Haringey,,,,,False,P0325 Hale Village,PLD,51.589072,-0.063174
+pipeline,"707-725 Lordship Lane, Wood Green, London, N22 5JY",,Wood Green,3,200,25,Piccadilly → Victoria,511,,Approved,06/12/2024,,HGY/2024/0450,Haringey,,,,,False,,PLD,51.596806,-0.107195
+pipeline,Chiswick Police Station,,Turnham Green,2+3,417,26,District → Piccadilly,52,,Approved,31/05/2024,,P/2023/1632,Hounslow,,,,,False,,PLD,51.492142,-0.258155
+pipeline,"Glynns Skip Hire, Fifth Way, Wembley, HA9 0JD",,Wembley Park,4,651,26,Metropolitan → Jubilee,759,,Approved,24/09/2025,,23/1426,Brent,,,,,False,P0007 Fulton & Fifth,PLD,51.558851,-0.272963
+pipeline,"Land bounded by Prestage Way, Naval Row, Quixley Street and Scouler Street E14",,Blackwall,2,213,26,DLR → Jubilee,446,,Approved,26/09/2025,,PA/24/00348/A1,Tower Hamlets,,,,,False,P0652 Wharfside Point,PLD,51.509531,-0.008789
+pipeline,"Land at Blackwall Yard, Blackwall Way, London, E14 2EH",,Blackwall,2,161,26,DLR → Jubilee,921,,Approved,10/04/2025,,PA/24/01230/A1,Tower Hamlets,,,,,False,P0029 Charrington Tower,PLD,51.507743,-0.004674
+pipeline,"ALPHA MERIDIAN COLLEGE, 148 GREENWICH HIGH ROAD, LONDON, SE10 8NN",,Greenwich,2+3,184,27,Thameslink → Jubilee,73,,Approved,21/10/2025,,22/1626/L,Greenwich,,,,,False,P0582 Greenwich,PLD,51.47801,-0.010854
+pipeline,"1-22 Brook Avenue, Wembley, HA9 8PH",,Wembley Park,4,460,27,Metropolitan → Jubilee,617,,Approved,15/05/2025,,23/3440,Brent,,,,,True,,PLD,51.564904,-0.285329
+pipeline,"Asda, 151 East Ferry Road, London, E14 3BT",,Crossharbour,2,178,27,D8 → Jubilee,1920,,Approved,01/07/2024,,PA/19/02534/A1,Tower Hamlets,,,,,False,,PLD,51.494253,-0.013619
+pipeline,57,,Imperial Wharf,2,736,28,Mildmay → District → Victoria,294,,Approved,19/07/2024,,2023/0892,Wandsworth,,,,,False,P0153 Falcon Wharf,PLD,51.469572,-0.176615
+pipeline,3,,North Acton,2+3,290,29,Central → Jubilee,176,,Approved,28/03/2024,,23/0026/FUMOPDC,Ealing,,,,,False,,PLD,51.525524,-0.257069
+pipeline,Waitrose,,West Ealing,3,119,29,Elizabeth line → Jubilee,428,,Allowed,27/05/2025,,233076FUL,London Borough of Ealing,,,,,False,,PLD,51.513013,-0.321665
+pipeline,Exchange Plaza,,West Ealing,3,495,29,Elizabeth line → Jubilee,1008,,Approved,04/06/2025,,241397FUL,London Borough of Ealing,,,,,False,,PLD,51.512156,-0.313323
+pipeline,291,,Westbourne Park,2,389,29,Circle → Jubilee,168,,Approved,09/10/2025,,25/02170/COFUL,Westminster,,,,,False,,PLD,51.523069,-0.196404
+pipeline,"5-9 CREEKSIDE, LONDON, SE8 4SA",,Deptford Bridge,2+3,288,29,Southeastern → Jubilee,231,,Approved,18/03/2025,,DC/23/131085,Lewisham,,,,,False,,PLD,51.476786,-0.021952
+pipeline,"Matalan Discount Club, Cricklewood Broadway, London, NW2 6PH",,Cricklewood,3,609,29,Thameslink → Jubilee,826,,Approved,03/07/2026,,25/0413,Brent,,,,,False,,PLD,51.560286,-0.220972
+pipeline,"SCOTT HOUSE, 185 GROVE STREET, LONDON, SE8 3SH",,Surrey Quays,2,1017,29,225 → Jubilee,502,,Approved,15/10/2025,,DC/24/135192,Lewisham,,,,,False,P0112 Uncle at Deptford Landings,PLD,51.488568,-0.034853
+pipeline,"7-15 Blount Street, London, E14 7RL",,Limehouse,2,329,29,DLR → Central → Victoria,106,,Allowed,17/05/2023,,PA/22/02551/A1,Tower Hamlets,,,,,False,,PLD,51.514436,-0.036262
+pipeline,4,,North Acton,2+3,347,30,Elizabeth line → Jubilee,669,,Approved,04/12/2025,,24/0051/FUMOPDC,Ealing,,,,,False,,PLD,51.521068,-0.262847
+pipeline,389,,Gunnersbury,3,48,30,District → Piccadilly,417,,Approved,17/06/2026,,P/2025/0794,Hounslow,,,,,True,,PLD,51.492149,-0.275038
+pipeline,High Lane Estate,,Hanwell,4,1036,31,Elizabeth line → Jubilee,505,,Approved,22/03/2023,,210009OUT,Ealing,,,,,False,,PLD,51.519845,-0.346219
+pipeline,The Hendon,,Hendon Central,3+4,256,31,Northern → Victoria,82,,Approved,24/03/2026,,25/0740/FUL,London Borough of Barnet,,,,,False,,PLD,51.581013,-0.226889
+pipeline,"363 Edgware Road, London, NW9 6AF",,Colindale,4,678,31,Northern → Victoria,165,,Approved,18/09/2025,,21/1124,Brent,,,,,False,,PLD,51.591073,-0.256785
+pipeline,"5-6 The Oval, London, E2 9DT",,Cambridge Heath (London),2,175,31,254 → Central → Victoria,246,,Approved,19/06/2026,,PA/24/01896/A1,Tower Hamlets,,,,,False,P0273 Regent's View,PLD,51.533383,-0.058387
+pipeline,"St James Street Health Centre, 47 St James Street, Walthamstow, London, E17 7PJ",,St James Street (London),3,101,32,158 → Victoria,196,,Approved,07/06/2024,,230208,Waltham Forest,,,,,False,P0494 The Essex Brewery,PLD,51.580271,-0.031996
+pipeline,"25-27 Clarendon Road Off Hornsey Park Road, Wood Green, London, N8 0DD",,Hornsey,3,360,32,91 → Piccadilly → Victoria,223,,Approved,16/12/2025,,HGY/2024/2279,Haringey,,,,,True,,PLD,51.589681,-0.112493
+pipeline,Park House and River House,,East Putney,2+3,765,33,South Western Railway → Victoria,58,,Approved,01/09/2026,,2026/1654,Wandsworth,,,,,False,,PLD,51.461272,-0.200468
+pipeline,The Hambrough Tavern,,Southall,4,1103,33,Elizabeth line → Jubilee,116,,Approved,21/08/2024,,223545FUL,London Borough of Ealing,,,,,False,,PLD,51.512892,-0.390009
+pipeline,"Former News International Site, 1 Virginia Street, London, E98 1XY",,Shadwell,2,652,33,District → Jubilee,364,,Approved,03/05/2024,,PA/24/00092/NC,Tower Hamlets,,,,,False,P0154 London Dock,PLD,51.508024,-0.064393
+pipeline,"102-126 and 128 The Highway, London E1W 2BX",,Shadwell,2,397,33,District → Jubilee,92,,Approved,30/01/2025,,PA/24/00909/A1,Tower Hamlets,,,,,False,P0065 Gauging Square,PLD,51.509148,-0.061118
+pipeline,Croydon Park Hotel,,East Croydon,5,285,35,Thameslink → Jubilee,456,,Approved,16/07/2024,,23/00872/FUL,London Borough of Croydon,,,,,False,,PLD,51.373063,-0.091284
+pipeline,"Orchard Wharf, Orchard Place, London, E14",,East India,2/3,521,35,309 → Jubilee,1573,,Approved,10/09/2026,,PA/24/00812/A1,Tower Hamlets,,,,,False,P0196 London City Island,PLD,51.508619,0.005106
+pipeline,2,,Kew Bridge,3,483,36,267 → District → Piccadilly,234,,Approved,05/04/2023,,P/2019/3954,Hounslow,,,,,False,,PLD,51.493226,-0.283482
+pipeline,806,,Leyton Midland Road,3,557,36,Suffragette → Victoria,263,,Approved,15/08/2025,,242498,Waltham Forest,,,,,False,,PLD,51.574562,-0.010163
+pipeline,SEAGAS HOUSE,,Mitcham Eastfields,3,1044,36,Southern → Victoria,596,,Approved,25/02/2025,,22/P3620,Merton,,,,,False,,PLD,51.406857,-0.169635
+pipeline,"Teviot Estate,  London, E14 6QU",,Langdon Park,2,285,36,DLR → Jubilee,1928,,Approved,10/12/2025,,PA/24/00922/A1,Tower Hamlets,,,,,False,,PLD,51.516908,-0.01112
+pipeline,DEVELOPMENT AT RIGBY MEWS AND 99 TO 127,,Ilford,4,245,37,Elizabeth line → Northern → Piccadilly,56,,Approved,08/08/2025,,1955/25,Redbridge,,,,,False,,PLD,51.561262,0.068854
+pipeline,Development At Sainsburys 55,,Ilford,4,287,37,Elizabeth line → Northern → Piccadilly,838,,Approved,09/09/2024,,2327/22,Redbridge,,,,,False,,PLD,51.556552,0.069202
+pipeline,"Symal House and 421 Edgware Road, London, NW9",,Burnt Oak,4,671,37,Northern → Victoria,252,,Approved,18/11/2024,,22/1065,Brent,,,,,False,,PLD,51.596755,-0.263368
+pipeline,"141-143 WOOLWICH ROAD, LONDON, SE10 0RJ",,Westcombe Park,3,359,37,Southeastern → Jubilee,207,,Approved,26/03/2026,,24/2634/F,Greenwich,,,,,False,,PLD,51.486257,0.014395
+pipeline,Praise House,,West Croydon,5,387,38,Windrush → Thameslink → Jubilee,72,,Approved,19/07/2022,,22/01409/NMA,London Borough of Croydon,,,,,False,,PLD,51.381179,-0.105992
+pipeline,1,,New Barnet,5,121,39,Great Northern → Victoria,64,,Approved,13/06/2024,,23/4170/FUL,London Borough of Barnet,,,,,False,,PLD,51.649277,-0.174328
+pipeline,"RAVENSBOURNE WHARF, NORMAN ROAD, LONDON, SE10 9QF",,Greenwich,2+3,343,39,199 → Southeastern → Jubilee,414,,Approved,11/07/2024,,23/1414/F,Greenwich,,,,,False,,PLD,51.480795,-0.015961
+pipeline,"1A & 1C Eynsham Drive, London, SE2 9RQ",,Abbey Wood,4,566,39,Elizabeth line → Jubilee,488,,Approved,18/08/2025,,24/0146/F,Greenwich,,,,,True,,PLD,51.495994,0.118626
+pipeline,"Riverside House, Beresford Street, Woolwich, London, SE18 6BU",,Woolwich,4,310,40,Elizabeth line → Jubilee,332,,Approved,13/10/2025,,24/2813/F,Greenwich,,,,,False,P0248 Royal Arsenal Riverside,PLD,51.492953,0.066292
+pipeline,108 South Street,,Romford,6,60,51,Elizabeth line → Northern → Piccadilly,286,,Approved,25/09/2026,,P1443.25,Havering,,,,,True,,PLD,51.575181,0.182576
+pipeline,"HAYES PARK CENTRAL AND SOUTH, HAYES PARK",,Hillingdon,6,2842,,,124,,Approved,12/03/2024,,12853/APP/2023/1492,Hillingdon,,,,,False,,PLD,51.530724,-0.431896
