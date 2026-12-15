@@ -69,9 +69,10 @@ clusters of monitors, each held out in turn, over ten clusterings).
 **Choice sets (RQ2).** A budget reaches an LSOA when the lower quartile of one-bed rents in its postcode
 districts is within budget; budgets are London's own one-bed quartiles (£1,350, £1,550, £1,850 a month).
 Commute is the best of the stations within 2 km (walk at 80 m/min with a 1.3 detour factor, plus
-TfL's station time): TfL's keyless quota could not serve 5,000 door-to-door journeys. Against a sample
-of direct TfL journeys it is about 4–5 minutes slow on average (correlation 0.93), because buses to
-stations are not modelled.
+TfL's station time): TfL's keyless quota could not serve 5,000 door-to-door journeys. Against direct TfL
+journeys for a random sample of 200 LSOAs it is 2.8 minutes slow on average (MAE 4.0, correlation 0.93)
+and puts 90–96% of LSOAs on the same side of the 30, 45 and 60-minute limits; it errs mostly slow,
+because buses to stations are not modelled, so the choice sets are slight undercounts.
 
 **Equity (RQ3).** NO~2~ at homes regressed on standardised income deprivation, private and social
 renting, ethnic-minority share and log rent, controlling for distance from Charing Cross and its

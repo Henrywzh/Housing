@@ -27,6 +27,10 @@ Rebuild the report (pandoc + xelatex):
 cd report && pandoc report.md -o report.pdf --pdf-engine=xelatex --resource-path=.
 ```
 
+If `import no2h` fails, macOS may have flagged the editable install's `.pth` file as hidden (Python
+skips hidden `.pth` files): run `chflags nohidden .venv/lib/python3.11/site-packages/*.pth`, or prefix
+commands with `PYTHONPATH=src`. The notebooks add `../src` to the path themselves.
+
 `data/` is not in git: every file is rebuilt by `no2h.fetch` from the sources below.
 
 ## Data
@@ -88,7 +92,8 @@ Week 4 (RQ2): in 2022 London NO₂ rises with rent (LSOA Spearman 0.83), even at
 times. Within 45 minutes of Canary Wharf, an NO₂ ≤ 25 condition keeps ~100% of what a £1,350
 one-bed budget reaches but 75% of what £1,850 reaches; NO₂ ≤ 20 keeps 8–23%. Clean air is bought
 with commute time, not rent. Commute is station-based (TfL's keyless quota refused 5,000
-door-to-door requests): against 81 direct TfL journeys, +4.5 min bias, correlation 0.93.
+door-to-door requests): against direct TfL journeys for a random sample of 200 LSOAs, +2.8 min
+bias, MAE 4.0, correlation 0.93, same side of the 30/45/60-minute limits for 90–96%.
 
 Week 5 (RQ3): NO₂ is mostly centrality (ρ = −0.88 with distance from Charing Cross). OLS residuals
 are strongly clustered (Moran's I 0.79), so a spatial error model is the main specification. Holding
