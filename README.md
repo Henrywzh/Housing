@@ -37,6 +37,7 @@ uv pip install --python .venv/bin/python -r requirements.txt -e .
 | ONS private rents 2025 | one-bed and studio rents by postcode district and borough (VOA sample) | 2025 | 329 districts | ONS ad hoc 3264 |
 | OS Code-Point Open | postcode centroids, to place postcode districts in LSOAs | Oct 2026 | 180,486 London postcodes | OS Data Hub |
 | Station commutes | TfL Journey Planner, station → Canary Wharf, arrive 08:40 Thu | Oct 2026 | 602 stations | `inputs/stations_cw_tfl.csv` |
+| English Indices of Deprivation 2025 | income domain (rate), LSOA 2021 | 2025 | 4,994 London LSOAs | MHCLG (File 7) |
 | LAEI 2022 road traffic | annual average daily flow by vehicle type, major-road links; minor-road vkm per 1 km cell | 2022 | 79,437 links | London Datastore |
 
 Notes:
@@ -54,7 +55,7 @@ Notes:
 - [x] Week 2: 5.3 m address points (OS Open UPRN, household-weighted by output area), NO₂ at four scales (`notebooks/02_exposure_scale.ipynb`)
 - [x] Week 3: six NO₂ models, random vs spatial cross-validation (`notebooks/03_no2_model.ipynb`)
 - [x] Week 4: commute to Canary Wharf, ONS 2025 rents, budget × commute × NO₂ choice sets (`notebooks/04_choice_sets.ipynb`)
-- [ ] Week 5: spatial regression and scale sensitivity (RQ3)
+- [x] Week 5: spatial regression and scale sensitivity (`notebooks/05_equity_maup.ipynb`)
 - [ ] Week 6: report
 
 First result (week 1): LAEI's 20 m cell against the 80 monitors, 2022: MAE 5.5 µg/m³,
@@ -83,12 +84,20 @@ one-bed budget reaches but 75% of what £1,850 reaches; NO₂ ≤ 20 keeps 8–2
 with commute time, not rent. Commute is station-based (TfL's keyless quota refused 5,000
 door-to-door requests): against 81 direct TfL journeys, +4.5 min bias, correlation 0.93.
 
+Week 5 (RQ3): NO₂ is mostly centrality (ρ = −0.88 with distance from Charing Cross). OLS residuals
+are strongly clustered (Moran's I 0.79), so a spatial error model is the main specification. Holding
+centrality and spatial dependence constant, areas with more private renters (+0.27 µg/m³ per SD)
+and more ethnic-minority residents (+0.17) have higher NO₂; income deprivation is weak and
+changes sign between OLS and the spatial model. Rent looks associated only when NO₂ is an area
+mean (+0.20), not when measured at the homes (+0.07, n.s.). Aggregated to the 33 boroughs, signs
+change (income deprivation −0.9): the modifiable areal unit problem.
+
 ## Layout
 
 ```
 src/no2h/        fetch.py (downloads), exposure.py (NO₂ at four scales), features.py (20 m LUR
                  features), models.py (six methods, random and spatial CV), commute.py,
-                 rents.py, choice.py (RQ2), paths.py
+                 rents.py, choice.py (RQ2), equity.py (RQ3), paths.py
 notebooks/       01_data.ipynb, then 02_exposure_scale, 03_no2_model, 04_choice_sets, 05_equity_maup
 inputs/          small tracked inputs (station commute times)
 figures/         saved figures
