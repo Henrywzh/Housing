@@ -34,6 +34,7 @@ uv pip install --python .venv/bin/python -r requirements.txt -e .
 | Census 2021 | population (TS001), tenure (TS054), ethnic group (TS021) | 2021 | LSOA | Nomis |
 | Output areas + households | OA 2021 boundaries (generalised), households (TS041) | 2021 | 26,369 OAs, 3.42 m households | ONS, Nomis |
 | OS Open UPRN | every addressable location, filtered to London | Nov 2026 release | 5.3 m points | OS Data Hub |
+| LAEI 2022 road traffic | annual average daily flow by vehicle type, major-road links; minor-road vkm per 1 km cell | 2022 | 79,437 links | London Datastore |
 
 Notes:
 
@@ -48,7 +49,7 @@ Notes:
 
 - [x] Week 1: data, first map (`figures/01_no2_map.png`), LAEI vs monitors (`figures/01_laei_vs_sites.png`)
 - [x] Week 2: 5.3 m address points (OS Open UPRN, household-weighted by output area), NO₂ at four scales (`notebooks/02_exposure_scale.ipynb`)
-- [ ] Week 3: RQ1 models and spatial cross-validation
+- [x] Week 3: six NO₂ models, random vs spatial cross-validation (`notebooks/03_no2_model.ipynb`)
 - [ ] Week 4: TfL commute times, ONS rents, budget scenarios (RQ2)
 - [ ] Week 5: spatial regression and scale sensitivity (RQ3)
 - [ ] Week 6: report
@@ -64,10 +65,20 @@ own values because they average in the road surface. Inside the LSOAs a main roa
 homes differ by 8–15 µg/m³, and 18 LSOAs move 20+ percentile points when ranked by where people
 live rather than by the area mean.
 
+Week 3 (RQ1): under spatial cross-validation, methods that only use monitor locations degrade
+sharply (nearest site RMSE 11.3 → 14.8 µg/m³; kriging 9.0 → 9.6), while the land-use regression
+barely moves (7.8 → 8.3) and matches LAEI's own agreement with the monitors (7.8). R² stays low
+(≈ 0.1–0.25): street-scale effects at roadside monitors. LUR residuals show no spatial
+autocorrelation (Moran's I ≈ 0), so regression kriging adds nothing. Mapped to homes, the LUR
+ranks like LAEI (Spearman 0.70; 0.79 across LSOAs) but puts 34% of households above 25 µg/m³
+against LAEI's 15%: half the monitors are roadside (preferential sampling), which
+cross-validation on the monitors cannot reveal. RQ2–RQ3 therefore use LAEI for exposure.
+
 ## Layout
 
 ```
-src/no2h/        fetch.py (downloads), exposure.py (NO₂ at four scales), paths.py
+src/no2h/        fetch.py (downloads), exposure.py (NO₂ at four scales), features.py (20 m LUR
+                 features), models.py (six methods, random and spatial CV), paths.py
 notebooks/       01_data.ipynb, then 02_exposure_scale, 03_no2_model, 04_choice_sets, 05_equity_maup
 figures/         saved figures
 report/          the write-up
