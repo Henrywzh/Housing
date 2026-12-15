@@ -1,0 +1,8 @@
+[project]
+name = "no2h"
+version = "0.1.0"
+description = "Renting in London: budget, commute and NO2 exposure"
+requires-python = ">=3.11"
+
+[tool.setuptools.packages.find]
+where = ["src"]

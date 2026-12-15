@@ -1,0 +1,66 @@
+# Renting in London: budget, commute and NO₂ exposure
+
+With the workplace fixed (Canary Wharf) and a rent budget fixed, how much commute time does a
+London renter trade for how much air quality? Does the answer depend on the spatial scale at
+which exposure is measured, and who ends up with the worse air?
+
+| | Question | Mainly for |
+|---|---|---|
+| RQ1 | How well can annual NO₂ at homes be predicted from monitoring sites and open geographic data, under spatial (not random) cross-validation, and how does that compare with the LAEI 2022 model? | Environmental data science / ML |
+| RQ2 | Under three rent budgets, how many neighbourhoods remain within 30/45/60 minutes of Canary Wharf, and how many once an NO₂ condition is added? | Social and geographic data science |
+| RQ3 | At equal commute times, is NO₂ higher where rents are lower, and is that association stable across four spatial scales (20 m, 250 m, LSOA, MSOA)? | Both |
+
+The full plan: https://claude.ai/artifact/CGYdcb1D3jAmjH2aC1YtGw
+
+## Setup
+
+```bash
+uv venv --python 3.11 .venv
+uv pip install --python .venv/bin/python -r requirements.txt -e .
+.venv/bin/python -m no2h.fetch all      # week 1 data, ~400 MB download, cached in data/raw/
+.venv/bin/jupyter lab notebooks/
+```
+
+`data/` is not in git: every file is rebuilt by `no2h.fetch` from the sources below.
+
+## Data
+
+| Data | What | Year | Unit | Source |
+|---|---|---|---|---|
+| LAEI 2022 concentrations | modelled annual mean NO₂ | 2022 (file V1, Nov 2025) | 20 m grid | London Datastore |
+| Monitoring sites | annual mean NO₂, data capture | 2022 | 94 London sites, 80 with ≥ 75% capture | DEFRA openair: AURN and locally managed networks (incl. London Air / LAQN) |
+| LSOA 2021 boundaries | full resolution, clipped to the coastline | 2021 | 4,994 LSOAs | ONS Open Geography Portal |
+| OA → LSOA → MSOA → borough lookup | | 2021 | 1,002 MSOAs, 33 boroughs | ONS Open Geography Portal |
+| Census 2021 | population (TS001), tenure (TS054), ethnic group (TS021) | 2021 | LSOA | Nomis |
+
+Notes:
+
+* The London Air API (api.erg.ic.ac.uk) is the primary source for LAQN data but did not respond
+  in December 2026; DEFRA republishes the same London Air sites with annual statistics.
+* LAEI was revised in May 2026 (construction, industrial and cooking emissions). Check whether the
+  concentration files on the Datastore have a newer version than V1 before the final run.
+* 13 London Air sites have no site type in DEFRA's metadata; fill them from the London Air site
+  pages (`notebooks/01_data.ipynb` lists them).
+
+## Progress
+
+- [x] Week 1: data, first map (`figures/01_no2_map.png`), LAEI vs monitors (`figures/01_laei_vs_sites.png`)
+- [ ] Week 2: residential address points (OS Open UPRN + EPC), NO₂ at four scales
+- [ ] Week 3: RQ1 models and spatial cross-validation
+- [ ] Week 4: TfL commute times, ONS rents, budget scenarios (RQ2)
+- [ ] Week 5: spatial regression and scale sensitivity (RQ3)
+- [ ] Week 6: report
+
+First result (week 1): LAEI's 20 m cell against the 80 monitors, 2022: MAE 5.5 µg/m³,
+bias −0.9. Background sites MAE 2.9; roadside sites MAE 7.4 with LAEI 2.9 µg/m³ low on average.
+Not an independent test (LAEI was checked against these monitors), but it already shows the
+roadside / background gap that RQ1 is about.
+
+## Layout
+
+```
+src/no2h/        fetch.py (downloads), paths.py
+notebooks/       01_data.ipynb, then 02_exposure_scale, 03_no2_model, 04_choice_sets, 05_equity_maup
+figures/         saved figures
+report/          the write-up
+```
