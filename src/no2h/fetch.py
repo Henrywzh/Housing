@@ -1,6 +1,6 @@
 """Week 1: download the open data and put it in one coordinate system.
 
-    python -m no2h.fetch all          # or: boundaries | census | monitoring | laei
+    python -m no2h.fetch all          # or: boundaries | census | monitoring | laei | oa | addresses
 
 Every download is cached under data/raw/, so a rerun only fetches what is missing.
 Sources (all open, all free):
@@ -13,6 +13,8 @@ Sources (all open, all free):
   The London Air API (api.erg.ic.ac.uk) is the primary source for LAQN, but did not
   respond when this was written; DEFRA republishes the same sites.
 * LAEI 2022: London Datastore. Modelled 2022 annual mean NO2 on a 20 m grid (ASCII grid).
+* Output areas 2021 (generalised boundaries) and Census households by OA (TS041, Nomis).
+* OS Open UPRN: every addressable location in Great Britain (620 MB zip), filtered to London.
 """
 import io
 import json
@@ -28,7 +30,7 @@ import rasterio
 import requests
 from rasterio.crs import CRS as RCRS
 
-from .paths import BOROUGH, CENSUS, CRS, LAEI_NO2, LSOA, MSOA, RAW, SITES
+from .paths import ADDRESSES, BOROUGH, CENSUS, CRS, LAEI_NO2, LSOA, MSOA, OA, RAW, SITES
 
 UA = {"User-Agent": "no2-housing-london/0.1 (research project)"}
 ARC = "https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services"
@@ -41,6 +43,8 @@ DEFRA = {
     "lmam_meta": "https://uk-air.defra.gov.uk/openair/LMAM/R_data/LMAM_metadata.RData",
     "lmam_2022": "https://uk-air.defra.gov.uk/openair/LMAM/R_data/summary_annual_LMAM_2022.rds",
 }
+OA_BGC = f"{ARC}/OA_2021_EW_BGC_V2_RUC/FeatureServer/0/query"
+UPRN_ZIP = "https://api.os.uk/downloads/v1/products/OpenUPRN/downloads?area=GB&format=CSV&redirect"
 LAEI_ZIP = "https://data.london.gov.uk/download/2lg5g/d44/LAEI2022-Concentrations-Data-ASCII.zip"
 MIN_CAPTURE = 0.75   # a site-year with less than 75% valid hours is not an annual mean
 
@@ -225,7 +229,76 @@ def laei():
     print("  wrote", LAEI_NO2.name)
 
 
-STEPS = {"boundaries": boundaries, "census": census, "monitoring": monitoring, "laei": laei}
+# ---------------------------------------------------------------- output areas and address points
+def oa():
+    """Output areas (about 125 households each) with their Census 2021 household count (TS041)."""
+    if OA.exists():
+        print("have", OA.name)
+        return
+    rows = arcgis_all(LOOKUP, {"where": "LAD22CD LIKE 'E09%'",
+                               "outFields": "OA21CD,LSOA21CD,MSOA21CD,LAD22CD", "returnGeometry": "false"})
+    lk = pd.DataFrame([r["attributes"] for r in rows]).drop_duplicates("OA21CD")
+    print(f"  {len(lk):,} London output areas")
+    feats, codes = [], sorted(lk.OA21CD)
+    for i in range(0, len(codes), 400):
+        where = "OA21CD IN ('" + "','".join(codes[i:i + 400]) + "')"
+        feats += get(OA_BGC, post=True, params={"where": where, "outFields": "OA21CD", "outSR": 27700,
+                                                "f": "geojson"}).json()["features"]
+    g = gpd.GeoDataFrame.from_features(feats, crs=CRS).merge(lk, on="OA21CD")
+    parts = []
+    q = {"c2021_hh_1": 0, "measures": 20100, "select": "geography_code,obs_value"}
+    for lad in sorted(lk.LAD22CD.unique()):
+        f = RAW / "nomis" / f"NM_2059_1_oa_{lad}.csv"
+        get(NOMIS.format(ds="NM_2059_1"), dest=f, params={"geography": f"{lad}TYPE150", **q})
+        if f.stat().st_size == 0:          # City of London: ask by code
+            f.unlink()
+            get(NOMIS.format(ds="NM_2059_1"), dest=f,
+                params={"geography": ",".join(lk.loc[lk.LAD22CD == lad, "OA21CD"]), **q})
+        parts.append(pd.read_csv(f))
+    hh = pd.concat(parts).rename(columns={"GEOGRAPHY_CODE": "OA21CD", "OBS_VALUE": "hh"})
+    g = g.merge(hh, on="OA21CD", how="left")
+    g.to_file(OA, driver="GPKG")
+    print(f"  wrote {OA.name}: {len(g):,} OAs, {int(g.hh.sum()):,} households")
+
+
+def addresses():
+    """Every OS Open UPRN point in London, tagged with its OA, LSOA and MSOA.
+
+    OS Open UPRN has no address class, so offices, shops and street furniture are in it too.
+    Each point gets weight = households in its OA / points in its OA: summed over an OA the
+    weights equal its households, so a weighted statistic counts homes, approximately. Points
+    in OAs that are mostly offices (the City, the West End) carry little weight each."""
+    if ADDRESSES.exists():
+        print("have", ADDRESSES.name)
+        return
+    if not OA.exists():
+        oa()
+    z = get(UPRN_ZIP, dest=RAW / "os" / "osopenuprn_csv.zip", timeout=3600)
+    oas = gpd.read_file(OA)
+    xmin, ymin, xmax, ymax = oas.total_bounds
+    keep = []
+    with zipfile.ZipFile(z) as zf:
+        name = next(n for n in zf.namelist() if n.lower().endswith(".csv"))
+        with zf.open(name) as fh:
+            for chunk in pd.read_csv(fh, chunksize=2_000_000,
+                                     usecols=["UPRN", "X_COORDINATE", "Y_COORDINATE"]):
+                c = chunk[chunk.X_COORDINATE.between(xmin, xmax) & chunk.Y_COORDINATE.between(ymin, ymax)]
+                keep.append(c)
+    pts = pd.concat(keep)
+    print(f"  {len(pts):,} UPRNs in London's bounding box")
+    g = gpd.GeoDataFrame(pts, geometry=gpd.points_from_xy(pts.X_COORDINATE, pts.Y_COORDINATE), crs=CRS)
+    g = gpd.sjoin(g, oas[["OA21CD", "LSOA21CD", "MSOA21CD", "LAD22CD", "hh", "geometry"]],
+                  predicate="within", how="inner").drop(columns="index_right")
+    n = g.groupby("OA21CD").UPRN.transform("size")
+    g["w"] = g.hh / n
+    out = pd.DataFrame(g.drop(columns="geometry")).rename(columns={"X_COORDINATE": "x", "Y_COORDINATE": "y"})
+    out.to_parquet(ADDRESSES, index=False)
+    print(f"  wrote {ADDRESSES.name}: {len(out):,} points in {out.OA21CD.nunique():,} OAs; "
+          f"weights sum to {out.w.sum():,.0f} households")
+
+
+STEPS = {"boundaries": boundaries, "census": census, "monitoring": monitoring, "laei": laei,
+         "oa": oa, "addresses": addresses}
 
 
 def main(argv):

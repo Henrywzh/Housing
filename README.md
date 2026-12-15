@@ -32,6 +32,8 @@ uv pip install --python .venv/bin/python -r requirements.txt -e .
 | LSOA 2021 boundaries | full resolution, clipped to the coastline | 2021 | 4,994 LSOAs | ONS Open Geography Portal |
 | OA → LSOA → MSOA → borough lookup | | 2021 | 1,002 MSOAs, 33 boroughs | ONS Open Geography Portal |
 | Census 2021 | population (TS001), tenure (TS054), ethnic group (TS021) | 2021 | LSOA | Nomis |
+| Output areas + households | OA 2021 boundaries (generalised), households (TS041) | 2021 | 26,369 OAs, 3.42 m households | ONS, Nomis |
+| OS Open UPRN | every addressable location, filtered to London | Nov 2026 release | 5.3 m points | OS Data Hub |
 
 Notes:
 
@@ -45,7 +47,7 @@ Notes:
 ## Progress
 
 - [x] Week 1: data, first map (`figures/01_no2_map.png`), LAEI vs monitors (`figures/01_laei_vs_sites.png`)
-- [ ] Week 2: residential address points (OS Open UPRN + EPC), NO₂ at four scales
+- [x] Week 2: 5.3 m address points (OS Open UPRN, household-weighted by output area), NO₂ at four scales (`notebooks/02_exposure_scale.ipynb`)
 - [ ] Week 3: RQ1 models and spatial cross-validation
 - [ ] Week 4: TfL commute times, ONS rents, budget scenarios (RQ2)
 - [ ] Week 5: spatial regression and scale sensitivity (RQ3)
@@ -56,10 +58,16 @@ bias −0.9. Background sites MAE 2.9; roadside sites MAE 7.4 with LAEI 2.9 µg/
 Not an independent test (LAEI was checked against these monitors), but it already shows the
 roadside / background gap that RQ1 is about.
 
+Week 2: London-wide, the four scales barely differ (household-weighted mean 21.7 µg/m³ at the
+20 m cell, 21.9 as an LSOA mean; Spearman 0.93–0.98). Area means sit slightly above the homes'
+own values because they average in the road surface. Inside the LSOAs a main road runs through,
+homes differ by 8–15 µg/m³, and 18 LSOAs move 20+ percentile points when ranked by where people
+live rather than by the area mean.
+
 ## Layout
 
 ```
-src/no2h/        fetch.py (downloads), paths.py
+src/no2h/        fetch.py (downloads), exposure.py (NO₂ at four scales), paths.py
 notebooks/       01_data.ipynb, then 02_exposure_scale, 03_no2_model, 04_choice_sets, 05_equity_maup
 figures/         saved figures
 report/          the write-up

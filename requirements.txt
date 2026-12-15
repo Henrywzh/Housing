@@ -16,3 +16,4 @@ requests>=2.32
 jupyterlab>=4.2
 nbformat>=5.10
 ipykernel>=6.29
+pyarrow>=16
