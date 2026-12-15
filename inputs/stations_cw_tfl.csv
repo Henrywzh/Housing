@@ -1,0 +1,603 @@
+station,lat,lon,zone,lines,cw_min
+Abbey Road,51.53193,0.00374,2/3,DLR,18
+Abbey Wood,51.49117,0.12124,4,Elizabeth line|Southeastern|Thameslink,21
+Acton Central,51.50872,-0.26297,3,Mildmay,54
+Acton Main Line,51.51718,-0.26676,3,Elizabeth line|Great Western Railway,35
+Acton Town,51.50306,-0.28046,3,District|Piccadilly,44
+Albany Park,51.43545,0.12574,5,Southeastern,42
+Aldgate East,51.51504,-0.07238,1,District|Hammersmith & City,22
+Aldgate,51.51425,-0.07569,1,Circle|Metropolitan,25
+Alexandra Palace,51.59792,-0.12023,3,Great Northern|Thameslink,45
+All Saints,51.511,-0.01314,2,DLR,12
+Alperton,51.54063,-0.29961,4,Piccadilly,55
+Anerley,51.41215,-0.06589,4,Southern|Windrush,32
+Angel,51.53184,-0.10635,1,Northern,29
+Archway,51.56548,-0.13482,2+3,Northern,37
+Arnos Grove,51.61645,-0.13306,4,Piccadilly,52
+Arsenal,51.55866,-0.10746,2,Piccadilly,41
+Baker Street,51.52288,-0.15713,1,Bakerloo|Circle|Hammersmith & City|Jubilee|Metropolitan,28
+Balham,51.44326,-0.15271,3,Northern|Southern,35
+Bank,51.51318,-0.08928,1,Central|DLR|Northern|Waterloo & City,24
+Banstead,51.32935,-0.21316,6,166|Southern,64
+Barbican,51.52027,-0.09799,1,Circle|Hammersmith & City|Metropolitan,23
+Barking,51.53941,0.08098,4,District|Hammersmith & City|Suffragette|c2c,24
+Barking Riverside,51.51953,0.11596,4,Suffragette,37
+Barkingside,51.58569,0.08858,4,Central,36
+Barnehurst,51.46496,0.15965,6,229|602|669|89|N89|Southeastern|Thameslink,44
+Barnes Bridge,51.47201,-0.25263,3,South Western Railway,47
+Barnes,51.46709,-0.24216,3,South Western Railway,45
+Barons Court,51.49031,-0.21343,2,District|Piccadilly,37
+Battersea Park,51.47696,-0.14753,2,Southern,37
+Battersea Power Station,51.47993,-0.14214,1,Northern,29
+Bayswater,51.51228,-0.18794,1,Circle|District,36
+Beckenham Hill,51.42458,-0.01595,4,Southeastern|Thameslink,42
+Beckenham Junction,51.41103,-0.02581,4,162|354|54|Southeastern|Southern|Thameslink,48
+Beckton,51.51436,0.06145,3,DLR,24
+Beckton Park,51.50879,0.05493,3,DLR,21
+Becontree,51.54033,0.12702,5,District,32
+Bellingham,51.43291,-0.01933,3,Southeastern|Thameslink,41
+Belmont,51.34381,-0.19886,5,Southern,61
+Belsize Park,51.55031,-0.16465,2,Northern,40
+Belvedere,51.49212,0.15229,5,Southeastern,27
+Bermondsey,51.49775,-0.06399,2,Jubilee,11
+Berrylands,51.39905,-0.28071,5,South Western Railway,50
+Bethnal Green,51.52557,-0.05754,2,Central|Greater Anglia|Weaver,29
+Bexley,51.44022,0.1479,6,Southeastern,45
+Bexleyheath,51.4635,0.13373,5,Southeastern|Thameslink,55
+Bickley,51.4001,0.04524,5,Southeastern|Thameslink,46
+Birkbeck,51.40389,-0.05574,4,Southern,45
+Blackfriars,51.51158,-0.10366,1,Circle|District,27
+Blackheath,51.4658,0.00887,3,Southeastern|Thameslink,31
+Blackhorse Road,51.58676,-0.04119,3,Suffragette|Victoria,45
+Blackwall,51.50799,-0.00697,2,DLR,12
+Bond Street,51.514,-0.14962,1,Central|Elizabeth line|Jubilee,23
+Borough,51.5012,-0.09337,1,Northern,19
+Boston Manor,51.49564,-0.32494,4,Piccadilly,55
+Bounds Green,51.60703,-0.12423,3+4,Piccadilly,49
+Bow Church,51.52786,-0.02094,2,DLR,16
+Bow Road,51.52694,-0.02513,2,District|Hammersmith & City,21
+Bowes Park,51.60701,-0.12058,3+4,Great Northern,49
+Brent Cross,51.57665,-0.21362,3,Northern,45
+Brent Cross West Station,51.56843,-0.22549,3,Thameslink,48
+Brentford,51.48755,-0.30965,4,South Western Railway,54
+Brimsdown,51.65558,-0.03082,5,Greater Anglia,52
+Brixton,51.46296,-0.11454,2,Southeastern|Victoria,32
+Brockley,51.46465,-0.03754,2,Southern|Windrush,18
+Bromley North,51.40833,0.01699,4,Southeastern,48
+Bromley South,51.39998,0.01734,5,Southeastern|Thameslink,49
+Bromley-by-Bow,51.52484,-0.01154,2/3,District|Hammersmith & City,20
+Brondesbury Park,51.54073,-0.21005,2,Mildmay,40
+Brondesbury,51.54517,-0.20231,2,Mildmay,35
+Bruce Grove,51.59396,-0.06987,3,Greater Anglia|Weaver,49
+Buckhurst Hill,51.6266,0.04676,5,167|677|Central|W14,35
+Burnt Oak,51.60277,-0.26405,4,Northern,55
+Bush Hill Park,51.64152,-0.06922,5,377|Weaver,58
+Caledonian Road & Barnsbury,51.54304,-0.11673,2,Mildmay,35
+Caledonian Road,51.54852,-0.11849,2,Piccadilly,36
+Cambridge Heath (London),51.53197,-0.05728,2,Greater Anglia|Weaver,30
+Camden Road,51.54179,-0.1387,2,Mildmay,43
+Canada Water,51.49796,-0.04956,2,Jubilee|Windrush,7
+Canary Wharf,51.50484,-0.01936,2,DLR|Elizabeth line|Jubilee,2
+Canning Town,51.51386,0.00821,2/3,DLR|Jubilee,11
+Cannon Street,51.51151,-0.09043,1,Circle|District,22
+Canonbury,51.54873,-0.09219,2,Mildmay|Windrush,26
+Canons Park,51.6077,-0.29469,5,Jubilee,49
+Carshalton Beeches,51.35741,-0.1698,5,Southern,47
+Carshalton,51.36845,-0.16637,5,S3|Southern|Thameslink,66
+Castle Bar Park,51.52293,-0.33155,4,Great Western Railway,59
+Caterham,51.28214,-0.07831,6,407|434|Southern,68
+Catford Bridge,51.44474,-0.02479,3,Southeastern,30
+Catford,51.44441,-0.02632,3,Southeastern|Thameslink,31
+Chadwell Heath,51.56804,0.12896,5,Elizabeth line,40
+Chalk Farm,51.54412,-0.15339,2,Northern,37
+Chancery Lane,51.51825,-0.11158,1,Central,29
+Charing Cross,51.50741,-0.12728,1,Bakerloo|Northern,24
+Charlton,51.48681,0.03126,3,Southeastern|Thameslink,25
+Cheam,51.35548,-0.21417,5,Southern,54
+Chelsfield,51.35626,0.10907,6,Southeastern,40
+Chessington North,51.36404,-0.3007,6,South Western Railway,59
+Chessington South,51.35655,-0.30816,6,South Western Railway,61
+Chigwell,51.61792,0.07504,4,167|667|677|Central,40
+Chingford,51.63309,0.0099,5,Weaver,59
+Chipstead,51.30928,-0.1695,6,166|Southern,63
+Chislehurst,51.40556,0.05742,5,Southeastern,36
+Chiswick Park,51.49463,-0.26797,3,District,47
+Chiswick,51.48114,-0.26783,3,South Western Railway,51
+City Thameslink,51.51394,-0.10359,1,Thameslink,24
+Clapham Common,51.46174,-0.13832,2,Northern,30
+Clapham High Street,51.46548,-0.13252,2,Windrush,30
+Clapham Junction,51.46419,-0.17029,2,Mildmay|South Western Railway|Southern,37
+Clapham North,51.46513,-0.13002,2,Northern,31
+Clapham South,51.45265,-0.14758,2+3,Northern,34
+Clapton,51.56164,-0.05702,2+3,Greater Anglia|Weaver,46
+Clock House,51.40859,-0.04066,4,Southeastern,38
+Cockfosters,51.65152,-0.14917,5,Piccadilly,59
+Colindale,51.59542,-0.24992,4,Northern,50
+Colliers Wood,51.41816,-0.17809,3,Northern,40
+Coulsdon South,51.31584,-0.13789,6,Southern|Thameslink,39
+Coulsdon Town,51.32204,-0.13446,6,Southern,49
+Covent Garden,51.51309,-0.12444,1,Piccadilly,31
+Crayford,51.44828,0.17894,6,Southeastern,45
+Crews Hill,51.68449,-0.10689,6,Great Northern,66
+Cricklewood,51.55845,-0.21268,3,Thameslink,43
+Crofton Park,51.45519,-0.0365,3,Southeastern|Thameslink,28
+Crossharbour,51.49573,-0.01461,2,DLR,9
+Crouch Hill,51.5713,-0.11715,3,Suffragette,46
+Crystal Palace,51.41811,-0.07261,3+4,Southern|Windrush,31
+Custom House,51.50974,0.02671,3,DLR|Elizabeth line,14
+Cutty Sark (for Maritime Greenwich),51.48167,-0.01081,2+3,DLR,17
+Cyprus,51.50847,0.06392,3,DLR,16
+Dagenham Dock,51.52624,0.14666,5,c2c,27
+Dagenham East,51.5441,0.16602,5,District,35
+Dagenham Heathway,51.54164,0.14753,5,District,33
+Dalston Junction,51.54612,-0.07514,2,149|242|243|277|488|67|76|N242|Windrush,22
+Dalston Kingsland,51.54815,-0.0757,2,Mildmay,25
+Debden,51.64539,0.08378,6,Central,42
+Denmark Hill,51.4682,-0.08936,2,Southeastern|Thameslink|Windrush,26
+Deptford Bridge,51.47422,-0.02244,2+3,DLR,21
+Deptford,51.47885,-0.02627,2,Southeastern|Thameslink,25
+Devons Road,51.52267,-0.01761,2,DLR,17
+Dollis Hill,51.55195,-0.23907,3,Jubilee,37
+Drayton Green,51.51662,-0.33019,4,Great Western Railway,49
+Drayton Park,51.55277,-0.10551,2,Great Northern,34
+Ealing Broadway,51.51493,-0.3016,3,Central|District|Elizabeth line|Great Western Railway,36
+Ealing Common,51.51014,-0.28826,3,District|Piccadilly,46
+Earl's Court,51.49206,-0.19338,1+2,District|Piccadilly,31
+Earlsfield,51.44234,-0.18771,3,South Western Railway,37
+East Acton,51.51661,-0.24725,2,Central,48
+East Croydon,51.37545,-0.09278,5,Gatwick Express|Southeastern|Southern|Thameslink,35
+East Dulwich,51.46149,-0.08057,2,Southern,29
+East Finchley,51.58713,-0.16501,3,Northern,45
+East Ham,51.53895,0.05119,3+4,District|Hammersmith & City,23
+East India,51.50936,-0.00233,2/3,D3|DLR|N550|SL4,12
+East Putney,51.4592,-0.211,2+3,District,44
+Eastcote,51.57651,-0.39737,5,Metropolitan|Piccadilly,53
+Eden Park,51.39009,-0.02635,5,Southeastern,47
+Edgware Road (Bakerloo),51.52008,-0.16899,1,Bakerloo|Circle|District|Hammersmith & City,32
+Edgware,51.61365,-0.27493,5,Northern,55
+Edmonton Green,51.62493,-0.06111,4,Greater Anglia|Weaver,56
+Elephant & Castle,51.49428,-0.09967,1+2,Bakerloo|Northern|Southeastern|Thameslink,26
+Elm Park,51.54977,0.19864,6,District,43
+Elmers End,51.39849,-0.04957,4,Southeastern,39
+Elmstead Woods,51.41712,0.04427,4,Southeastern,32
+Elstree & Borehamwood,51.65307,-0.28008,6,107|292|Thameslink,54
+Eltham,51.45564,0.05247,4,Southeastern|Thameslink,39
+Elverson Road,51.46907,-0.01673,2+3,DLR,23
+Embankment,51.50706,-0.12267,1,Bakerloo|Circle|District|Northern,24
+Emerson Park,51.56864,0.22011,6,Liberty,43
+Enfield Chase,51.65325,-0.0907,5,Great Northern|Thameslink,61
+Enfield Lock,51.67092,-0.02853,6,Greater Anglia,42
+Enfield Town,51.65203,-0.07933,5,Weaver,64
+Epping,51.69368,0.11377,6,Central,47
+Epsom Downs,51.32369,-0.23896,6,166|Southern,70
+Erith,51.48167,0.17505,6,Southeastern,35
+Essex Road,51.54071,-0.09628,2,Great Northern,31
+Euston Square,51.5256,-0.13583,1,Circle|Hammersmith & City|Metropolitan,31
+Euston,51.528,-0.13378,1,Northern|Victoria,34
+Ewell East,51.3453,-0.24153,6,S2|Southern,58
+Ewell West,51.35005,-0.25699,6,418|467|South Western Railway,63
+Fairlop,51.59562,0.091,4,Central,38
+Falconwood,51.45915,0.07931,4,Southeastern,43
+Farringdon,51.5202,-0.10501,1,Circle|Elizabeth line|Hammersmith & City|Metropolitan|Thameslink,23
+Feltham,51.4479,-0.40984,6,South Western Railway,58
+Finchley Central,51.60092,-0.19253,4,Northern,47
+Finchley Road & Frognal,51.55027,-0.18314,2,Mildmay,37
+Finchley Road,51.54682,-0.17985,2,Jubilee|Metropolitan,29
+Finsbury Park,51.56423,-0.10655,2,Great Northern|Piccadilly|Thameslink|Victoria,37
+Forest Gate,51.54943,0.02435,3,Elizabeth line,23
+Forest Hill,51.43928,-0.05316,3,Southern|Windrush,26
+Fulham Broadway,51.48008,-0.19542,2,District,36
+Fulwell,51.43393,-0.34947,6,South Western Railway,63
+Gallions Reach,51.50894,0.07155,3,DLR,22
+Gants Hill,51.57654,0.06618,4,Central,32
+Gidea Park,51.5819,0.20596,6,Elizabeth line|Greater Anglia,45
+Gipsy Hill,51.42445,-0.08384,3,Southern,40
+Gloucester Road,51.49432,-0.18266,1,Circle|District|Piccadilly,28
+Golders Green,51.57226,-0.19404,3,Northern,43
+Goldhawk Road,51.502,-0.22671,2,Circle|Hammersmith & City,45
+Goodge Street,51.5206,-0.13436,1,Northern,30
+Goodmayes,51.56558,0.11081,4,Elizabeth line,35
+Gordon Hill,51.66333,-0.09461,5,Great Northern|Thameslink,62
+Gospel Oak,51.55533,-0.15077,2,Mildmay|Suffragette,45
+Grange Hill,51.61338,0.09207,4,462|Central,41
+Grange Park,51.64261,-0.09736,5,Great Northern,59
+Great Portland Street,51.52384,-0.14426,1,Circle|Hammersmith & City|Metropolitan,35
+Green Park,51.50695,-0.14279,1,Jubilee|Piccadilly|Victoria,24
+Greenford,51.54238,-0.34594,4,Central|Great Western Railway,56
+Greenwich,51.47811,-0.01351,2+3,DLR|Southeastern|Thameslink,18
+Grove Park,51.43086,0.02173,4,Southeastern,32
+Gunnersbury,51.49174,-0.27528,3,District|Mildmay,47
+Hackbridge,51.37672,-0.15329,4,Southern|Thameslink,64
+Hackney Central,51.54711,-0.05606,2,Mildmay,30
+Hackney Downs,51.54876,-0.06082,2,Greater Anglia|Weaver,30
+Hackney Wick,51.54341,-0.02492,2,Mildmay,27
+Hadley Wood,51.6685,-0.17617,6,Great Northern|Thameslink,54
+Haggerston,51.53871,-0.07567,2,Windrush,22
+Hainault,51.60366,0.09348,4,Central,42
+Hammersmith (H&C Line),51.49285,-0.22432,2,Circle|District|Hammersmith & City|Piccadilly,40
+Hampstead Heath,51.55521,-0.1657,2,Mildmay,41
+Hampstead,51.55624,-0.17746,2+3,Northern,37
+Hampton (London),51.41593,-0.37212,6,South Western Railway,69
+Hampton Court,51.40256,-0.34275,6,South Western Railway,65
+Hampton Wick,51.41452,-0.31249,6,South Western Railway,59
+Hanger Lane,51.53018,-0.2927,3,Central,46
+Hanwell,51.51183,-0.33858,4,Elizabeth line,41
+Harlesden,51.5363,-0.25777,3,Bakerloo|Lioness,46
+Harold Wood,51.59277,0.23313,6,Elizabeth line,44
+Harringay Green Lanes,51.57718,-0.09814,3,Suffragette,50
+Harringay,51.57736,-0.10514,3,Great Northern|Thameslink,40
+Harrow & Wealdstone,51.59222,-0.33489,5,Bakerloo|Lioness|Southern|West Midlands Trains,55
+Harrow-on-the-Hill,51.57919,-0.33722,5,Chiltern Railways|Metropolitan,43
+Hatch End,51.60942,-0.3686,6,Lioness,63
+Hatton Cross,51.46675,-0.42319,5+6,Piccadilly,68
+Haydons Road,51.42545,-0.18882,3,Thameslink,51
+Hayes & Harlington,51.5031,-0.42068,5,Elizabeth line|Great Western Railway,45
+Hayes (Kent),51.37633,0.01056,5,Southeastern,52
+Headstone Lane,51.60265,-0.35722,5,Lioness,62
+Heathrow Terminal 4,51.4584,-0.44562,6,Elizabeth line|Piccadilly,75
+Heathrow Terminal 5,51.47005,-0.49057,6,Elizabeth line|Heathrow Express|Piccadilly,68
+Heathrow Terminals 2 & 3,51.47161,-0.45353,6,Elizabeth line|Heathrow Express|Piccadilly,62
+Hendon Central,51.5833,-0.22642,3+4,Northern,49
+Hendon,51.58007,-0.23867,3+4,Thameslink,43
+Herne Hill,51.45331,-0.10229,2+3,Southeastern|Thameslink,38
+Heron Quays,51.50338,-0.02142,2,DLR,1
+High Barnet,51.65054,-0.1943,5,Northern,59
+High Street Kensington,51.50106,-0.19279,1,Circle|District,32
+Highams Park,51.60835,-0.00022,4,Weaver,54
+Highbury & Islington,51.54626,-0.10354,2,Great Northern|Mildmay|Victoria|Windrush,27
+Highgate,51.57753,-0.14586,3,Northern,43
+Hillingdon,51.55371,-0.44983,6,Metropolitan|Piccadilly,63
+Hither Green,51.45202,-0.00094,3,Southeastern,33
+Holborn,51.51758,-0.12047,1,Central|Piccadilly,29
+Holland Park,51.50714,-0.20568,2,Central,36
+Holloway Road,51.5527,-0.11324,2,Piccadilly,41
+Homerton,51.54701,-0.04236,2,Mildmay,26
+Honor Oak Park,51.44999,-0.0455,3,Southern|Windrush,21
+Hornchurch,51.55409,0.21912,6,District,38
+Hornsey,51.58646,-0.11198,3,Great Northern,42
+Hounslow Central,51.47129,-0.36658,4,Piccadilly,63
+Hounslow East,51.47321,-0.35647,4,Piccadilly,62
+Hounslow,51.46195,-0.36228,5,South Western Railway,65
+Hounslow West,51.47347,-0.38654,5,Piccadilly,65
+Hoxton,51.53151,-0.07568,1+2,Windrush,21
+Hyde Park Corner,51.50303,-0.15244,1,Piccadilly,27
+Ickenham,51.56177,-0.44222,6,Metropolitan|Piccadilly,60
+Ilford,51.55912,0.06968,4,Elizabeth line|Greater Anglia,28
+Imperial Wharf,51.47495,-0.18282,2,Mildmay|Southern,40
+Island Gardens,51.48781,-0.01014,2,DLR,15
+Isleworth,51.47476,-0.33691,4,South Western Railway,60
+Kenley,51.32478,-0.10093,6,Southern,56
+Kennington,51.48834,-0.10596,1+2,Northern,24
+Kensal Green,51.53054,-0.22505,2,Bakerloo|Lioness,40
+Kensal Rise,51.53455,-0.21996,2,Mildmay,41
+Kensington (Olympia),51.49776,-0.21019,2,District|Mildmay|Southern,42
+Kent House,51.41222,-0.04525,4,Southeastern,43
+Kentish Town,51.5504,-0.14055,2,East Midlands Railway|Northern|Thameslink,34
+Kentish Town West,51.54655,-0.14666,2,Mildmay,43
+Kenton,51.58178,-0.31695,4,Bakerloo|Lioness,49
+Kew Bridge,51.48951,-0.28711,3,South Western Railway,51
+Kew Gardens,51.47707,-0.28515,3+4,District|Mildmay,49
+Kidbrooke,51.46212,0.0275,3,Southeastern,39
+Kilburn High Road,51.53728,-0.19224,2,Lioness,39
+Kilburn Park,51.53498,-0.19423,2,Bakerloo,37
+Kilburn,51.54718,-0.20425,2,Jubilee,32
+King George V,51.502,0.06262,3,DLR,19
+King's Cross St. Pancras,51.53066,-0.12319,1,Circle|Hammersmith & City|Metropolitan|Northern|Piccadilly|Victoria,32
+Kingsbury,51.58485,-0.27879,4,Jubilee,45
+Kingston,51.41275,-0.30117,6,South Western Railway,56
+Kingswood,51.29472,-0.21125,6,Southern,71
+Knightsbridge,51.50167,-0.16051,1,137|19|22|452|C1|N137|N19|N22|Piccadilly,30
+Knockholt,51.34579,0.13085,6,Southeastern,53
+Ladbroke Grove,51.51745,-0.21039,2,Circle|Hammersmith & City,44
+Ladywell,51.45624,-0.01904,3,Southeastern,30
+Lambeth North,51.49881,-0.11231,1,Bakerloo,25
+Lancaster Gate,51.51172,-0.17549,1,Central,30
+Langdon Park,51.51517,-0.01415,2,DLR,15
+Latimer Road,51.51339,-0.2178,2,Circle|Hammersmith & City,44
+Lea Bridge,51.56655,-0.03667,3,55|56|Greater Anglia|N38|N55,28
+Lee,51.44976,0.01349,3,Southeastern,34
+Leicester Square,51.51139,-0.12843,1,Northern|Piccadilly,28
+Lewisham,51.46518,-0.01345,2+3,DLR|Southeastern|Thameslink,24
+Leyton Midland Road,51.56972,-0.00805,3,Suffragette,31
+Leyton,51.55659,-0.00552,3,Central,22
+Leytonstone High Road,51.56355,0.00842,3,Suffragette,30
+Leytonstone,51.56832,0.00819,3+4,Central,23
+Limehouse,51.51247,-0.03981,2,DLR|c2c,13
+Liverpool Street,51.51755,-0.08261,1,Central|Circle|Elizabeth line|Hammersmith & City|Metropolitan,19
+London Blackfriars,51.51181,-0.10333,1,Southeastern|Thameslink,28
+London Bridge,51.50537,-0.08748,1,Jubilee|Northern|Southeastern|Southern|Thameslink,13
+London Cannon Street,51.51138,-0.09029,1,Southeastern,23
+London Charing Cross,51.50803,-0.1248,1,Southeastern,22
+London City Airport,51.50342,0.04874,3,DLR,15
+London Euston,51.52814,-0.13392,1,Avanti West Coast|Lioness|West Midlands Trains,35
+London Fenchurch Street,51.51165,-0.0789,1,c2c,25
+London Fields,51.54115,-0.05775,2,Greater Anglia|Weaver,37
+London King's Cross,51.53088,-0.12293,1,Grand Central|Great Northern|Hull Trains|London North Eastern Railway|Lumo|Thameslink,33
+London Liverpool Street,51.51799,-0.08143,1,Elizabeth line|Greater Anglia|Weaver|c2c,20
+London Marylebone,51.52252,-0.16291,1,Chiltern Railways,29
+London Paddington,51.516,-0.17617,1,Elizabeth line|Great Western Railway|Heathrow Express,32
+London St Pancras International LL,51.53217,-0.12734,1,Hull Trains|Thameslink,33
+London St Pancras International,51.53239,-0.12719,1,East Midlands Railway|Hull Trains|Southeastern|Thameslink,33
+London Victoria,51.49526,-0.14456,1,Gatwick Express|Southeastern|Southern|Thameslink,28
+London Waterloo East,51.50408,-0.1089,1,Southeastern,22
+London Waterloo,51.5033,-0.11311,1,South Western Railway,19
+Loughborough Junction,51.4663,-0.10218,2,Southeastern|Thameslink,35
+Loughton,51.64144,0.05548,6,167|20|397|677|Central|W14,39
+Lower Sydenham,51.42483,-0.03334,4,Southeastern,34
+Maida Vale,51.52978,-0.18576,2,Bakerloo,33
+Malden Manor,51.38473,-0.26127,4,South Western Railway,55
+Manor House,51.57074,-0.09612,2+3,Piccadilly,44
+Manor Park,51.55248,0.04634,3+4,Elizabeth line,27
+Mansion House,51.51212,-0.09401,1,Circle|District,25
+Marble Arch,51.51342,-0.15895,1,Central,31
+Maryland,51.54608,0.00581,3,Elizabeth line,26
+Marylebone,51.52232,-0.16321,1,Bakerloo,27
+Maze Hill,51.48262,0.00291,3,Southeastern|Thameslink,24
+Meridian Water,51.6101,-0.0509,4,192|341|Greater Anglia,37
+Mile End,51.52512,-0.03364,2,Central|District|Hammersmith & City,17
+Mill Hill Broadway,51.61309,-0.24924,4,Thameslink,49
+Mill Hill East,51.60823,-0.20999,4,Northern,49
+Mitcham Eastfields,51.40774,-0.15465,3,Southern|Thameslink,50
+Mitcham Junction,51.39295,-0.15776,4,Southern|Thameslink,60
+Monument,51.5107,-0.08597,1,Circle|District,19
+Moor Park,51.62985,-0.43245,6+7,Metropolitan,53
+Moorgate,51.51833,-0.08863,1,Circle|Great Northern|Hammersmith & City|Metropolitan|Northern,19
+Morden South,51.39612,-0.19946,4,Thameslink,51
+Morden,51.40214,-0.19484,4,Northern,45
+Mornington Crescent,51.53468,-0.13879,2,Northern,34
+Mortlake,51.46809,-0.26711,3,South Western Railway,47
+Motspur Park,51.3952,-0.23953,4,South Western Railway,51
+Mottingham,51.44022,0.05005,4,Southeastern,37
+Mudchute,51.4907,-0.01474,2,DLR,13
+Neasden,51.55399,-0.24984,3,Jubilee,37
+New Barnet,51.64858,-0.173,5,Great Northern|Thameslink,50
+New Beckenham,51.41677,-0.03527,4,Southeastern,37
+New Cross ELL,51.47634,-0.03244,2,Southeastern|Windrush,15
+New Cross Gate,51.47513,-0.0404,2,Southern|Windrush,14
+New Eltham,51.43806,0.07053,4,Southeastern,37
+New Malden,51.40407,-0.25594,4,South Western Railway,48
+New Southgate,51.61411,-0.14304,4,Great Northern|Thameslink,44
+Newbury Park,51.57573,0.09,4,Central,40
+Nine Elms,51.47991,-0.12848,1,Northern,25
+Norbiton,51.41236,-0.28403,5,South Western Railway,52
+Norbury,51.41145,-0.12193,3,Southern,55
+North Acton,51.52352,-0.25976,2+3,Central,44
+North Dulwich,51.45451,-0.08792,2+3,Southern,29
+North Ealing,51.5175,-0.28887,3,Piccadilly,49
+North Greenwich,51.50047,0.00429,2/3,Jubilee,10
+North Harrow,51.58487,-0.36241,5,Metropolitan,45
+North Sheen,51.46516,-0.28788,3,South Western Railway,51
+North Wembley,51.56257,-0.30399,4,Bakerloo|Lioness,53
+Northfields,51.49932,-0.31472,3,Piccadilly,51
+Northolt Park,51.55754,-0.35947,5,Chiltern Railways,57
+Northolt,51.54824,-0.3687,5,Central,54
+Northumberland Park,51.60197,-0.05393,3,Greater Anglia,36
+Northwick Park,51.57848,-0.31806,4,Metropolitan,45
+Northwood Hills,51.60057,-0.40946,6,Metropolitan,51
+Northwood,51.61105,-0.42383,6,Metropolitan,53
+Norwood Junction,51.39702,-0.07522,4,Southeastern|Southern|Thameslink|Windrush,31
+Notting Hill Gate,51.50913,-0.1961,1+2,Central|Circle|District,37
+Nunhead,51.46683,-0.05227,2,Southeastern|Thameslink,28
+Oakleigh Park,51.63768,-0.16621,4,Great Northern|Thameslink,46
+Oakwood,51.64773,-0.13218,5,Piccadilly,60
+Old Street,51.52585,-0.08815,1,Great Northern|Northern,26
+Orpington,51.3733,0.08909,6,Southeastern|Thameslink,39
+Osterley,51.48127,-0.35222,4,Piccadilly,60
+Oval,51.48185,-0.11244,2,Northern,27
+Oxford Circus,51.51522,-0.1419,1,Bakerloo|Central|Victoria,28
+Paddington,51.51651,-0.1764,1,Bakerloo|Circle|District|Elizabeth line,31
+Paddington (H&C Line)-Underground,51.51819,-0.17831,1,Circle|Hammersmith & City,34
+Palmers Green,51.61831,-0.11044,4,Great Northern|Thameslink,50
+Park Royal,51.52712,-0.28434,3,Piccadilly,53
+Parsons Green,51.47528,-0.20117,2,District,40
+Peckham Rye,51.47003,-0.06941,2,Southeastern|Southern|Thameslink|Windrush,21
+Penge East,51.41933,-0.05422,4,Southeastern,35
+Penge West,51.41756,-0.06084,4,Southern|Windrush,28
+Perivale,51.53672,-0.32345,4,Central,50
+Petts Wood,51.38862,0.07448,5,Southeastern|Thameslink,41
+Piccadilly Circus,51.51005,-0.1338,1,Bakerloo|Piccadilly,28
+Pimlico,51.4891,-0.13376,1,Victoria,31
+Pinner,51.5929,-0.38116,5,Metropolitan,47
+Plaistow,51.53134,0.01745,3,District|Hammersmith & City,19
+Plumstead,51.4898,0.08426,4,Southeastern|Thameslink,24
+Ponders End,51.64226,-0.03508,5,Greater Anglia,47
+Pontoon Dock,51.50221,0.03211,3,129|241|330|DLR,13
+Poplar,51.50774,-0.01738,2,DLR,8
+Preston Road,51.57197,-0.29511,4,Metropolitan,42
+Prince Regent,51.50926,0.03416,3,DLR,14
+Pudding Mill Lane,51.5343,-0.01276,2/3,DLR,20
+Purley Oaks,51.34705,-0.09886,6,Southern,41
+Purley,51.33758,-0.11403,6,Southern|Thameslink,41
+Putney Bridge,51.46826,-0.20873,2,District,41
+Putney,51.4613,-0.21648,2+3,South Western Railway,41
+Queen's Park,51.53406,-0.20478,2,Bakerloo|Lioness,38
+Queens Road Peckham,51.47357,-0.05731,2,Southern|Windrush,20
+Queensbury,51.59419,-0.28622,4,Jubilee,49
+Queenstown Road (Battersea),51.47497,-0.14668,2,South Western Railway,37
+Queensway,51.51031,-0.18715,1,Central,34
+Rainham (London),51.51672,0.19063,6,c2c,31
+Ravensbourne,51.41419,-0.00756,4,Southeastern|Thameslink,46
+Ravenscourt Park,51.49412,-0.23588,2,District,40
+Rayners Lane,51.57515,-0.37113,5,Metropolitan|Piccadilly,57
+Raynes Park,51.40917,-0.23015,4,South Western Railway,44
+Rectory Road,51.5585,-0.06827,2,Greater Anglia|Weaver,37
+Redbridge,51.57624,0.04536,4,Central,29
+Reedham (Surrey),51.33112,-0.12342,6,Southern,52
+Regent's Park,51.52334,-0.14644,1,Bakerloo,29
+Richmond,51.46315,-0.30145,4,District|Mildmay|South Western Railway,46
+Riddlesdown,51.33249,-0.09939,6,Thameslink,45
+Roding Valley,51.6172,0.04365,4,Central,35
+Romford,51.57483,0.18324,6,Elizabeth line|Greater Anglia|Liberty,42
+Rotherhithe,51.50082,-0.05205,2,Windrush,11
+Royal Albert,51.50836,0.04593,3,DLR,19
+Royal Oak,51.51911,-0.18875,2,Circle|Hammersmith & City,41
+Royal Victoria,51.50934,0.0185,3,DLR,13
+Ruislip Gardens,51.56074,-0.41071,5,Central,58
+Ruislip Manor,51.5732,-0.41297,6,Metropolitan|Piccadilly,55
+Ruislip,51.57135,-0.4219,6,Metropolitan|Piccadilly,56
+Russell Square,51.52307,-0.12429,1,Piccadilly,34
+Sanderstead,51.34828,-0.09368,6,Thameslink,40
+Selhurst,51.39193,-0.0883,4,Southern,42
+Seven Kings,51.56403,0.0971,4,Elizabeth line|Greater Anglia,33
+Seven Sisters,51.5828,-0.07393,3,Greater Anglia|Victoria|Weaver,44
+Shadwell,51.51149,-0.05679,2,DLR|Windrush,14
+Shepherds Bush,51.50483,-0.21823,2,Central|Mildmay|Southern,36
+Shepherd's Bush Market,51.50558,-0.22637,2,Circle|Hammersmith & City,44
+Shoreditch High Street,51.52338,-0.07525,1,Windrush,17
+Shortlands,51.4058,0.00178,4,Southeastern|Thameslink,48
+Sidcup,51.43387,0.10379,5,Southeastern,42
+Silver Street,51.61469,-0.06724,4,Greater Anglia|Weaver,52
+Slade Green,51.46779,0.19049,6,Southeastern|Thameslink,31
+Sloane Square,51.49227,-0.15638,1,Circle|District,27
+Snaresbrook,51.58068,0.02144,4,Central,28
+South Acton,51.4997,-0.27016,3,Mildmay,55
+South Bermondsey,51.48814,-0.05468,2,Southern,23
+South Croydon,51.36297,-0.09346,5,Gatwick Express|Southern|Thameslink,41
+South Ealing,51.501,-0.30742,3,Piccadilly,50
+South Greenford,51.53375,-0.3367,4,Great Western Railway,62
+South Hampstead,51.54143,-0.17888,2,Lioness,33
+South Harrow,51.56489,-0.35249,5,Piccadilly,55
+South Kensington,51.49409,-0.17414,1,Circle|District|Piccadilly,27
+South Kenton,51.57022,-0.30845,4,Bakerloo|Lioness,55
+South Merton,51.40299,-0.20516,4,Thameslink,50
+South Quay,51.50005,-0.01597,2,DLR,7
+South Ruislip,51.55689,-0.39909,5,Central|Chiltern Railways,54
+South Tottenham,51.58037,-0.0721,3,Suffragette,47
+South Wimbledon,51.41531,-0.19201,3+4,Northern,42
+South Woodford,51.59191,0.02734,4,Central,30
+Southall,51.50596,-0.37861,4,Elizabeth line|Great Western Railway,40
+Southbury,51.6487,-0.05244,5,Greater Anglia|Weaver,60
+Southfields,51.44507,-0.2066,3,District,46
+Southgate,51.63231,-0.12782,4,Piccadilly,57
+Southwark,51.50427,-0.10533,1,Jubilee,19
+St Helier (London),51.3899,-0.19877,4,Thameslink,53
+St James Street (London),51.58098,-0.03292,3,Weaver,44
+St Johns (London),51.46939,-0.02272,2,Southeastern,29
+St Margarets (London),51.45524,-0.3202,4,South Western Railway,53
+St Mary Cray,51.39475,0.10638,6,Southeastern|Thameslink,57
+St. James's Park,51.49954,-0.13361,1,Circle|District,22
+St. John's Wood,51.53452,-0.17395,2,Jubilee,26
+St. Paul's,51.51494,-0.09757,1,Central,28
+Stamford Brook,51.49492,-0.2457,2,District,42
+Stamford Hill,51.57447,-0.07668,3,Greater Anglia|Weaver,45
+Stanmore,51.61984,-0.30327,5,Jubilee,51
+Star Lane,51.52079,0.00416,2/3,276|323|DLR,16
+Stepney Green,51.52186,-0.0466,2,District|Hammersmith & City,18
+Stockwell,51.47218,-0.12264,2,Northern|Victoria,28
+Stoke Newington,51.56523,-0.07289,2,Greater Anglia|Weaver,38
+Stonebridge Park,51.54404,-0.27586,3,Bakerloo|Lioness,48
+Stoneleigh,51.3634,-0.24866,5,406|South Western Railway,58
+Stratford,51.54182,-0.00338,2/3,Central|DLR|Elizabeth line|Greater Anglia|Jubilee|Mildmay|c2c,14
+Stratford High Street,51.5382,-0.00108,2/3,DLR,19
+Stratford International,51.54527,-0.00964,2/3,DLR,21
+Strawberry Hill,51.43896,-0.33936,5,South Western Railway,62
+Streatham Common,51.41873,-0.13601,3,Southern,48
+Streatham Hill,51.43819,-0.12716,3,Southern,46
+Streatham,51.42581,-0.13155,3,Southern|Thameslink,38
+Sudbury & Harrow Road,51.5544,-0.31547,4,Chiltern Railways,62
+Sudbury Hill Harrow,51.55846,-0.3358,4,Chiltern Railways,61
+Sudbury Hill,51.55695,-0.33643,4,Piccadilly,61
+Sudbury Town,51.55082,-0.31574,4,Piccadilly,59
+Sundridge Park,51.41378,0.02145,4,Southeastern,44
+Surbiton,51.39246,-0.30396,6,South Western Railway,41
+Surrey Quays,51.4932,-0.04752,2,Windrush,11
+Sutton (London),51.35953,-0.19121,5,Southern|Thameslink,51
+Sutton Common,51.37489,-0.19634,4,Thameslink,65
+Swiss Cottage,51.54368,-0.17489,2,Jubilee,28
+Sydenham Hill,51.43271,-0.08034,3,Southeastern,49
+Sydenham,51.42725,-0.05424,3,Southern|Windrush,26
+Syon Lane,51.48179,-0.32484,4,South Western Railway,57
+Tadworth,51.29164,-0.23597,6,Southern,73
+Tattenham Corner,51.30918,-0.24261,6,Southern,77
+Teddington,51.42448,-0.33271,6,South Western Railway,64
+Temple,51.51101,-0.11426,1,Circle|District,24
+Thames Ditton,51.3891,-0.33915,6,South Western Railway,59
+Theydon Bois,51.67176,0.10308,6,Central,46
+Thornton Heath,51.39878,-0.10031,4,Southern,49
+Tolworth,51.37686,-0.27946,5,South Western Railway,58
+Tooting Bec,51.43568,-0.15974,3,Northern,36
+Tooting Broadway,51.42763,-0.16837,3,Northern,40
+Tooting,51.41985,-0.16128,3,Thameslink,48
+Tottenham Court Road,51.51572,-0.1304,1,Central|Elizabeth line|Northern,25
+Tottenham Hale,51.58821,-0.06008,3,Greater Anglia|Victoria,38
+Totteridge & Whetstone,51.6306,-0.17921,4,Northern,54
+Tower Gateway,51.51062,-0.07482,1,DLR,21
+Tower Hill,51.50997,-0.07655,1,Circle|District,23
+Tufnell Park,51.55682,-0.13843,2,Northern,39
+Tulse Hill,51.43986,-0.10508,3,Southern|Thameslink,33
+Turkey Street,51.67263,-0.04722,6,Greater Anglia|Weaver,58
+Turnham Green,51.49515,-0.25455,2+3,District|Piccadilly,44
+Turnpike Lane,51.59027,-0.10295,3,Piccadilly,46
+Twickenham,51.45003,-0.33039,5,South Western Railway,48
+Upminster Bridge,51.55856,0.23581,6,District,36
+Upminster,51.55904,0.25088,6,District|Liberty|c2c,28
+Upney,51.53837,0.10153,4,District,29
+Upper Holloway,51.56363,-0.12951,2,Suffragette,43
+Upper Warlingham,51.30851,-0.07795,6,Thameslink,49
+Upton Park,51.53534,0.03526,3,District|Hammersmith & City,20
+Uxbridge,51.54657,-0.47795,6,Metropolitan|Piccadilly,64
+Vauxhall,51.48597,-0.12355,1+2,South Western Railway|Victoria,29
+Victoria,51.49636,-0.1431,1,Circle|District|Victoria,29
+Waddon,51.3674,-0.11734,5,Southern,40
+Wallington,51.36039,-0.15083,5,Southern,44
+Walthamstow Central,51.58294,-0.01985,3,Victoria|Weaver,45
+Walthamstow Queens Road,51.5815,-0.02385,3,Suffragette,42
+Wandsworth Common,51.44618,-0.16339,3,Southern,46
+Wandsworth Road,51.47022,-0.13852,2,Windrush,35
+Wandsworth Town,51.46105,-0.18812,2,South Western Railway,39
+Wanstead Park,51.55169,0.02621,3,Suffragette,27
+Wanstead,51.5755,0.02853,4,Central,27
+Wapping,51.50439,-0.05593,2,Windrush,14
+Warren Street,51.52495,-0.13832,1,Northern|Victoria,32
+Warwick Avenue,51.52326,-0.18378,2,Bakerloo,33
+Waterloo,51.5033,-0.11478,1,Bakerloo|Jubilee|Northern|Waterloo & City,21
+Welling,51.4648,0.10169,4,Southeastern,47
+Wembley Central,51.55231,-0.29664,4,Bakerloo|Lioness|Southern,50
+Wembley Park,51.5632,-0.27926,4,Jubilee|Metropolitan,39
+Wembley Stadium,51.55442,-0.28561,4,Chiltern Railways,49
+West Acton,51.518,-0.28098,3,Central,43
+West Brompton,51.48716,-0.1956,2,District|Mildmay|Southern,35
+West Croydon,51.37843,-0.10258,5,Southern|Windrush,37
+West Drayton,51.51006,-0.47223,6,Elizabeth line|Great Western Railway,49
+West Dulwich,51.44072,-0.09137,3,Southeastern,43
+West Ealing,51.51351,-0.32013,3,Elizabeth line|Great Western Railway,39
+West Finchley,51.60943,-0.18836,4,Northern,52
+West Ham,51.52817,0.00499,2/3,DLR|District|Hammersmith & City|Jubilee|c2c,12
+West Hampstead,51.54705,-0.19112,2,Jubilee|Mildmay,29
+West Hampstead Thameslink,51.54848,-0.19184,2,Thameslink,32
+West Harrow,51.57971,-0.3534,5,Metropolitan,48
+West India Quay,51.50703,-0.02031,2,DLR,5
+West Kensington,51.49046,-0.20664,2,District,35
+West Norwood,51.43175,-0.10383,3,Southern,38
+West Ruislip,51.56972,-0.43783,6,Central|Chiltern Railways,61
+West Silvertown,51.50284,0.02246,3,DLR,12
+West Sutton,51.36585,-0.20517,5,Thameslink,63
+West Wickham,51.3813,-0.01443,5,Southeastern,51
+Westbourne Park,51.52111,-0.20106,2,Circle|Hammersmith & City,43
+Westcombe Park,51.4842,0.0184,3,Southeastern|Thameslink,27
+Westferry,51.50943,-0.02675,2,DLR,8
+Westminster,51.50132,-0.12486,1,Circle|District|Jubilee,23
+White City,51.51196,-0.2243,2,Central,38
+White Hart Lane,51.60504,-0.07091,3,Greater Anglia|Weaver,50
+Whitechapel,51.51979,-0.05995,2,District|Elizabeth line|Hammersmith & City|Windrush,13
+Whitton,51.44961,-0.35768,5,South Western Railway,53
+Whyteleafe,51.30996,-0.08115,6,439|Southern|Thameslink,57
+Whyteleafe South,51.30339,-0.07692,6,407|434|439|Southern,59
+Willesden Green,51.54915,-0.22154,2+3,Jubilee|Metropolitan,35
+Willesden Junction,51.53238,-0.24442,2+3,Bakerloo|Lioness|Mildmay,44
+Wimbledon Chase,51.40956,-0.21403,3,Thameslink,52
+Wimbledon Park,51.43457,-0.19972,3,District,48
+Wimbledon,51.42122,-0.20644,3,District|South Western Railway|Thameslink,43
+Wimbledon Tram Stop,51.42105,-0.20582,3,Tram,42
+Winchmore Hill,51.63394,-0.1009,4,Great Northern|Thameslink,53
+Wood Green,51.59748,-0.10989,3,Piccadilly,47
+Wood Lane,51.50967,-0.22453,2,Circle|Hammersmith & City,41
+Wood Street,51.58658,-0.00241,4,Weaver,49
+Woodford,51.6069,0.03397,4,Central,33
+Woodgrange Park,51.54926,0.04442,3+4,Suffragette,34
+Woodmansterne,51.31902,-0.15426,6,Southern,61
+Woodside Park,51.61801,-0.18542,4,Northern,50
+Woolwich,51.49217,0.07059,4,122|161|177|180|244|291|301|380|422|469|53|54|672|96|99|Elizabeth line|N1|N472|N53|SL11,17
+Woolwich Arsenal,51.48996,0.06916,4,DLR|Southeastern|Thameslink,22
+Woolwich Dockyard,51.49113,0.05464,3,Southeastern,31
+Worcester Park,51.38125,-0.24517,4,South Western Railway,52

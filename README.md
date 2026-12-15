@@ -34,6 +34,9 @@ uv pip install --python .venv/bin/python -r requirements.txt -e .
 | Census 2021 | population (TS001), tenure (TS054), ethnic group (TS021) | 2021 | LSOA | Nomis |
 | Output areas + households | OA 2021 boundaries (generalised), households (TS041) | 2021 | 26,369 OAs, 3.42 m households | ONS, Nomis |
 | OS Open UPRN | every addressable location, filtered to London | Nov 2026 release | 5.3 m points | OS Data Hub |
+| ONS private rents 2025 | one-bed and studio rents by postcode district and borough (VOA sample) | 2025 | 329 districts | ONS ad hoc 3264 |
+| OS Code-Point Open | postcode centroids, to place postcode districts in LSOAs | Oct 2026 | 180,486 London postcodes | OS Data Hub |
+| Station commutes | TfL Journey Planner, station → Canary Wharf, arrive 08:40 Thu | Oct 2026 | 602 stations | `inputs/stations_cw_tfl.csv` |
 | LAEI 2022 road traffic | annual average daily flow by vehicle type, major-road links; minor-road vkm per 1 km cell | 2022 | 79,437 links | London Datastore |
 
 Notes:
@@ -50,7 +53,7 @@ Notes:
 - [x] Week 1: data, first map (`figures/01_no2_map.png`), LAEI vs monitors (`figures/01_laei_vs_sites.png`)
 - [x] Week 2: 5.3 m address points (OS Open UPRN, household-weighted by output area), NO₂ at four scales (`notebooks/02_exposure_scale.ipynb`)
 - [x] Week 3: six NO₂ models, random vs spatial cross-validation (`notebooks/03_no2_model.ipynb`)
-- [ ] Week 4: TfL commute times, ONS rents, budget scenarios (RQ2)
+- [x] Week 4: commute to Canary Wharf, ONS 2025 rents, budget × commute × NO₂ choice sets (`notebooks/04_choice_sets.ipynb`)
 - [ ] Week 5: spatial regression and scale sensitivity (RQ3)
 - [ ] Week 6: report
 
@@ -74,12 +77,20 @@ ranks like LAEI (Spearman 0.70; 0.79 across LSOAs) but puts 34% of households ab
 against LAEI's 15%: half the monitors are roadside (preferential sampling), which
 cross-validation on the monitors cannot reveal. RQ2–RQ3 therefore use LAEI for exposure.
 
+Week 4 (RQ2): in 2022 London NO₂ rises with rent (LSOA Spearman 0.83), even at equal commute
+times. Within 45 minutes of Canary Wharf, an NO₂ ≤ 25 condition keeps ~100% of what a £1,350
+one-bed budget reaches but 75% of what £1,850 reaches; NO₂ ≤ 20 keeps 8–23%. Clean air is bought
+with commute time, not rent. Commute is station-based (TfL's keyless quota refused 5,000
+door-to-door requests): against 81 direct TfL journeys, +4.5 min bias, correlation 0.93.
+
 ## Layout
 
 ```
 src/no2h/        fetch.py (downloads), exposure.py (NO₂ at four scales), features.py (20 m LUR
-                 features), models.py (six methods, random and spatial CV), paths.py
+                 features), models.py (six methods, random and spatial CV), commute.py,
+                 rents.py, choice.py (RQ2), paths.py
 notebooks/       01_data.ipynb, then 02_exposure_scale, 03_no2_model, 04_choice_sets, 05_equity_maup
+inputs/          small tracked inputs (station commute times)
 figures/         saved figures
 report/          the write-up
 ```
