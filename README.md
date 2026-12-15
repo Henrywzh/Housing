@@ -21,6 +21,12 @@ uv pip install --python .venv/bin/python -r requirements.txt -e .
 .venv/bin/jupyter lab notebooks/
 ```
 
+Rebuild the report (pandoc + xelatex):
+
+```bash
+cd report && pandoc report.md -o report.pdf --pdf-engine=xelatex --resource-path=.
+```
+
 `data/` is not in git: every file is rebuilt by `no2h.fetch` from the sources below.
 
 ## Data
@@ -56,7 +62,7 @@ Notes:
 - [x] Week 3: six NO₂ models, random vs spatial cross-validation (`notebooks/03_no2_model.ipynb`)
 - [x] Week 4: commute to Canary Wharf, ONS 2025 rents, budget × commute × NO₂ choice sets (`notebooks/04_choice_sets.ipynb`)
 - [x] Week 5: spatial regression and scale sensitivity (`notebooks/05_equity_maup.ipynb`)
-- [ ] Week 6: report
+- [x] Week 6: report (`report/report.pdf`, 6 pages; source `report/report.md`)
 
 First result (week 1): LAEI's 20 m cell against the 80 monitors, 2022: MAE 5.5 µg/m³,
 bias −0.9. Background sites MAE 2.9; roadside sites MAE 7.4 with LAEI 2.9 µg/m³ low on average.
