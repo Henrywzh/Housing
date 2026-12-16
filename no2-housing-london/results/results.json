@@ -1,4 +1,250 @@
 {
+ "decay": {
+  "above25_corrected": 0.17647,
+  "cal": {
+   "LUR_monitors_plus_tubes": {
+    "all": 0.832273840761526,
+    "setback": 0.741096405940953
+   },
+   "decay_exp_10_m": {
+    "all": 0.9830626259583344,
+    "setback": 0.9635833262841422
+   },
+   "decay_monotone": {
+    "all": 0.9863281366680234,
+    "setback": 0.9331804350164095
+   }
+  },
+  "choice": {
+   "b1550_45_no2_20": {
+    "LAEI": 29845,
+    "decay": 20903
+   },
+   "b1550_45_no2_25": {
+    "LAEI": 179210,
+    "decay": 176253
+   },
+   "b1550_60_no2_20": {
+    "LAEI": 117072,
+    "decay": 61670
+   },
+   "b1550_60_no2_25": {
+    "LAEI": 455933,
+    "decay": 443348
+   },
+   "b1850_45_no2_20": {
+    "LAEI": 29845,
+    "decay": 20903
+   },
+   "b1850_45_no2_25": {
+    "LAEI": 280274,
+    "decay": 318146
+   }
+  },
+  "cv": {
+   "LAEI_not_independent": {
+    "kerb_tubes": 1.292704214752696,
+    "kerb_tubes_lt_8_m": 7.100858927202852,
+    "monitor_rmse": null,
+    "set-back_tubes": 0.014621298359356515,
+    "set-back_tubes_ge_12_m": 6.678565785507326,
+    "tube_bg_rmse": null,
+    "tube_home_bias": null,
+    "tube_home_rmse": null,
+    "tube_rmse": null
+   },
+   "LUR_monitors_plus_tubes": {
+    "kerb_tubes": -0.02158945177383333,
+    "kerb_tubes_lt_8_m": 6.1569818193621195,
+    "monitor_rmse": 7.458038336906695,
+    "set-back_tubes": -0.09458795389196417,
+    "set-back_tubes_ge_12_m": 5.998717466179917,
+    "tube_bg_rmse": 5.517342197613813,
+    "tube_home_bias": -0.017740809785916484,
+    "tube_home_rmse": 5.354154060916591,
+    "tube_rmse": 6.183944103755434
+   },
+   "decay_exp_10_m": {
+    "kerb_tubes": 0.07348093836863638,
+    "kerb_tubes_lt_8_m": 5.791746052571533,
+    "monitor_rmse": 6.990835564815167,
+    "set-back_tubes": -0.8787516758004382,
+    "set-back_tubes_ge_12_m": 6.085369481778034,
+    "tube_bg_rmse": 5.457342059844612,
+    "tube_home_bias": 0.21058652149769563,
+    "tube_home_rmse": 5.192683574396475,
+    "tube_rmse": 5.8955062067681006
+   },
+   "decay_monotone": {
+    "kerb_tubes": 0.04927898976936918,
+    "kerb_tubes_lt_8_m": 5.726236308051071,
+    "monitor_rmse": 6.906722584187372,
+    "set-back_tubes": -0.7878684946576657,
+    "set-back_tubes_ge_12_m": 6.045806427287301,
+    "tube_bg_rmse": 5.465550736055331,
+    "tube_home_bias": 0.1667622604611915,
+    "tube_home_rmse": 5.105820532405425,
+    "tube_rmse": 5.83975059915434
+   }
+  },
+  "cv_cols": [
+   "monitor_rmse",
+   "tube_rmse",
+   "tube_home_rmse",
+   "tube_home_bias",
+   "tube_bg_rmse",
+   "set-back tubes (≥ 12 m), RMSE",
+   "set-back tubes, bias",
+   "kerb tubes (< 8 m), RMSE",
+   "kerb tubes, bias"
+  ],
+  "equity": {
+   "income_dep": {
+    "decay": -0.0293933950422314,
+    "laei": 0.07636197467255557
+   },
+   "minority": {
+    "decay": 0.22953893037950834,
+    "laei": 0.16728353944606383
+   },
+   "private_rent": {
+    "decay": 0.6611508106007243,
+    "laei": 0.26475237143649
+   },
+   "rent": {
+    "decay": 0.19192423953002447,
+    "laei": 0.06516832717118004
+   },
+   "social_rent": {
+    "decay": 0.2905902133531092,
+    "laei": -0.0021844669775381576
+   }
+  },
+  "exchange": {
+   "LAEI_20": {
+    "base": 29845.0,
+    "budget_matching_time": null,
+    "max_at_T0": 29845.0,
+    "money_gain": 0.0,
+    "plus_money": 29845.0,
+    "plus_time": 117072.0,
+    "time_gain": 2.922667113419333
+   },
+   "LAEI_25": {
+    "base": 179210.0,
+    "budget_matching_time": null,
+    "max_at_T0": 283019.0,
+    "money_gain": 0.5639417443223034,
+    "plus_money": 280274.0,
+    "plus_time": 455933.0,
+    "time_gain": 1.544127001841415
+   },
+   "decay_20": {
+    "base": 20903.0,
+    "budget_matching_time": null,
+    "max_at_T0": 20903.0,
+    "money_gain": 0.0,
+    "plus_money": 20903.0,
+    "plus_time": 61670.0,
+    "time_gain": 1.9502942161412236
+   },
+   "decay_25": {
+    "base": 176253.0,
+    "budget_matching_time": null,
+    "max_at_T0": 348941.0,
+    "money_gain": 0.8050529636374983,
+    "plus_money": 318146.0,
+    "plus_time": 443348.0,
+    "time_gain": 1.5154068299546672
+   }
+  },
+  "homes": {
+   "LAEI": {
+    "above_20": 0.68978,
+    "above_25": 0.14901,
+    "above_30": 0.01203,
+    "home_mean": 21.686312809499103,
+    "s.d. at homes": 3.3538917942358437
+   },
+   "LUR_80_monitors": {
+    "above_20": 0.7413533333333333,
+    "above_25": 0.34315,
+    "above_30": 0.10380333333333333,
+    "home_mean": 22.915657536624774,
+    "s.d. at homes": 6.428087161032724
+   },
+   "LUR_monitors_plus_tubes": {
+    "above_20": 0.65203,
+    "above_25": 0.25203,
+    "above_30": 0.04487,
+    "home_mean": 22.054971399201435,
+    "s.d. at homes": 4.374244516914821
+   },
+   "decay_exp_10_m": {
+    "above_20": 0.8451833333333333,
+    "above_25": 0.10116333333333333,
+    "above_30": 0.008926666666666666,
+    "home_mean": 22.354342191974744,
+    "s.d. at homes": 2.410268851616766
+   },
+   "decay_monotone": {
+    "above_20": 0.81886,
+    "above_25": 0.11288333333333334,
+    "above_30": 0.00886,
+    "home_mean": 22.228482074698583,
+    "s.d. at homes": 2.527618167897491
+   }
+  },
+  "homes_within_12": 0.10220666666666667,
+  "lam": 10.0,
+  "lsoa_le20": {
+   "decay": 0.17746139963906157,
+   "laei": 0.31201122919590935
+  },
+  "lsoa_le25": {
+   "decay": 0.9155805093242431,
+   "laei": 0.8646480850210547
+  },
+  "lsoa_spearman": 0.8348922709289197,
+  "major_km": 4956,
+  "minor_5m": 0.02807349511169912,
+  "minor_km": 10949,
+  "n_kerb": 1313,
+  "n_setback": 269,
+  "near": {
+   "homes": 18.028870212308114,
+   "monitor_background": 24.27706006832809,
+   "monitor_industrial": 8.397023612690283,
+   "monitor_roadside": 9.30946825908355,
+   "monitor_unknown": 8.234461069810811,
+   "tube_background": 10.549224275391058,
+   "tube_other": 6.977128214603288,
+   "tube_roadside": 5.880689286614924
+  },
+  "points": 4171920,
+  "profile": {
+   "10": 3.7614717076777784,
+   "100": 0.43166578680525247,
+   "12": 3.7172557968310604,
+   "15": 1.9792847272764704,
+   "150": 0.3220279260273095,
+   "2": 6.155570691079894,
+   "20": 1.6552627901990646,
+   "200": 0.06042465429274172,
+   "25": 1.4444258303087596,
+   "30": 0.7367523732634027,
+   "40": 0.7082891858342375,
+   "5": 5.791423876122028,
+   "50": 0.6628483390495208,
+   "75": 0.5315346950418638,
+   "8": 4.986234854867961
+  },
+  "road_home_gt2": 0.15368666666666667,
+  "road_home_mean": 1.0572132537081873,
+  "road_home_median": 0.5321382192509655,
+  "road_roadside_tube": 4.451698984109469,
+  "setback_bias": -0.7878684946576657
+ },
  "heat": {
   "canopy_r2": 0.3566663573133506,
   "canopy_slope": -1.1095759385781498,
@@ -12,6 +258,139 @@
   "rent": -0.1774166745673937,
   "rho_arup_no2": 0.430912987860226,
   "rho_lst_no2": -0.02753356310597576
+ },
+ "rent_error": {
+  "ads_districts": 117,
+  "ads_n": 3465,
+  "ads_noise_sd": 0.06319795535149424,
+  "ads_sd_raw": 0.10740730835339116,
+  "elasticity": 0.5014366136667742,
+  "growth_boro_sd": 0.02493493301274761,
+  "growth_mean": 0.02836996305393482,
+  "growth_sd": 0.03172674731503823,
+  "known_london": 0.03814882477380377,
+  "known_max": 0.06929143665708559,
+  "known_max_name": "Islington",
+  "known_min": -0.010975549743965085,
+  "known_min_name": "Westminster",
+  "lets_median": 50.0,
+  "months_left": 10,
+  "n_districts": 209,
+  "n_fallback": 172,
+  "pipr_latest": "2026-08",
+  "premium": 0.14029860653835335,
+  "scenarios": {
+   "b1550_t45_20": {
+    "nominal_lsoas": 175.0,
+    "nominal_move_lsoas": 174.0,
+    "robust_hh": 776.0,
+    "robust_lsoas": 6.0,
+    "robust_pct": 3.428571428571429,
+    "robust_pct_assumed": 6.857142857142858,
+    "robust_pct_premium": 0.5714285714285714
+   },
+   "b1550_t45_25": {
+    "nominal_lsoas": 802.0,
+    "nominal_move_lsoas": 681.0,
+    "robust_hh": 19984.0,
+    "robust_lsoas": 101.0,
+    "robust_pct": 12.593516209476311,
+    "robust_pct_assumed": 53.11720698254364,
+    "robust_pct_premium": 1.7456359102244388
+   },
+   "b1550_t45_25_cool": {
+    "nominal_lsoas": 484.0,
+    "nominal_move_lsoas": 408.0,
+    "robust_hh": 11589.0,
+    "robust_lsoas": 58.0,
+    "robust_pct": 11.983471074380166,
+    "robust_pct_assumed": 42.14876033057851,
+    "robust_pct_premium": 1.2396694214876034
+   },
+   "b1550_t60_20": {
+    "nominal_lsoas": 751.0,
+    "nominal_move_lsoas": 750.0,
+    "robust_hh": 5824.0,
+    "robust_lsoas": 70.0,
+    "robust_pct": 9.320905459387484,
+    "robust_pct_assumed": 13.182423435419441,
+    "robust_pct_premium": 1.3315579227696404
+   },
+   "b1850_t45_25": {
+    "nominal_lsoas": 1205.0,
+    "nominal_move_lsoas": 1166.0,
+    "robust_hh": 85447.0,
+    "robust_lsoas": 414.0,
+    "robust_pct": 34.356846473029044,
+    "robust_pct_assumed": 40.24896265560166,
+    "robust_pct_premium": 15.601659751037344
+   }
+  },
+  "sd": {
+   "all_four": {
+    "London-wide part": 0.027707878460501364,
+    "local part": 0.13411943257510384,
+    "s.d., one LSOA": 0.13693948426084349
+   },
+   "market": {
+    "London-wide part": 0.006382843982612792,
+    "local part": 0.08273979753893178,
+    "s.d., one LSOA": 0.082991016195829
+   },
+   "sampling": {
+    "London-wide part": 0.0018945468140298461,
+    "local part": 0.025981603720511327,
+    "s.d., one LSOA": 0.02601932903519394
+   },
+   "time": {
+    "London-wide part": 0.029630124434831016,
+    "local part": 0.02055139916988055,
+    "s.d., one LSOA": 0.03558382721530005
+   },
+   "within": {
+    "London-wide part": 0.001441553908824078,
+    "local part": 0.09953490565242949,
+    "s.d., one LSOA": 0.09954529568783435
+   }
+  },
+  "sd_fallback": 0.10803396725966323,
+  "se_lq_median": 0.023101716181917382,
+  "se_lq_p90": 0.04832070637984753,
+  "sources": {
+   "all_four": {
+    "cool25": 13.0,
+    "no2_20": 6.0
+   },
+   "commute_only": {
+    "cool25": 76.0,
+    "no2_20": 86.0
+   },
+   "heat_day_only": {
+    "cool25": 79.0,
+    "no2_20": 99.0
+   },
+   "no2_only": {
+    "cool25": 60.0,
+    "no2_20": 11.0
+   },
+   "rent_local_parts_only": {
+    "cool25": 58.0,
+    "no2_20": 92.0
+   },
+   "rent_only": {
+    "cool25": 38.0,
+    "no2_20": 69.0
+   },
+   "rent_time_only": {
+    "cool25": 78.0,
+    "no2_20": 99.0
+   }
+  },
+  "tau": 0.08638670116463534,
+  "wd_lsoas": 3231,
+  "wd_sd_price": 0.19909443058262843,
+  "wd_sd_rent": 0.09983323707126784,
+  "windows": 130
  },
  "rq1": {
   "above25_laei": 14.929450368738136,

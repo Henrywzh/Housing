@@ -56,7 +56,7 @@ def load(n_homes=300_000, seed=0):
     s = gpd.read_file(SITES)
     s = s[s.kept].reset_index(drop=True)
     t = tubes.load()
-    p = pd.read_parquet(EXPOSURE, columns=["x", "y", "w", "s20"])
+    p = pd.read_parquet(EXPOSURE, columns=["x", "y", "w", "s20", "LSOA21CD"])
     rng = np.random.default_rng(seed)
     h = p.iloc[rng.choice(len(p), n_homes, p=(p.w / p.w.sum()).values)].reset_index(drop=True)
     Fs = features.at(F, T, s.geometry.x, s.geometry.y)
