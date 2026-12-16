@@ -24,7 +24,9 @@ random cross-validation hides a large loss of accuracy for proximity-based metho
 cross-validation reveals; (2) in 2022 London, NO~2~ *rises* with rent, so cleaner air is bought with
 commute time, not money; (3) holding centrality and spatial dependence constant, areas with more
 private renters and more ethnic-minority residents have modestly higher NO~2~, and these associations
-are stable across exposure measures but not across units of analysis.
+are stable across exposure measures but not across units of analysis; (4) summer surface heat follows tree
+canopy rather than centrality and weighs most on the smaller budgets and on income-deprived areas, the
+mirror image of NO~2~.
 
 # 1 Questions
 
@@ -46,6 +48,7 @@ are stable across exposure measures but not across units of analysis.
 | ONS private rental market (VOA sample) | one-bed and studio rents by postcode district | 2025 | 329 districts |
 | TfL Journey Planner | station to Canary Wharf, arriving 08:40 on a weekday | 2026 | 602 stations |
 | Census 2021; IoD 2025 | tenure, ethnicity; income deprivation (income domain only) | 2021; 2025 | 4,994 LSOAs |
+| Landsat 8/9 Collection 2 (Planetary Computer); GLA canopy | surface temperature, two heatwave afternoons; tree canopy | 2022; 2024 | 30 m; 10 m |
 
 The years differ (2022 air, 2025 rents, 2021 households); each figure is labelled with its own.
 The IoD's overall index is not used because its living-environment domain contains air quality.
@@ -163,6 +166,22 @@ Changing the **unit of analysis** moves them a lot: across the 33 boroughs, inco
 
 ![Spatial-error coefficients across exposure measures (left) and units of analysis (right).](../figures/05_scale_coefficients.png){width=100%}
 
+## 4.5 Extension: summer heat and tree canopy
+
+The same households and budgets, with a second exposure: Landsat land surface temperature on two clear
+heatwave afternoons (18 July 2022, the day before London's first 40 °C, and 11 August 2022), sampled at the
+homes, and GLA's 2024 tree canopy. Ten more percentage points of canopy within 250 m of homes go with a
+surface about **1.1 °C cooler**, holding centrality constant. Surface heat is nearly unrelated to NO~2~
+(ρ = −0.03), rent or commute: it follows land cover, not centrality. The choice is therefore different too.
+Within 45 minutes, avoiding the hottest quarter of homes keeps about **56%** of what £1,350 reaches but **73%**
+of what £1,850 reaches, the mirror image of NO~2~; asking for both leaves about half of every budget's options.
+In the equity model, **income-deprived and cheaper areas have hotter surfaces** (+0.31 °C per s.d. of income
+deprivation), where NO~2~'s gradient ran with private renting and ethnicity instead. "Heat" itself is not one
+thing: modelled air temperature (Arup) follows the urban heat island and tracks NO~2~ (ρ = 0.43), and the GLA
+heat risk class mixes exposure with social vulnerability, so it cannot be an outcome in an equity model.
+
+![Land surface temperature on 18 July 2022 (Landsat 9) and tree canopy 2024.](../figures/06_lst_canopy.png){width=92%}
+
 # 5 Limitations
 
 LAEI is a dispersion model, smoothed at 20 m, and its traffic inputs also feed the land-use regression,
@@ -184,7 +203,10 @@ unit of analysis matters more than either. Substantively, in 2022 London cleaner
 longer commute rather than a higher rent, and private renters and ethnic-minority residents live in
 modestly more polluted areas than centrality alone would predict.
 
+Heat completes the picture: a renter trading commute time for clean air near Canary Wharf is not trading
+for a cooler home, and the smaller the budget, the more heat narrows the choice.
+
 Next steps: rebalance the monitor sample with borough diffusion tubes; add a second destination and a
-bus-aware commute; repeat with summer heat exposure (Landsat land surface temperature and tree canopy).
+bus-aware commute; extend heat to more afternoons, evening overpasses and indoor-temperature proxies.
 
 *Code and data sources: `no2-housing-london` (Python: geopandas, rasterio, scikit-learn, PyKrige, PySAL).*

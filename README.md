@@ -48,6 +48,9 @@ commands with `PYTHONPATH=src`. The notebooks add `../src` to the path themselve
 | OS Code-Point Open | postcode centroids, to place postcode districts in LSOAs | Oct 2026 | 180,486 London postcodes | OS Data Hub |
 | Station commutes | TfL Journey Planner, station → Canary Wharf, arrive 08:40 Thu | Oct 2026 | 602 stations | `inputs/stations_cw_tfl.csv` |
 | English Indices of Deprivation 2025 | income domain (rate), LSOA 2021 | 2025 | 4,994 London LSOAs | MHCLG (File 7) |
+| Landsat 8/9 C2 L2 surface temperature | two clear heatwave afternoons, 18 Jul and 11 Aug 2022 | 2022 | 30 m | Microsoft Planetary Computer |
+| GLA Tree Canopy 2024 | canopy polygons (2 km tiles), rasterised at 10 m | 2024 | 10 m | London Datastore |
+| GLA Climate Risk Maps | heat risk class; Arup modelled summer air temperature 2018–22 | 2024 | LSOA | City Hall ArcGIS |
 | LAEI 2022 road traffic | annual average daily flow by vehicle type, major-road links; minor-road vkm per 1 km cell | 2022 | 79,437 links | London Datastore |
 
 Notes:
@@ -67,6 +70,7 @@ Notes:
 - [x] Week 3: six NO₂ models, random vs spatial cross-validation (`notebooks/03_no2_model.ipynb`)
 - [x] Week 4: commute to Canary Wharf, ONS 2025 rents, budget × commute × NO₂ choice sets (`notebooks/04_choice_sets.ipynb`)
 - [x] Week 5: spatial regression and scale sensitivity (`notebooks/05_equity_maup.ipynb`)
+- [x] Extension 2: summer heat and tree canopy (`notebooks/06_heat_canopy.ipynb`)
 - [x] Week 6: report (`report/report.pdf`, 6 pages; source `report/report.md`)
 
 First result (week 1): LAEI's 20 m cell against the 80 monitors, 2022: MAE 5.5 µg/m³,
@@ -104,12 +108,20 @@ changes sign between OLS and the spatial model. Rent looks associated only when 
 mean (+0.20), not when measured at the homes (+0.07, n.s.). Aggregated to the 33 boroughs, signs
 change (income deprivation −0.9): the modifiable areal unit problem.
 
+Extension 2 (heat): +10 percentage points of canopy within 250 m of homes ≈ 1.1 °C cooler surface on
+a heatwave afternoon (Landsat, 18 July and 11 August 2022). Surface heat is unrelated to NO₂ (ρ −0.03),
+rent and commute. Within 45 minutes of Canary Wharf, avoiding the hottest quarter of homes keeps 56%
+of a £1,350 budget's options but 73% of £1,850's, the mirror image of NO₂. Income-deprived and cheaper
+areas are hotter (+0.31 °C per s.d.). Modelled air temperature (Arup) tracks centrality and NO₂
+instead; the GLA heat risk class includes social vulnerability and is not used as an outcome.
+
 ## Layout
 
 ```
 src/no2h/        fetch.py (downloads), exposure.py (NO₂ at four scales), features.py (20 m LUR
                  features), models.py (six methods, random and spatial CV), commute.py,
-                 rents.py, choice.py (RQ2), equity.py (RQ3), paths.py
+                 rents.py, choice.py (RQ2), equity.py (RQ3), heat.py (extension 2),
+                 paths.py
 notebooks/       01_data.ipynb, then 02_exposure_scale, 03_no2_model, 04_choice_sets, 05_equity_maup
 inputs/          small tracked inputs (station commute times)
 figures/         saved figures
