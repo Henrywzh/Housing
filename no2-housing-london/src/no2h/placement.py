@@ -17,6 +17,11 @@ that were not added, weighted to where homes are (sampling.tube_scores). Strateg
   random     k tubes at random (50 draws)
   roadside   k roadside tubes at random (50 draws): more of what the network already has
   worst      the k tubes with the highest NO2: placing monitors where pollution is expected to be worst
+
+In `compare` each strategy is scored on the tubes it did not add, so the test sets differ slightly between
+strategies. `compare_fixed` removes that: each split fixes one test set of tubes, every strategy chooses only from
+the other tubes, and all are scored on the same test tubes. Splits are spatial (whole clusters of tubes held out,
+so a chosen tube never sits next to a test tube in the same cluster) or random, repeated.
 """
 import numpy as np
 import pandas as pd
@@ -41,10 +46,12 @@ def _dist(A, B, chunk=2000):
     return out
 
 
-def greedy(D, k):
-    Zs, Zt, Zh = standardise(D)
+def greedy(D, k, cand=None, Z=None):
+    """Greedy p-median choice of k tubes; cand restricts the candidates (tube indices)."""
+    Zs, Zt, Zh = standardise(D) if Z is None else Z
+    cand = np.arange(len(Zt)) if cand is None else np.asarray(cand)
     cur = _dist(Zh, Zs).min(axis=1)                  # each home's distance to its nearest monitor
-    Dc = _dist(Zt, Zh)                               # candidates x homes
+    Dc = _dist(Zt[cand], Zh)                         # candidates x homes
     chosen, obj = [], [float(cur.mean())]
     for _ in range(k):
         gain = np.maximum(cur[None] - Dc, 0).sum(axis=1)
@@ -53,7 +60,7 @@ def greedy(D, k):
         chosen.append(c)
         cur = np.minimum(cur, Dc[c])
         obj.append(float(cur.mean()))
-    return chosen, obj
+    return list(cand[chosen]), obj
 
 
 def score_with(D, add):
@@ -85,3 +92,54 @@ def compare(D, ks=(10, 20, 40), draws=50, seed=0):
             rows.append({"strategy": "roadside", "k": k, "draw": j,
                          **score_with(D, rng.choice(road, k, replace=False))})
     return pd.DataFrame(rows), order, obj
+
+
+def score_fixed(D, add, test):
+    """Refit the LUR on the monitors plus tubes `add`; score home-weighted on the fixed tubes `test`."""
+    s, t = D["sites"], D["tubes"]
+    X = pd.concat([D["Xs"], D["Xt"].iloc[add]], ignore_index=True)
+    y = np.r_[s.no2.values, t.no2.values[add]]
+    m = models.fit_lur(X, y)
+    tr = t.iloc[test].reset_index(drop=True)
+    tr["w_home"] = tr.w_home / tr.w_home.mean()
+    return sampling.tube_scores(m.predict(D["Xt"].iloc[test]), tr)
+
+
+def splits(D, kind="spatial", n=20, test_share=0.5, clusters=20, seed=0):
+    """Yield (split, test, candidates) index arrays over the tubes."""
+    from sklearn.cluster import KMeans
+    t = D["tubes"]
+    rng = np.random.default_rng(seed)
+    xy = t[["x", "y"]].to_numpy()
+    for r in range(n):
+        if kind == "spatial":
+            lab = KMeans(clusters, n_init=4, random_state=seed + r).fit_predict(xy)
+            held = rng.choice(clusters, int(round(clusters * test_share)), replace=False)
+            test = np.flatnonzero(np.isin(lab, held))
+        else:
+            test = np.sort(rng.choice(len(t), int(len(t) * test_share), replace=False))
+        yield r, test, np.setdiff1d(np.arange(len(t)), test)
+
+
+def compare_fixed(D, ks=(10, 20, 40), kind="spatial", n=20, draws=10, seed=0):
+    """Every strategy scored on the same test tubes within each split; candidates are the other tubes."""
+    rng = np.random.default_rng(seed + 1)
+    t = D["tubes"]
+    Z = standardise(D)
+    road = (t.site_type == "roadside").to_numpy()
+    rows = []
+    for r, test, cand in splits(D, kind, n, seed=seed):
+        base = {"split": r, "n_test": len(test)}
+        rows.append({**base, "strategy": "none", "k": 0, **score_fixed(D, np.array([], int), test)})
+        order, _ = greedy(D, max(ks), cand=cand, Z=Z)
+        worst = cand[np.argsort(-t.no2.values[cand])]
+        cand_road = cand[road[cand]]
+        for k in ks:
+            rows.append({**base, "strategy": "greedy", "k": k, **score_fixed(D, np.array(order[:k]), test)})
+            rows.append({**base, "strategy": "worst", "k": k, **score_fixed(D, worst[:k], test)})
+            for j in range(draws):
+                rows.append({**base, "strategy": "random", "k": k, "draw": j,
+                             **score_fixed(D, rng.choice(cand, k, replace=False), test)})
+                rows.append({**base, "strategy": "roadside", "k": k, "draw": j,
+                             **score_fixed(D, rng.choice(cand_road, k, replace=False), test)})
+    return pd.DataFrame(rows)

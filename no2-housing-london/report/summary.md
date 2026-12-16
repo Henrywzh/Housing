@@ -68,9 +68,9 @@ draws (53% under the assumed error), and
 6% and 20%. The deterministic Pareto set does
 not survive (1 of 60 LSOAs stay non-dominated in half the draws).
 In a retrospective monitoring-site selection experiment framed as a p-median problem, ten tubes chosen to cover
-homes' conditions cut the home-weighted prediction RMSE at the remaining tubes from
-6.15 to 5.49 µg/m³ (10.7%);
-random, roadside and worst-first siting do not.
+homes' conditions cut the home-weighted prediction RMSE on a fixed held-out set of tubes by
+9.8% on average (4–18%
+across 20 spatial splits) and beat random, roadside and worst-first siting in every split.
 
 **5. Who lives with more NO~2~ depends on the size of the units.** In spatial error models (GMM, PySAL), areas with more
 private renters and ethnic-minority residents have modestly higher NO~2~ at equal centrality. Income deprivation's

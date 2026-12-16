@@ -121,8 +121,9 @@ Notes:
   random groups stay near the LSOA value; real boroughs
   sit at the 11th percentile: a scale effect, not a boundary effect.
 * **Heat:** +10 pp canopy within 250 m ≈ −1.1 °C surface; heat falls on smaller budgets and income-deprived areas.
-* **Monitor siting:** greedy p-median sites cut home-weighted error 6.15 → 5.49 with ten sites; random, roadside and
-  worst-first siting do not.
+* **Monitor siting:** in a retrospective experiment, ten greedy p-median sites cut the home-weighted RMSE on a fixed
+  held-out set of tubes by 9.8% on average (4–18% across 20 spatial splits) and beat random, roadside and
+  worst-first siting in every split.
 
 ## Layout
 
