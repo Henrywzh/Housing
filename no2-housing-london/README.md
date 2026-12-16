@@ -105,17 +105,20 @@ Notes:
   to where homes are, the 80-monitor LUR is as accurate as LAEI, and a LUR trained on monitors + tubes is the most
   accurate of the buffer models (home-weighted RMSE 5.4 out of sample vs LAEI 6.3).
 * **Distance to every road.** A model fitted on the distance from every road segment finds a short decay (a busy
-  road adds ~6 µg/m³ at 5 m, under 2 at 20 m); it is the most accurate in spatial CV and its spread is calibrated
-  (slope ≈ 1, the buffer LUR's 0.8). It puts 11–18% of households above 25, bracketing LAEI's 15%: the first
+  road adds ~6 µg/m³ at 5 m, under 2 at 20 m); it is the most accurate in spatial CV on monitors + 1,901 tubes and its
+  spread is calibrated (slope ≈ 1, the buffer LUR's 0.8). It puts 11–18% of households above 25 under alternative
+  bias-correction assumptions (a sensitivity range, not a confidence interval; LAEI 15%): the first
   LUR's 34% was the monitor sample plus kerb levels carried to set-back homes.
 * **Money vs time:** under NO₂ ≤ 20, +£300 adds nothing to the 45-minute market at £1,550; +15 minutes adds 292%;
   below ~20 µg/m³ every budget needs the same commute.
 * **Uncertainty:** with rent error measured (mostly local, ~13%; asking rents ~14% above the ONS lower quartile),
   only ~13% of the £1,550 / 45 min / NO₂ ≤ 25 set is robust (P ≥ 0.8), 34% at £1,850; the assumed 5% + 5% had
   given about half. Rent error now decides most for NO₂ ≤ 25 sets; NO₂ error for strict caps.
-* **MAUP:** with model and units fixed, LSOA and MSOA agree; at borough level income deprivation turns negative
-  (−1.7, 95% CI −3.0 to −0.3), in both models and with any one borough left out. 1,000 random contiguous zonings
-  into 33 regions make it negative every time (median −1.2) and non-contiguous random groups do not; real boroughs
+* **MAUP:** with model and units fixed, LSOA and MSOA agree; at borough level income deprivation is clearly
+  negative in both models, with any one borough left out. In the spatial error model that is a sign change
+  (+0.08 LSOA → −1.39 borough); in OLS a weak negative becomes ~14× stronger (−0.12 → −1.66, 95% CI −3.0 to −0.3).
+  1,000 random contiguous zonings into 33 regions give a median of −1.2 (negative every time); non-contiguous
+  random groups stay near the LSOA value; real boroughs
   sit at the 11th percentile: a scale effect, not a boundary effect.
 * **Heat:** +10 pp canopy within 250 m ≈ −1.1 °C surface; heat falls on smaller budgets and income-deprived areas.
 * **Monitor siting:** greedy p-median sites cut home-weighted error 6.15 → 5.49 with ten sites; random, roadside and
