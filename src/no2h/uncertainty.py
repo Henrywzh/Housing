@@ -41,12 +41,13 @@ def commute_residuals():
 LAGS = [250, 500, 1000, 2000, 4000, 8000, 16000]
 
 
-def no2_error(D):
-    """Covariance of LAEI's error by separation, from tube pairs; exponential fit."""
+def no2_error(D, pred=None):
+    """Covariance of a surface's error by separation, from tube pairs; exponential fit.
+    pred: the surface at the tubes (default LAEI; for a fitted model, out-of-fold predictions)."""
     from scipy.optimize import curve_fit
     t = D["tubes"]
     w = t.w_home.values
-    e = (t.no2 - t.laei).values
+    e = t.no2.values - (t.laei.values if pred is None else np.asarray(pred))
     bias = np.average(e, weights=w)
     e = e - bias
     x, y = t.x.values, t.y.values

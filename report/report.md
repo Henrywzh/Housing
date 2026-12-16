@@ -295,7 +295,10 @@ set survives, NO~2~ alone 60%), and within rent the local parts
 (78%); for a strict cap NO~2~ error still decides
 (11%). If the asking premium is real, a £1,550 budget buys almost none of the
 nominal set: the budget should be checked against adverts in the shortlisted districts, not against the ONS table. The
-deterministic Pareto set does not survive either: of its 60 LSOAs,
+decay surface (Section 4.4) gives the same picture, more strongly: its shared error is larger (s.d.
+4.1 vs 3.6 µg/m³) and its LSOA means sit closer to the cap, so
+6% of the £1,550 set and 20% of the £1,850
+set are robust. The deterministic Pareto set does not survive either: of its 60 LSOAs,
 1 stays non-dominated in half the draws.
 
 ![Rightmove one-bed advert lower quartiles against the ONS table moved to 2026, by postcode district.](../figures/10_adverts_vs_ons.png){width=50%}
@@ -320,11 +323,26 @@ deprivation is negative under both models (OLS −1.66, 95% CI
 borough never changes a borough-level sign (income deprivation stays between −2.1 and
 −1.2). The reversal is a genuine aggregation effect, not an artefact of model or
 scaling (the old scaling had shrunk it to −0.9), but it rests on 33 units with wide intervals:
-it describes how boroughs differ, not neighbourhoods. With the decay surface as the outcome, private renting
+it describes how boroughs differ, not neighbourhoods.
+
+**Zoning or scale?** Real boroughs cannot separate the two parts of the MAUP, so the LSOAs were grouped at random into
+contiguous regions of similar household size, 1,000 times, and the same OLS refitted (Figure 10). With
+33 random regions, income deprivation is negative in 100% of draws (median
+−1.21, 90% range −1.82 to
+−0.74); 33 random *non-contiguous* groups leave it near the LSOA value
+(−0.23). The coefficient drifts steadily with the number of units
+(−0.18 with 2,000 regions, −0.46 with 300,
+−0.77 with 100), real MSOAs sit on that curve, and the real boroughs fall at the
+11th percentile of random zonings. The reversal is a **scale effect** of
+aggregating neighbours, not a product of where borough boundaries run.
+
+![Income deprivation coefficient under 1,000 random zonings into 33 regions (left) and by number of random regions (right).](../figures/12_zoning_scale.png){width=92%}
+
+With the decay surface as the outcome, private renting
 (+0.66), minority share (+0.23) and rent keep their
 signs; income deprivation stays near zero (−0.03), and social renting becomes positive
-(+0.29): social housing is more often beside main roads, which the decay surface
-resolves.
+(+0.29), which is not explained by social housing being nearer roads (rank correlation
+with homes' distance to a road −0.02): a surface-dependent result, not a finding.
 
 ![Spatial-error coefficients across exposure measures (left); both models at three units, in LSOA s.d., 95% CI (right).](../figures/05_scale_coefficients.png){width=100%}
 
@@ -348,7 +366,7 @@ space to its nearest site) cuts the home-weighted error at the remaining tubes f
 6.15 to 5.49 µg/m³ with
 ten sites, where ten random sites give 6.29, ten roadside sites
 6.39 and the ten most polluted sites
-7.06 (Figure 11). Greedy siting reduces error but barely moves the level
+7.06 (Figure 12). Greedy siting reduces error but barely moves the level
 (32% above 25 with twenty sites): siting and re-weighting fix different
 parts of the problem.
 
@@ -374,8 +392,9 @@ sample alone moved the share of households above a threshold four-fold while cro
 independent test set, and then a model of distance to every road, were needed to see it and to correct my own first
 reading; the calibration slope, not only the error, showed which model's spread to trust. **Decisions should be judged
 on their robustness, with errors measured rather than assumed**: an assumed rent error made half a choice set look
-robust; measured, an eighth is. **The unit of analysis matters more than the exposure measure**, and only a like-for-like
-comparison shows that the change is the unit's.
+robust; measured, an eighth is. **The unit of analysis matters more than the exposure measure**: only a like-for-like
+comparison shows that the change is the unit's, and only random zonings show that it is the unit's size, not its
+boundaries.
 
 Substantively, in 2022 London cleaner air near Canary Wharf is bought with time, not money; private renters and
 ethnic-minority residents live in modestly more polluted areas than centrality predicts; and heat, which follows
@@ -383,8 +402,7 @@ canopy, falls on the smaller budgets and on income-deprived areas.
 
 Next steps: residential-façade measurements to pin the level at set-back homes; repeated advert snapshots to separate
 the asking premium from slow-letting flats; a second destination and a bus-aware commute; more heat days and evening
-overpasses; and a zoning experiment (random regions of equal size) to separate the zoning from the scale effect of the
-MAUP.
+overpasses; and fixed-effects or multilevel models that estimate the neighbourhood and borough associations together.
 
 *Code and data sources: `no2-housing-london` (Python: geopandas, rasterio, scikit-learn, PyKrige, PySAL, SciPy). Every
 number in this report is read from `results/results.json`, written by the notebooks.*

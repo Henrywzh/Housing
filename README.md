@@ -91,7 +91,9 @@ Notes:
 - [x] Rent error measured, not assumed: ONS sampling error, PIPR borough growth, adverts vs ONS, Land Registry
       within-district spread; Monte Carlo rerun (`10_rent_error`)
 - [x] NO₂ decay model: distance to every road segment, monotone decay curve fitted to monitors + tubes;
-      set-back test, calibration, exposure at homes, RQ2/RQ3 rerun on the new surface (`11_road_decay`)
+      set-back test, calibration, exposure at homes, RQ2/RQ3 and the Monte Carlo rerun on the new surface (`11_road_decay`)
+- [x] P3: random-zoning experiment separating scale from zoning in the MAUP (`12_zoning`)
+- [x] Two-page research summary (`report/summary.pdf`)
 
 ## Main results (numbers: `results/results.json`; text: `report/report.pdf`)
 
@@ -112,7 +114,9 @@ Notes:
   only ~13% of the £1,550 / 45 min / NO₂ ≤ 25 set is robust (P ≥ 0.8), 34% at £1,850; the assumed 5% + 5% had
   given about half. Rent error now decides most for NO₂ ≤ 25 sets; NO₂ error for strict caps.
 * **MAUP:** with model and units fixed, LSOA and MSOA agree; at borough level income deprivation turns negative
-  (−1.7, 95% CI −3.0 to −0.3), in both models and with any one borough left out.
+  (−1.7, 95% CI −3.0 to −0.3), in both models and with any one borough left out. 1,000 random contiguous zonings
+  into 33 regions make it negative every time (median −1.2) and non-contiguous random groups do not; real boroughs
+  sit at the 11th percentile: a scale effect, not a boundary effect.
 * **Heat:** +10 pp canopy within 250 m ≈ −1.1 °C surface; heat falls on smaller budgets and income-deprived areas.
 * **Monitor siting:** greedy p-median sites cut home-weighted error 6.15 → 5.49 with ten sites; random, roadside and
   worst-first siting do not.
@@ -125,11 +129,13 @@ src/no2h/        fetch.py (downloads), exposure.py (NO₂ at four scales), featu
                  rents.py, choice.py (RQ2), equity.py (RQ3, MAUP), heat.py (extension 2),
                  tubes.py, sampling.py (P1 sampling bias), tradeoff.py (P1 Pareto / surface),
                  uncertainty.py, placement.py (P2), rent_error.py (measured rent error),
-                 decay.py (road-distance decay model), results.py (results file), paths.py
+                 decay.py (road-distance decay model), zoning.py (random zoning, P3),
+                 results.py (results file), paths.py
 notebooks/       01_data … 06_heat_canopy, 07_sampling_bias, 08_tradeoffs, 09_uncertainty_placement,
-                 10_rent_error, 11_road_decay
+                 10_rent_error, 11_road_decay, 12_zoning
 results/         results.json: every number the report quotes
 inputs/          small tracked inputs (station commute times, site types, advert summary)
 figures/         saved figures
-report/          report.src.md (text with placeholders), build.py, report.md / report.pdf (generated)
+report/          report.src.md and summary.src.md (text with placeholders), build.py;
+                 report.md / .pdf and summary.md / .pdf (generated; summary = two-page research summary)
 ```
