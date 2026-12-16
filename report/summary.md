@@ -39,12 +39,13 @@ road centreline, homes 18 m. I built a model in which traffic at each distance b
 road segment enters a regression whose coefficients must be non-negative and fall with distance (bounded least
 squares), so the decay curve is estimated from 4,171,920 road points and about 2,000 measurements rather than
 assumed: a road with 20,000 vehicles a day adds 5.8 µg/m³ at 5 m and 1.7 at
-20 m. It is the most accurate model in spatial cross-validation (tube RMSE 5.84
-vs 6.18) and its spread is calibrated (slope
+20 m. Evaluated through spatial cross-validation on the monitors and 1,901 diffusion-tube measurements,
+it is the most accurate model (tube RMSE 5.84 vs
+6.18 for the land-use regression trained on the same data) and its spread is calibrated (slope
 0.99 vs 0.83); at set-back tubes it reads
-−0.8 µg/m³. The share of households above 25 is therefore
-**11%–18%**, bracketing the official
-15%; the first 34% was monitor placement plus kerbside levels
+−0.8 µg/m³. The estimated share of households above 25 ranged from
+**11% to 18%** under alternative bias-correction assumptions
+(a sensitivity range, not a confidence interval), against the official 15%; the first 34% was monitor placement plus kerbside levels
 carried to set-back homes.
 
 **3. Cleaner air is bought with time, not money.** One-bed rent and NO~2~ correlate at +0.83 across
@@ -66,25 +67,30 @@ draws (53% under the assumed error), and
 34% at £1,850; on the road-decay surface,
 6% and 20%. The deterministic Pareto set does
 not survive (1 of 60 LSOAs stay non-dominated in half the draws).
-Treating monitor siting as a p-median problem, ten sites chosen to cover homes' conditions cut the error at the
-remaining tubes from 6.15 to
-5.49 µg/m³; random, roadside and worst-first siting do not.
+In a retrospective monitoring-site selection experiment framed as a p-median problem, ten tubes chosen to cover
+homes' conditions cut the home-weighted prediction RMSE at the remaining tubes from
+6.15 to 5.49 µg/m³ (10.7%);
+random, roadside and worst-first siting do not.
 
 **5. Who lives with more NO~2~ depends on the size of the units.** In spatial error models (GMM, PySAL), areas with more
-private renters and ethnic-minority residents have modestly higher NO~2~ at equal centrality. Income deprivation is
-near zero for LSOAs and MSOAs but clearly negative for boroughs (−1.66, 95% CI
-−3.01 to −0.31), with the same model and
-units and with any borough left out. Grouping LSOAs into 33 random contiguous regions 1,000 times makes it
-negative in 100% of draws, random non-contiguous groups do not, and real boroughs
-fall at the 11th percentile: a scale effect of aggregating neighbours, not of
-where borough boundaries run. Summer surface heat, by contrast, follows tree canopy and falls on smaller budgets and
+private renters and ethnic-minority residents have modestly higher NO~2~ at equal centrality. Income deprivation's
+coefficient is small for LSOAs and changes with scale: in the spatial error model it reverses sign
+(+0.08 for LSOAs, −1.39 for boroughs); in OLS a
+weak negative association (−0.12) becomes much stronger
+(−1.66, 95% CI −3.01 to
+−0.31), with any borough left out. Grouping LSOAs into 33 random contiguous regions 1,000 times gives a
+median of −1.21 (negative in 100% of draws), random
+non-contiguous groups stay near the LSOA value, and real boroughs fall at the
+11th percentile: aggregating neighbours strengthens the negative association,
+a scale effect rather than one of where borough boundaries run. Summer surface heat, by contrast, follows tree canopy and falls on smaller budgets and
 income-deprived areas.
 
 ![Income deprivation coefficient (µg/m³ per LSOA s.d.): 1,000 random zonings into 33 regions, contiguous and not (left); by number of random contiguous regions, with the real units (right).](../figures/12_zoning_scale.png){width=88%}
 
 **What I learned.** Three times the data overturned my first reading: the land-use regression's high exposure was not
 simply an error, kerbside tubes do not measure homes, and my assumed rent error was far too small. Each time the
-correction came from an independent test set or a measured error, not from a better score on the same data, and the
+correction came from data the first model had not used (an independent tube test set, then spatial cross-validation
+across monitors and tubes) or a measured error, not from a better score on the same data, and the
 calibration of a model's spread mattered as much as its RMSE.
 
 **Limits and next steps.** Ecological associations describe areas, not people; one advert snapshot; no street-canyon or

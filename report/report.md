@@ -27,8 +27,10 @@ adverts, I find:
    monitors train a land-use regression moves the share of households above 25 µg/m³ from
    7% to 34%, while its cross-validated error at the
    monitors barely changes. A model that uses the distance from every road segment, fitted to monitors and tubes,
-   is the most accurate in spatial cross-validation and puts **11%–18%**
-   of households above 25, bracketing the official model's 15%: the first land-use
+   is the most accurate in spatial cross-validation on monitors and 1,901 diffusion-tube measurements;
+   it puts **11%–18%** of households above 25, the two ends
+   being the model as fitted and with a correction for its bias at set-back sites (a sensitivity range, not a
+   confidence interval), against the official model's 15%: the first land-use
    regression's 34% was the monitor sample plus kerbside levels leaking to set-back homes.
 2. **Cleaner air is bought with commute time, not money.** Rent and NO~2~ rise together; under NO~2~ ≤ 20 µg/m³,
    £300 more a month adds 0% to what a renter can reach in 45 minutes, while
@@ -187,7 +189,9 @@ a level error at homes.
 
 : Against 1,901 diffusion tubes (µg/m³). Home-weighted: tubes re-weighted to the homes' distribution of distance to a main road. D is scored by spatial cross-validation on monitors and tubes together.
 
-**The independent test changes the story.** Against the tubes, the 80-monitor LUR is about as accurate as LAEI where
+**The independent test changes the story.** The tubes are an independent test only for models trained on the
+monitors alone; models that also learn from tubes (D, and the decay model in Section 4.4) are scored on them by spatial
+cross-validation. Against the tubes, the 80-monitor LUR is about as accurate as LAEI where
 people live, and LAEI reads higher than the tubes; the model trained on monitors and tubes is the most accurate and
 essentially unbiased at home-like sites, and puts about a quarter of households above 25. So of the gap between 34%
 and 15%, about nine points are the monitor sample; the rest is a difference in the *shape* of the distribution that a
@@ -219,9 +223,10 @@ The decay model is the most accurate at the monitors, the tubes and the home-wei
 calibrated** (slope close to 1), where the buffer LUR's predictions are too spread out. At set-back tubes it is no
 better than the LUR and its bias there is −0.8 µg/m³; corrected for that, it puts
 18% of households above 25. Every model agrees on the mean at homes (about
-22 µg/m³); the share above 25 depends on the spread, so the best estimate is
-a range, **11%–18%, bracketing LAEI's
-15%**. Week 3's 34% is fully accounted for: about nine points of
+22 µg/m³); the share above 25 depends on the spread, so the estimate is
+given as a range, **11%–18%** under the two bias-correction
+assumptions (none, and the set-back bias removed). It is a sensitivity range, not a confidence interval; LAEI's
+15% lies inside it. Week 3's 34% is fully accounted for: about nine points of
 monitor sampling and an over-dispersed buffer model that carries kerb levels to set-back homes.
 
 ![NO~2~ added by a road with 20,000 vehicles a day, by distance (left); cross-validated error by decay length (right).](../figures/11_decay_curve.png){width=92%}
@@ -310,7 +315,9 @@ its residuals are clustered (Moran's I 0.79; robust LM error 449, lag 141),
 so the spatial error model (λ = 0.90) is the main specification. Holding centrality and spatial dependence
 constant, areas with more **private renters** (+0.26 µg/m³ per s.d.) and more
 **ethnic-minority residents** (+0.17) have higher NO~2~; social renting adds nothing; income
-deprivation is weak (+0.08) and negative in OLS (−0.12). With NO~2~ as an
+deprivation is weak and its sign depends on the model: +0.08 in the spatial error model, small but
+significantly negative in OLS (−0.12, 95% CI −0.18 to
+−0.05). With NO~2~ as an
 area mean, rent appears associated (+0.20, significant), but not at the homes (+0.07,
 not significant): area means include the busy roads that dear central areas contain.
 
@@ -321,7 +328,10 @@ deprivation is negative under both models (OLS −1.66, 95% CI
 −3.01 to −0.31; spatial error
 −1.39), and the renting coefficients grow several-fold. Leaving out any one
 borough never changes a borough-level sign (income deprivation stays between −2.1 and
-−1.2). The reversal is a genuine aggregation effect, not an artefact of model or
+−1.2). Strictly, the sign reverses only in the spatial error model
+(+0.08 for LSOAs, −1.39 for boroughs); in OLS the
+LSOA coefficient is already negative (−0.12) and aggregation makes it about fourteen
+times stronger. Either way the change is a genuine aggregation effect, not an artefact of model or
 scaling (the old scaling had shrunk it to −0.9), but it rests on 33 units with wide intervals:
 it describes how boroughs differ, not neighbourhoods.
 
@@ -329,18 +339,18 @@ it describes how boroughs differ, not neighbourhoods.
 contiguous regions of similar household size, 1,000 times, and the same OLS refitted (Figure 10). With
 33 random regions, income deprivation is negative in 100% of draws (median
 −1.21, 90% range −1.82 to
-−0.74); 33 random *non-contiguous* groups leave it near the LSOA value
+−0.74); 33 random *non-contiguous* groups leave it close to the LSOA value
 (−0.23). The coefficient drifts steadily with the number of units
 (−0.18 with 2,000 regions, −0.46 with 300,
 −0.77 with 100), real MSOAs sit on that curve, and the real boroughs fall at the
-11th percentile of random zonings. The reversal is a **scale effect** of
-aggregating neighbours, not a product of where borough boundaries run.
+11th percentile of random zonings. Aggregating neighbours strengthens the
+negative association at any boundaries: a **scale effect**, not a product of where borough boundaries run.
 
 ![Income deprivation coefficient under 1,000 random zonings into 33 regions (left) and by number of random regions (right).](../figures/12_zoning_scale.png){width=92%}
 
 With the decay surface as the outcome, private renting
 (+0.66), minority share (+0.23) and rent keep their
-signs; income deprivation stays near zero (−0.03), and social renting becomes positive
+signs; income deprivation stays small (−0.03), and social renting becomes positive
 (+0.29), which is not explained by social housing being nearer roads (rank correlation
 with homes' distance to a road −0.02): a surface-dependent result, not a finding.
 
@@ -362,9 +372,10 @@ and the GLA heat risk class mixes exposure with social vulnerability, so it cann
 
 Section 4.3 showed the sample sets the level; choosing new sites is then a facility-location problem. Treating the
 tubes as candidate sites with real measurements, a greedy p-median choice (minimising each home's distance in feature
-space to its nearest site) cuts the home-weighted error at the remaining tubes from
+space to its nearest site) cuts the home-weighted RMSE at the tubes not added from
 6.15 to 5.49 µg/m³ with
-ten sites, where ten random sites give 6.29, ten roadside sites
+ten sites (a retrospective experiment: tubes re-weighted to homes' distance to a main road; each strategy is scored on
+the tubes it did not add, so the test sets differ slightly between strategies), where ten random sites give 6.29, ten roadside sites
 6.39 and the ten most polluted sites
 7.06 (Figure 12). Greedy siting reduces error but barely moves the level
 (32% above 25 with twenty sites): siting and re-weighting fix different
@@ -389,12 +400,13 @@ results are ecological: they describe areas, not individuals.
 Four methodological points carry beyond London. **Validation design changes the ranking of methods**: spatial folds are
 the honest test for a map. **Validation on a preferentially sampled network cannot detect a level error**: the training
 sample alone moved the share of households above a threshold four-fold while cross-validated error stood still, and an
-independent test set, and then a model of distance to every road, were needed to see it and to correct my own first
+independent test set (tubes, for the monitor-only models), and then a model of distance to every road scored by spatial
+cross-validation, were needed to see it and to correct my own first
 reading; the calibration slope, not only the error, showed which model's spread to trust. **Decisions should be judged
 on their robustness, with errors measured rather than assumed**: an assumed rent error made half a choice set look
 robust; measured, an eighth is. **The unit of analysis matters more than the exposure measure**: only a like-for-like
-comparison shows that the change is the unit's, and only random zonings show that it is the unit's size, not its
-boundaries.
+comparison shows that the change is the unit's (a sign change in the spatial error model, a fourteen-fold stronger
+negative coefficient in OLS), and only random zonings show that it is the unit's size, not its boundaries.
 
 Substantively, in 2022 London cleaner air near Canary Wharf is bought with time, not money; private renters and
 ethnic-minority residents live in modestly more polluted areas than centrality predicts; and heat, which follows

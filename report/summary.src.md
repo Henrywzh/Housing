@@ -39,12 +39,13 @@ road centreline, homes {{decay.near.homes:.0f}} m. I built a model in which traf
 road segment enters a regression whose coefficients must be non-negative and fall with distance (bounded least
 squares), so the decay curve is estimated from {{decay.points:,}} road points and about 2,000 measurements rather than
 assumed: a road with 20,000 vehicles a day adds {{decay.profile.5:.1f}} µg/m³ at 5 m and {{decay.profile.20:.1f}} at
-20 m. It is the most accurate model in spatial cross-validation (tube RMSE {{decay.cv.decay_monotone.tube_rmse:.2f}}
-vs {{decay.cv.LUR_monitors_plus_tubes.tube_rmse:.2f}}) and its spread is calibrated (slope
+20 m. Evaluated through spatial cross-validation on the monitors and {{sampling.n_tubes:,}} diffusion-tube measurements,
+it is the most accurate model (tube RMSE {{decay.cv.decay_monotone.tube_rmse:.2f}} vs
+{{decay.cv.LUR_monitors_plus_tubes.tube_rmse:.2f}} for the land-use regression trained on the same data) and its spread is calibrated (slope
 {{decay.cal.decay_monotone.all:.2f}} vs {{decay.cal.LUR_monitors_plus_tubes.all:.2f}}); at set-back tubes it reads
-{{decay.setback_bias:+.1f}} µg/m³. The share of households above 25 is therefore
-**{{decay.homes.decay_monotone.above_25:.0%}}–{{decay.above25_corrected:.0%}}**, bracketing the official
-{{sampling.laei.above_25:.0%}}; the first {{sampling.lur.above_25:.0%}} was monitor placement plus kerbside levels
+{{decay.setback_bias:+.1f}} µg/m³. The estimated share of households above 25 ranged from
+**{{decay.homes.decay_monotone.above_25:.0%}} to {{decay.above25_corrected:.0%}}** under alternative bias-correction assumptions
+(a sensitivity range, not a confidence interval), against the official {{sampling.laei.above_25:.0%}}; the first {{sampling.lur.above_25:.0%}} was monitor placement plus kerbside levels
 carried to set-back homes.
 
 **3. Cleaner air is bought with time, not money.** One-bed rent and NO~2~ correlate at {{rq2.rho_rent_no2:+.2f}} across
@@ -66,25 +67,30 @@ draws ({{rent_error.scenarios.b1550_t45_25.robust_pct_assumed:.0f}}% under the a
 {{rent_error.scenarios.b1850_t45_25.robust_pct:.0f}}% at £1,850; on the road-decay surface,
 {{decay.mc.b1550_45_no2_25.decay.pct:.0f}}% and {{decay.mc.b1850_45_no2_25.decay.pct:.0f}}%. The deterministic Pareto set does
 not survive ({{uncertainty.pareto_det_robust}} of {{uncertainty.pareto_det}} LSOAs stay non-dominated in half the draws).
-Treating monitor siting as a p-median problem, ten sites chosen to cover homes' conditions cut the error at the
-remaining tubes from {{uncertainty.placement.none_0.tube_home_rmse:.2f}} to
-{{uncertainty.placement.greedy_10.tube_home_rmse:.2f}} µg/m³; random, roadside and worst-first siting do not.
+In a retrospective monitoring-site selection experiment framed as a p-median problem, ten tubes chosen to cover
+homes' conditions cut the home-weighted prediction RMSE at the remaining tubes from
+{{uncertainty.placement.none_0.tube_home_rmse:.2f}} to {{uncertainty.placement.greedy_10.tube_home_rmse:.2f}} µg/m³ (10.7%);
+random, roadside and worst-first siting do not.
 
 **5. Who lives with more NO~2~ depends on the size of the units.** In spatial error models (GMM, PySAL), areas with more
-private renters and ethnic-minority residents have modestly higher NO~2~ at equal centrality. Income deprivation is
-near zero for LSOAs and MSOAs but clearly negative for boroughs ({{rq3.maup.borough_ols_income_dep.coef:+.2f}}, 95% CI
-{{rq3.maup.borough_ols_income_dep.lo:+.2f}} to {{rq3.maup.borough_ols_income_dep.hi:+.2f}}), with the same model and
-units and with any borough left out. Grouping LSOAs into 33 random contiguous regions {{zoning.n_draws:,}} times makes it
-negative in {{zoning.random33.income_dep.neg_pct:.0f}}% of draws, random non-contiguous groups do not, and real boroughs
-fall at the {{zoning.random33.income_dep.pct_actual:.0f}}th percentile: a scale effect of aggregating neighbours, not of
-where borough boundaries run. Summer surface heat, by contrast, follows tree canopy and falls on smaller budgets and
+private renters and ethnic-minority residents have modestly higher NO~2~ at equal centrality. Income deprivation's
+coefficient is small for LSOAs and changes with scale: in the spatial error model it reverses sign
+({{rq3.maup.LSOA_error_income_dep.coef:+.2f}} for LSOAs, {{rq3.maup.borough_error_income_dep.coef:+.2f}} for boroughs); in OLS a
+weak negative association ({{rq3.maup.LSOA_ols_income_dep.coef:+.2f}}) becomes much stronger
+({{rq3.maup.borough_ols_income_dep.coef:+.2f}}, 95% CI {{rq3.maup.borough_ols_income_dep.lo:+.2f}} to
+{{rq3.maup.borough_ols_income_dep.hi:+.2f}}), with any borough left out. Grouping LSOAs into 33 random contiguous regions {{zoning.n_draws:,}} times gives a
+median of {{zoning.random33.income_dep.median:+.2f}} (negative in {{zoning.random33.income_dep.neg_pct:.0f}}% of draws), random
+non-contiguous groups stay near the LSOA value, and real boroughs fall at the
+{{zoning.random33.income_dep.pct_actual:.0f}}th percentile: aggregating neighbours strengthens the negative association,
+a scale effect rather than one of where borough boundaries run. Summer surface heat, by contrast, follows tree canopy and falls on smaller budgets and
 income-deprived areas.
 
 ![Income deprivation coefficient (µg/m³ per LSOA s.d.): 1,000 random zonings into 33 regions, contiguous and not (left); by number of random contiguous regions, with the real units (right).](../figures/12_zoning_scale.png){width=88%}
 
 **What I learned.** Three times the data overturned my first reading: the land-use regression's high exposure was not
 simply an error, kerbside tubes do not measure homes, and my assumed rent error was far too small. Each time the
-correction came from an independent test set or a measured error, not from a better score on the same data, and the
+correction came from data the first model had not used (an independent tube test set, then spatial cross-validation
+across monitors and tubes) or a measured error, not from a better score on the same data, and the
 calibration of a model's spread mattered as much as its RMSE.
 
 **Limits and next steps.** Ecological associations describe areas, not people; one advert snapshot; no street-canyon or
