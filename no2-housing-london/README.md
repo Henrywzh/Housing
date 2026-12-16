@@ -1,14 +1,14 @@
-# Renting in London: budget, commute and NO₂ exposure
+# Renting in London: budget, commute, NO₂ and heat
 
-With the workplace fixed (Canary Wharf) and a rent budget fixed, how much commute time does a
-London renter trade for how much air quality? Does the answer depend on the spatial scale at
-which exposure is measured, and who ends up with the worse air?
+With the workplace fixed (Canary Wharf), what does a London renter trade for cleaner air and cooler
+streets? Does the answer survive the errors in its inputs, does it depend on how and where exposure is
+measured, and who ends up with the worse air?
 
 | | Question | Mainly for |
 |---|---|---|
-| RQ1 | How well can annual NO₂ at homes be predicted from monitoring sites and open geographic data, under spatial (not random) cross-validation, and how does that compare with the LAEI 2022 model? | Environmental data science / ML |
-| RQ2 | Under three rent budgets, how many neighbourhoods remain within 30/45/60 minutes of Canary Wharf, and how many once an NO₂ condition is added? | Social and geographic data science |
-| RQ3 | At equal commute times, is NO₂ higher where rents are lower, and is that association stable across four spatial scales (20 m, 250 m, LSOA, MSOA)? | Both |
+| RQ1 | How well can annual NO₂ at homes be predicted from monitors and open data; how does the validation design change that; does the monitoring network's placement bias exposure at homes? | Environmental data science / ML |
+| RQ2 | How do budget, commute, NO₂ and heat trade off, and which neighbourhoods stay good choices when the inputs are uncertain? | Operations research / decision analysis |
+| RQ3 | At equal centrality, who lives with more NO₂, and is that stable across four exposure measures and three units of analysis? | Social and geographic data science |
 
 The full plan: https://claude.ai/artifact/CGYdcb1D3jAmjH2aC1YtGw
 
@@ -21,10 +21,14 @@ uv pip install --python .venv/bin/python -r requirements.txt -e .
 .venv/bin/jupyter lab notebooks/
 ```
 
-Rebuild the report (pandoc + xelatex):
+Every number in the report comes from a notebook run: each notebook ends by writing its results to
+`results/results.json`, and the report is built from `report/report.src.md` by filling its
+`{{section.key:format}}` placeholders from that file (the build stops if any is missing). Edit
+`report.src.md`, never `report.md`:
 
 ```bash
-cd report && pandoc report.md -o report.pdf --pdf-engine=xelatex --resource-path=.
+.venv/bin/python -m no2h.tubes          # diffusion tubes (P1), from the London Datastore
+.venv/bin/python report/build.py         # report/report.md and report/report.pdf (pandoc + xelatex)
 ```
 
 If `import no2h` fails, macOS may have flagged the editable install's `.pth` file as hidden (Python
@@ -51,6 +55,7 @@ commands with `PYTHONPATH=src`. The notebooks add `../src` to the path themselve
 | Landsat 8/9 C2 L2 surface temperature | two clear heatwave afternoons, 18 Jul and 11 Aug 2022 | 2022 | 30 m | Microsoft Planetary Computer |
 | GLA Tree Canopy 2024 | canopy polygons (2 km tiles), rasterised at 10 m | 2024 | 10 m | London Datastore |
 | GLA Climate Risk Maps | heat risk class; Arup modelled summer air temperature 2018–22 | 2024 | LSOA | City Hall ArcGIS |
+| Diffusion tubes | bias-adjusted annual mean NO₂, the boroughs' tubes compiled by the GLA; 1,901 kept (> 50 m from a monitor; 85% roadside) | 2022 | points | London Datastore, "Air Quality Monitoring - Diffusion Tube Results" |
 | LAEI 2022 road traffic | annual average daily flow by vehicle type, major-road links; minor-road vkm per 1 km cell | 2022 | 79,437 links | London Datastore |
 
 Notes:
@@ -65,65 +70,52 @@ Notes:
 
 ## Progress
 
-- [x] Week 1: data, first map (`figures/01_no2_map.png`), LAEI vs monitors (`figures/01_laei_vs_sites.png`)
-- [x] Week 2: 5.3 m address points (OS Open UPRN, household-weighted by output area), NO₂ at four scales (`notebooks/02_exposure_scale.ipynb`)
-- [x] Week 3: six NO₂ models, random vs spatial cross-validation (`notebooks/03_no2_model.ipynb`)
-- [x] Week 4: commute to Canary Wharf, ONS 2025 rents, budget × commute × NO₂ choice sets (`notebooks/04_choice_sets.ipynb`)
-- [x] Week 5: spatial regression and scale sensitivity (`notebooks/05_equity_maup.ipynb`)
-- [x] Extension 2: summer heat and tree canopy (`notebooks/06_heat_canopy.ipynb`)
-- [x] Week 6: report (`report/report.pdf`, 6 pages; source `report/report.md`)
+- [x] Week 1: data, first map, LAEI vs monitors (`notebooks/01_data.ipynb`)
+- [x] Week 2: 5.3 m address points, NO₂ at four scales (`02_exposure_scale`)
+- [x] Week 3: six NO₂ models, random vs spatial cross-validation (`03_no2_model`)
+- [x] Week 4: commute, rents, budget × commute × NO₂ choice sets (`04_choice_sets`)
+- [x] Week 5: spatial regression and scale (`05_equity_maup`)
+- [x] Extension 2: summer heat and tree canopy (`06_heat_canopy`)
+- [x] Week 6: report (`report/report.pdf`)
+- [x] P0 (review fixes): report numbers generated from `results/results.json`; why regression kriging equals the
+      LUR (residual variograms are pure nugget); "choice" counted as renting households *and* LSOAs; MAUP with
+      the same models at every unit, LSOA s.d. units, 95% intervals and leave-one-borough-out
+- [x] P1: sampling-bias experiments and an external test on 1,901 diffusion tubes (`07_sampling_bias`);
+      trade-off surface, money vs time, Pareto set (`08_tradeoffs`)
+- [x] P2: Monte Carlo over measured input errors, robust choice sets and Pareto probability; monitor siting as a
+      p-median problem tested on the tubes (`09_uncertainty_placement`)
 
-First result (week 1): LAEI's 20 m cell against the 80 monitors, 2022: MAE 5.5 µg/m³,
-bias −0.9. Background sites MAE 3.0; roadside sites MAE 7.0 with LAEI 2.7 µg/m³ low on average.
-Not an independent test (LAEI was checked against these monitors), but it already shows the
-roadside / background gap that RQ1 is about.
+## Main results (numbers: `results/results.json`; text: `report/report.pdf`)
 
-Week 2: London-wide, the four scales barely differ (household-weighted mean 21.7 µg/m³ at the
-20 m cell, 21.9 as an LSOA mean; Spearman 0.93–0.98). Area means sit slightly above the homes'
-own values because they average in the road surface. Inside the LSOAs a main road runs through,
-homes differ by 8–15 µg/m³, and 18 LSOAs move 20+ percentile points when ranked by where people
-live rather than by the area mean.
-
-Week 3 (RQ1): under spatial cross-validation, methods that only use monitor locations degrade
-sharply (nearest site RMSE 11.3 → 14.8 µg/m³; kriging 9.0 → 9.6), while the land-use regression
-barely moves (7.8 → 8.3) and matches LAEI's own agreement with the monitors (7.8). R² stays low
-(≈ 0.1–0.25): street-scale effects at roadside monitors. LUR residuals show no spatial
-autocorrelation (Moran's I ≈ 0), so regression kriging adds nothing. Mapped to homes, the LUR
-ranks like LAEI (Spearman 0.70; 0.79 across LSOAs) but puts 34% of households above 25 µg/m³
-against LAEI's 15%: 46 of the 80 monitors are roadside (preferential sampling), which
-cross-validation on the monitors cannot reveal. RQ2–RQ3 therefore use LAEI for exposure.
-
-Week 4 (RQ2): in 2022 London NO₂ rises with rent (LSOA Spearman 0.83), even at equal commute
-times. Within 45 minutes of Canary Wharf, an NO₂ ≤ 25 condition keeps ~100% of what a £1,350
-one-bed budget reaches but 75% of what £1,850 reaches; NO₂ ≤ 20 keeps 8–23%. Clean air is bought
-with commute time, not rent. Commute is station-based (TfL's keyless quota refused 5,000
-door-to-door requests): against direct TfL journeys for a random sample of 200 LSOAs, +2.8 min
-bias, MAE 4.0, correlation 0.93, same side of the 30/45/60-minute limits for 90–96%.
-
-Week 5 (RQ3): NO₂ is mostly centrality (ρ = −0.88 with distance from Charing Cross). OLS residuals
-are strongly clustered (Moran's I 0.79), so a spatial error model is the main specification. Holding
-centrality and spatial dependence constant, areas with more private renters (+0.27 µg/m³ per SD)
-and more ethnic-minority residents (+0.17) have higher NO₂; income deprivation is weak and
-changes sign between OLS and the spatial model. Rent looks associated only when NO₂ is an area
-mean (+0.20), not when measured at the homes (+0.07, n.s.). Aggregated to the 33 boroughs, signs
-change (income deprivation −0.9): the modifiable areal unit problem.
-
-Extension 2 (heat): +10 percentage points of canopy within 250 m of homes ≈ 1.1 °C cooler surface on
-a heatwave afternoon (Landsat, 18 July and 11 August 2022). Surface heat is unrelated to NO₂ (ρ −0.03),
-rent and commute. Within 45 minutes of Canary Wharf, avoiding the hottest quarter of homes keeps 56%
-of a £1,350 budget's options but 73% of £1,850's, the mirror image of NO₂. Income-deprived and cheaper
-areas are hotter (+0.31 °C per s.d.). Modelled air temperature (Arup) tracks centrality and NO₂
-instead; the GLA heat risk class includes social vulnerability and is not used as an outcome.
+* **Validation:** under spatial folds, methods that only use monitor locations degrade sharply (nearest site
+  11.2 → 14.9 µg/m³ RMSE); the LUR and the forest barely move and tie (8.3). Regression kriging equals the LUR
+  because the residual variograms have no usable structure.
+* **Sampling sets the level.** Re-weighting only the training monitors moves the LUR's share of households above
+  25 µg/m³ from 7% to 34% while CV error at the monitors stays near 8.2–8.7. Against diffusion tubes re-weighted
+  to where homes are, the 80-monitor LUR is as accurate as LAEI, and a LUR trained on monitors + tubes is the most
+  accurate (home-weighted RMSE 5.4 out of sample vs LAEI 6.3) and puts ~25% above 25 (LAEI 15%). The first reading
+  of the LUR's 34% as an error does not survive the independent test.
+* **Money vs time:** under NO₂ ≤ 20, +£300 adds nothing to the 45-minute market at £1,550; +15 minutes adds 292%;
+  below ~20 µg/m³ every budget needs the same commute.
+* **Uncertainty:** about half of a point-estimate choice set is robust (P ≥ 0.8) to the measured errors; strict-cap
+  sets and the deterministic Pareto set are not. NO₂ error matters most, the assumed rent error second.
+* **MAUP:** with model and units fixed, LSOA and MSOA agree; at borough level income deprivation turns negative
+  (−1.7, 95% CI −3.0 to −0.3), in both models and with any one borough left out.
+* **Heat:** +10 pp canopy within 250 m ≈ −1.1 °C surface; heat falls on smaller budgets and income-deprived areas.
+* **Monitor siting:** greedy p-median sites cut home-weighted error 6.15 → 5.49 with ten sites; random, roadside and
+  worst-first siting do not.
 
 ## Layout
 
 ```
 src/no2h/        fetch.py (downloads), exposure.py (NO₂ at four scales), features.py (20 m LUR
                  features), models.py (six methods, random and spatial CV), commute.py,
-                 rents.py, choice.py (RQ2), equity.py (RQ3), heat.py (extension 2),
-                 paths.py
-notebooks/       01_data.ipynb, then 02_exposure_scale, 03_no2_model, 04_choice_sets, 05_equity_maup
+                 rents.py, choice.py (RQ2), equity.py (RQ3, MAUP), heat.py (extension 2),
+                 tubes.py, sampling.py (P1 sampling bias), tradeoff.py (P1 Pareto / surface),
+                 uncertainty.py, placement.py (P2), results.py (results file), paths.py
+notebooks/       01_data … 06_heat_canopy, 07_sampling_bias, 08_tradeoffs, 09_uncertainty_placement
+results/         results.json: every number the report quotes
 inputs/          small tracked inputs (station commute times)
 figures/         saved figures
-report/          the write-up
+report/          report.src.md (text with placeholders), build.py, report.md / report.pdf (generated)
 ```

@@ -89,17 +89,22 @@ def weights(g):
     return w
 
 
-def zscore(df, cols):
-    return (df[cols] - df[cols].mean()) / df[cols].std()
+def zscore(df, cols, ref=None):
+    """Standardise; with `ref` (the LSOA table), in LSOA standard deviations at every scale, so that a
+    coefficient means the same thing (µg/m³ per LSOA s.d.) whether the rows are LSOAs, MSOAs or boroughs."""
+    ref = df if ref is None else ref
+    return (df[cols] - ref[cols].mean()) / ref[cols].std()
 
 
-def fit(g, y="homes_20", spatial=True):
-    X = zscore(g, X_VARS + CONTROLS)
+def fit(g, y="homes_20", spatial=True, ref=None, lags=True):
+    """OLS (White standard errors), then the spatial diagnostics and the GMM spatial error and lag models."""
+    X = zscore(g, X_VARS + CONTROLS, ref)
     Y = g[[y]].values
     names = list(X.columns)
     ols = spreg.OLS(Y, X.values, name_y=y, name_x=names, robust="white")
-    out = {"ols": pd.Series(ols.betas[1:, 0], index=names), "ols_p": pd.Series(
-        [p for _, p in ols.t_stat[1:]], index=names), "r2": ols.r2, "n": ols.n}
+    out = {"ols": pd.Series(ols.betas[1:, 0], index=names),
+           "ols_se": pd.Series(ols.std_err[1:], index=names),
+           "ols_p": pd.Series([p for _, p in ols.t_stat[1:]], index=names), "r2": ols.r2, "n": ols.n}
     if spatial:
         w = weights(g)
         res = Moran(ols.u.flatten(), w, permutations=199)
@@ -107,10 +112,54 @@ def fit(g, y="homes_20", spatial=True):
         diag = spreg.OLS(Y, X.values, w=w, spat_diag=True, name_x=names)
         out["lm_error"], out["lm_lag"] = diag.rlm_error[0], diag.rlm_lag[0]   # robust LM statistics
         err = spreg.GM_Error_Het(Y, X.values, w=w, name_x=names)
-        lag = spreg.GM_Lag(Y, X.values, w=w, name_x=names)
-        out["error"] = pd.Series(err.betas[1:len(names) + 1, 0], index=names)
-        out["error_p"] = pd.Series([p for _, p in err.z_stat[1:len(names) + 1]], index=names)
+        k = len(names) + 1
+        out["error"] = pd.Series(err.betas[1:k, 0], index=names)
+        out["error_se"] = pd.Series(err.std_err[1:k], index=names)
+        out["error_p"] = pd.Series([p for _, p in err.z_stat[1:k]], index=names)
         out["lambda"] = float(err.betas[-1, 0])
-        out["lag"] = pd.Series(lag.betas[1:len(names) + 1, 0], index=names)
-        out["rho"] = float(lag.betas[-1, 0])
+        if lags:
+            lag = spreg.GM_Lag(Y, X.values, w=w, name_x=names)
+            out["lag"] = pd.Series(lag.betas[1:k, 0], index=names)
+            out["rho"] = float(lag.betas[-1, 0])
     return out
+
+
+UNITS = {"LSOA": None, "MSOA": "MSOA21CD", "borough": "LAD22CD"}
+
+
+def maup(d, y="homes_20"):
+    """The same two models (OLS and spatial error) at all three units, all in LSOA standard deviations,
+    with 95% intervals. Separates the effect of the unit from the effect of changing model or scaling."""
+    rows = []
+    for unit, key in UNITS.items():
+        g = d if key is None else aggregate(d, key)
+        f = fit(g, y, ref=d, lags=False)
+        for model in ("ols", "error"):
+            b, se = f[model], f[f"{model}_se"]
+            for v in X_VARS:
+                rows.append({"unit": unit, "n": f["n"], "model": model, "var": v, "coef": b[v], "se": se[v],
+                             "lo": b[v] - 1.96 * se[v], "hi": b[v] + 1.96 * se[v]})
+    return pd.DataFrame(rows)
+
+
+def own_scale_ols(d, y="homes_20"):
+    """The week-5 version for comparison: each unit standardised in its own standard deviations."""
+    out = {}
+    for unit, key in UNITS.items():
+        g = d if key is None else aggregate(d, key)
+        out[unit] = fit(g, y, spatial=False)["ols"][X_VARS]
+    return pd.DataFrame(out)
+
+
+def borough_loo(d, y="homes_20", lsoa=True):
+    """Drop one borough at a time: borough-level OLS on the other 32, and (lsoa=True) the LSOA spatial
+    error model without that borough's LSOAs. Shows whether one borough drives a coefficient."""
+    rows = []
+    for b in sorted(d.LAD22CD.unique()):
+        rest = d[d.LAD22CD != b]
+        fb = fit(aggregate(rest, "LAD22CD"), y, spatial=False, ref=d)
+        rows.append({"dropped": b, "unit": "borough", "model": "ols", **fb["ols"][X_VARS].to_dict()})
+        if lsoa:
+            fl = fit(rest, y, ref=d, lags=False)
+            rows.append({"dropped": b, "unit": "LSOA", "model": "error", **fl["error"][X_VARS].to_dict()})
+    return pd.DataFrame(rows)
