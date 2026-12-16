@@ -69,13 +69,22 @@ def lur_model():
     return make_pipeline(StandardScaler(), LassoCV(cv=5, alphas=50, max_iter=20000))
 
 
-def lur(X_tr, y_tr, X_te, **_):
-    return lur_model().fit(X_tr, y_tr).predict(X_te)
+def fit_lur(X, y, w=None):
+    """LUR, optionally with sample weights (the sampling-bias experiments, notebook 07)."""
+    m = lur_model()
+    if w is None:
+        return m.fit(X, y)
+    w = np.asarray(w, float) / np.mean(w)
+    return m.fit(X, y, standardscaler__sample_weight=w, lassocv__sample_weight=w)
 
 
-def forest(X_tr, y_tr, X_te, seed=0, **_):
+def lur(X_tr, y_tr, X_te, w_tr=None, **_):
+    return fit_lur(X_tr, y_tr, w_tr).predict(X_te)
+
+
+def forest(X_tr, y_tr, X_te, seed=0, w_tr=None, **_):
     m = RandomForestRegressor(n_estimators=500, min_samples_leaf=3, max_features=0.5, random_state=seed)
-    return m.fit(X_tr, y_tr).predict(X_te)
+    return m.fit(X_tr, y_tr, sample_weight=w_tr).predict(X_te)
 
 
 def rk(X_tr, y_tr, X_te, xy_tr, xy_te, **_):
@@ -85,6 +94,33 @@ def rk(X_tr, y_tr, X_te, xy_tr, xy_te, **_):
         return m.predict(X_te) + krige(xy_tr, res, xy_te)
     except Exception:              # a variogram that will not fit on a small fold: LUR alone
         return m.predict(X_te)
+
+
+def residual_variograms(sites, X, scheme, repeats=10):
+    """Why regression kriging adds nothing: the variogram PyKrige fits to the LUR residuals in each
+    training fold. A partial sill near zero (pure nugget), or a range shorter than the spacing between
+    monitors, leaves kriging nothing to interpolate, so RK returns the LUR prediction."""
+    from pykrige.ok import OrdinaryKriging
+    xy = np.c_[sites.geometry.x, sites.geometry.y]
+    y = sites.no2.values
+    gen = folds_random(len(y), repeats) if scheme == "random" else folds_spatial(xy, repeats)
+    d = np.hypot(xy[:, None, 0] - xy[None, :, 0], xy[:, None, 1] - xy[None, :, 1])
+    np.fill_diagonal(d, np.inf)
+    spacing = np.median(d.min(axis=1))
+    rows = []
+    for r, tr, te in gen:
+        m = lur_model().fit(X.iloc[tr], y[tr])
+        res = y[tr] - m.predict(X.iloc[tr])
+        ok = OrdinaryKriging(xy[tr, 0], xy[tr, 1], res, variogram_model="exponential",
+                             enable_plotting=False, verbose=False)
+        psill, rng, nugget = ok.variogram_model_parameters
+        z, _ = ok.execute("points", xy[te, 0], xy[te, 1])
+        rows.append({"repeat": r, "psill": psill, "range": rng, "nugget": nugget,
+                     "structured": psill / (psill + nugget), "adj_sd": float(np.std(z))})
+    out = pd.DataFrame(rows)
+    out["no_structure"] = (out.structured < 0.05) | (out.range < spacing)
+    out.attrs["spacing"] = spacing
+    return out
 
 
 METHODS = {"nearest": nearest, "idw": idw, "kriging": krige, "lur": lur, "forest": forest, "rk": rk}
