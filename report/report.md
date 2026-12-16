@@ -18,20 +18,26 @@ header-includes:
 
 **Summary.** With the workplace fixed at Canary Wharf, I ask what a London renter trades for cleaner air and
 cooler streets, whether the answer survives the errors in its inputs, and who lives with more nitrogen dioxide.
-Using only open data (the GLA's LAEI 2022 20 m NO~2~ model, 80 monitoring sites and
-1,901 diffusion tubes, 5,322,350 address points, ONS 2025 rents, Census 2021, the 2025
-Indices of Deprivation and Landsat), I find:
+Using open data (the GLA's LAEI 2022 20 m NO~2~ model and road traffic, 80 monitoring sites and
+1,901 diffusion tubes, OS Open Roads, 5,322,350 address points, ONS 2025 rents and its
+rent index, Land Registry sales, Census 2021, the 2025 Indices of Deprivation and Landsat) and one snapshot of rental
+adverts, I find:
 
 1. **Validation design changes the ranking of methods**, and **sampling sets the level**. Changing only which
    monitors train a land-use regression moves the share of households above 25 µg/m³ from
    7% to 34%, while its cross-validated error at the
-   monitors barely changes. Tested against independent diffusion tubes re-weighted to where homes are, the
-   model is as accurate as the official one, and the earlier reading of its higher share as an error does not hold.
+   monitors barely changes. A model that uses the distance from every road segment, fitted to monitors and tubes,
+   is the most accurate in spatial cross-validation and puts **11%–18%**
+   of households above 25, bracketing the official model's 15%: the first land-use
+   regression's 34% was the monitor sample plus kerbside levels leaking to set-back homes.
 2. **Cleaner air is bought with commute time, not money.** Rent and NO~2~ rise together; under NO~2~ ≤ 20 µg/m³,
    £300 more a month adds 0% to what a renter can reach in 45 minutes, while
    15 more minutes adds 292%; no budget up to £2,400 matches the 15 minutes.
-3. **About half of a choice set is robust** to the measured errors in commute, NO~2~ and heat; sets defined by a
-   strict NO~2~ cap are mostly coin flips, and the deterministic Pareto set does not survive.
+3. **Few choices are robust once rent error is measured rather than assumed.** With errors measured in every input,
+   13% of the LSOAs that pass "£1,550, 45 minutes, NO~2~ ≤ 25" on
+   point estimates pass in 80% of draws (34% at £1,850). Rent error is
+   mostly local (district and within-district), and asking rents sit 14% above the official lower
+   quartile; the deterministic Pareto set does not survive.
 4. **Areas with more private renters and ethnic-minority residents have modestly higher NO~2~** at equal centrality;
    with model and units held fixed, these results agree at LSOA and MSOA level, while at borough level income
    deprivation changes sign, robustly: the modifiable areal unit problem, not a modelling artefact.
@@ -56,8 +62,12 @@ Indices of Deprivation and Landsat), I find:
 | DEFRA AURN and local networks (incl. London Air) | annual mean NO~2~, ≥ 75% data capture | 2022 | 80 sites |
 | Borough diffusion tubes (GLA compilation) | bias-adjusted annual mean NO~2~ | 2022 | 1,901 sites |
 | OS Open UPRN + Census 2021 households | address points, weighted to households by output area | 2021–26 | 5,322,350 points |
-| LAEI 2022 road traffic | daily flows by vehicle type on major-road links | 2022 | links |
-| ONS private rental market (VOA sample) | one-bed rents by postcode district | 2025 | districts |
+| LAEI 2022 road traffic | daily flows by vehicle type on major-road links; minor-road traffic per km² | 2022 | links; 1 km |
+| OS Open Roads | every road centreline (minor roads not in LAEI) | 2026 | links |
+| ONS private rental market (VOA sample) | one-bed rents and number of lets by postcode district | 2025 | districts |
+| ONS Price Index of Private Rents | one-bed rent index by borough | 2015–2026-08 | monthly |
+| Rightmove adverts (one snapshot) | one-bed asking rents, summarised by postcode district | Oct 2026 | 3,465 adverts |
+| Land Registry Price Paid | flat sales, for rent variation inside a district | 2023–25 | sales |
 | TfL Journey Planner | station to Canary Wharf, arriving 08:40 on a weekday | 2027 timetable | 602 stations |
 | Census 2021; IoD 2025 | tenure, ethnicity; income deprivation (income domain only) | 2021; 2025 | 4,987 LSOAs |
 | Landsat 8/9 Collection 2; GLA canopy | surface temperature, two heatwave afternoons; tree canopy | 2022; 2024 | 30 m; 10 m |
@@ -83,6 +93,13 @@ monitors held out in turn, ten clusterings).
 monitors plus tubes (D). Every model is scored on the tubes, raw and re-weighted to the homes' road-distance
 distribution ("home-weighted"), and by the share of households it puts above 25 µg/m³.
 
+**Distance to every road (RQ1).** Road centrelines are cut into points (LAEI major links every 2.5 m carrying their
+daily flow, OS minor roads every 5 m carrying LAEI's per-km² minor-road traffic). For each monitor, tube and home the
+traffic at each distance band (0–5 m … 200–300 m) enters a regression whose band coefficients are constrained to be
+non-negative and to fall with distance (bounded least squares), with five smooth background features; the decay curve is
+estimated, not assumed. It is scored by the same spatial cross-validation as model D, including on tubes set back from
+any road like homes, and by its calibration slope (measured on predicted, out of fold).
+
 **Choice (RQ2).** A budget reaches an LSOA when the lower quartile of its one-bed rents is within budget; the commute
 is the best station within 2 km (walk plus TfL's station time; checked against 200 random direct journeys:
 +2.8 min on average, MAE 4.0, correlation 0.93). Coverage counts
@@ -93,7 +110,11 @@ commute, NO~2~ and heat.
 **Uncertainty (RQ2).** A Monte Carlo (1,000 draws) perturbs each input by an error estimated in the project:
 commute by resampled residuals of the TfL check; NO~2~ by a spatially correlated field whose covariance is fitted to
 pairs of tube residuals (only the part shared over hundreds of metres, which an LSOA mean carries); heat by the choice
-of afternoon. Rent error is assumed (5% London-wide, 5% local) and varied.
+of afternoon; rent by a measured error with four parts: ONS district sampling error (from the number of lets), known
+borough rent growth to date plus a past window's growth for the months to a June 2027 move (ONS rent index), district
+error beyond sampling (adverts against the ONS table) and LSOA spread inside a district (Land Registry flat prices
+times the elasticity of rents to prices). A first version assumed 5% London-wide and 5% local error; it is kept for
+comparison.
 
 **Equity (RQ3).** NO~2~ at homes regressed on standardised income deprivation, private and social renting,
 ethnic-minority share and log rent, controlling for distance from Charing Cross and its square; OLS, then spatial error
@@ -171,13 +192,41 @@ people live, and LAEI reads higher than the tubes; the model trained on monitors
 essentially unbiased at home-like sites, and puts about a quarter of households above 25. So of the gap between 34%
 and 15%, about nine points are the monitor sample; the rest is a difference in the *shape* of the distribution that a
 threshold in the middle of LAEI's narrow distribution magnifies (Figure 5). Shares above a single threshold overstate
-how much models disagree; I had read the LUR's higher share as an error, and the tubes do not support that reading.
+how much models disagree. Section 4.4 finds where the rest comes from.
 
 ![Share of households above 25 µg/m³ as the training sample changes (left); error at the tubes and at the monitors (right).](../figures/07_sampling_experiments.png){width=100%}
 
 ![Share of households above every threshold, four models.](../figures/07_exposure_cdf.png){width=54%}
 
-## 4.4 RQ2: budget, commute, air and heat
+## 4.4 RQ1: distance to every road
+
+The tubes sample the kerb: a roadside tube is a median 6 m from a road centreline, an
+address point 18 m, and only 10% of homes are within 12 m of any road.
+The decay model, fitted to monitors and tubes, finds a steep, short curve (Figure 6): a road with 20,000 vehicles a day
+adds 5.8 µg/m³ at 5 m, 3.8 at 10 m, 1.7 at 20 m and
+0.7 at 50 m; heavy vehicles carry most of it, and residential streets add nothing measurable
+(0.03 at 5 m). An exponential fits best with a decay length of 10 m, because the
+background features carry the slower, area-wide part.
+
+| Model (spatial CV) | monitors | tubes | home-weighted | set-back tubes (bias) | calibration slope | households > 25 |
+|---|---|---|---|---|---|---|
+| LUR, monitors + tubes (D) | 7.46 | 6.18 | 5.35 | 6.00 (−0.09) | 0.83 | 25% |
+| Decay, monotone | 6.91 | 5.84 | 5.11 | 6.05 (−0.79) | 0.99 | 11% |
+
+: RMSE in µg/m³; 269 tubes are 12 m or more from any road. Calibration slope: tubes measured on predicted, home-weighted (1 = right spread).
+
+The decay model is the most accurate at the monitors, the tubes and the home-weighted tubes, and **its spread is
+calibrated** (slope close to 1), where the buffer LUR's predictions are too spread out. At set-back tubes it is no
+better than the LUR and its bias there is −0.8 µg/m³; corrected for that, it puts
+18% of households above 25. Every model agrees on the mean at homes (about
+22 µg/m³); the share above 25 depends on the spread, so the best estimate is
+a range, **11%–18%, bracketing LAEI's
+15%**. Week 3's 34% is fully accounted for: about nine points of
+monitor sampling and an over-dispersed buffer model that carries kerb levels to set-back homes.
+
+![NO~2~ added by a road with 20,000 vehicles a day, by distance (left); cross-validated error by decay length (right).](../figures/11_decay_curve.png){width=92%}
+
+## 4.5 RQ2: budget, commute, air and heat
 
 Across LSOAs, one-bed rent and NO~2~ at homes correlate at **+0.83**: the places a larger budget
 opens near Canary Wharf are central and polluted.
@@ -190,7 +239,7 @@ opens near Canary Wharf are central and polluted.
 
 : Privately renting households in reachable LSOAs (number of LSOAs). Budgets are London's one-bed quartiles.
 
-Mapped over every budget and commute limit (Figure 6), the structure is clear: with an air condition the budget
+Mapped over every budget and commute limit (Figure 7), the structure is clear: with an air condition the budget
 constraint stops binding above about £1,300, and only time moves the renter to a larger market. From £1,550 and 45
 minutes under NO~2~ ≤ 20, +£300 adds 0% and +15 minutes adds
 292%; even with no air condition, the 60-minute market at £1,550
@@ -201,34 +250,57 @@ different places: avoiding the hottest quarter of homes keeps 56% of what £1,35
 45 minutes but 73% of what £1,850 reaches. Of 4,987 LSOAs, 60
 are Pareto-efficient on rent, commute and NO~2~, and 147 once heat is added.
 
+With the decay surface instead of LAEI, LSOAs rank much the same (Spearman 0.83) but their means are
+more compressed: 92% of LSOAs are at or below 25 (LAEI 86%) and
+18% at or below 20 (LAEI 31%). The trade-off keeps its shape: under
+NO~2~ ≤ 20, +15 minutes adds 195% and +£300 adds 0%.
+
 ![Privately renting households reachable, by budget and commute limit; red dot: £1,550 and 45 minutes.](../figures/08_coverage_surface.png){width=100%}
 
-## 4.5 RQ2 under uncertainty
+## 4.6 RQ2 under uncertainty
 
 LAEI's error at a tube has variance 36 (µg/m³)², of which only 13
 is shared between sites, decaying over about 1,743 m; the rest is street-scale detail and tube
-error, which an LSOA mean does not carry. With that field, the commute residuals and the two heat days:
+error, which an LSOA mean does not carry. That field, the commute residuals, the two heat days and the rent error
+below are drawn together.
 
-| Scenario | Nominal LSOAs | Robust (P ≥ 0.8) | Nominal that are robust |
-|---|---|---|---|
-| £1,550, 45 min, NO~2~ ≤ 25 | 802 | 426 | 53% |
-| … and not in the hottest quarter | 484 | 204 | 42% |
-| £1,850, 45 min, NO~2~ ≤ 25 | 1,205 | 485 | 40% |
-| £1,550, 45 min, NO~2~ ≤ 20 | 175 | 12 | 7% |
-| £1,550, 60 min, NO~2~ ≤ 20 | 751 | 99 | 13% |
+**Rent error, measured.** A district's lower quartile has a sampling error of only 2.3%
+(median; 50 lets per district). One-bed rents have moved since the 2025 table
+(+3.8% for London to 2026-08, from −1.1% in
+Westminster to +6.9% in Islington); the
+10 months still to come have varied with s.d. 3.2% London-wide and
+2.5% by borough since 2015. Against 3,465 adverts in
+117 districts, **asking rents sit 14% above the ONS lower quartile** moved
+to 2026, with a district error beyond sampling of 8.6%. Inside a district, LSOA flat prices differ by
+20% and rents move 0.50 as much as prices between districts, so LSOA
+rents differ by about 10%. Together: s.d. 2.8%
+London-wide and **13.4% local**, against the 5% and 5% first assumed (Figure 8).
 
-: LSOAs that qualify in at least 80% of 1,000 draws.
+| Scenario | Nominal LSOAs | Robust, assumed rent error | Robust, measured | … and asking premium |
+|---|---|---|---|---|
+| £1,550, 45 min, NO~2~ ≤ 25 | 802 | 53% | 13% | 2% |
+| … and not in the hottest quarter | 484 | 42% | 12% | 1% |
+| £1,850, 45 min, NO~2~ ≤ 25 | 1,205 | 40% | 34% | 16% |
+| £1,550, 45 min, NO~2~ ≤ 20 | 175 | 7% | 3% | 1% |
+| £1,550, 60 min, NO~2~ ≤ 20 | 751 | 13% | 9% | 1% |
 
-About half of a point-estimate choice set is robust; under a strict cap almost none is, because those LSOAs sit just
-under 20. With one input uncertain at a time, NO~2~ error decides most (with it alone,
-62% of the £1,550 / 45 min / NO~2~ ≤ 25 / cool set survives), rent comes second
-(82%), commute and heat day least (92%,
-92%); doubling the assumed rent error cuts the robust share to
-23%, so that number leans on an assumption. The deterministic
-Pareto set does not survive: of its 60 LSOAs, 1 stays
-non-dominated in half the draws; the probability of being non-dominated, not the frontier, is the useful ranking.
+: Share of the nominal (2025-rent) LSOAs that qualify in at least 80% of 1,000 draws.
 
-## 4.6 RQ3: who lives with more NO~2~, at which scale
+With the measured rent error, **13%** of the £1,550 / 45 min /
+NO~2~ ≤ 25 set is robust, not the 53% the assumption gave; a
+bigger budget buys robustness (34% at £1,850). One input at a time,
+rent now decides most for the NO~2~ ≤ 25 sets (with rent alone 38% of the cool
+set survives, NO~2~ alone 60%), and within rent the local parts
+(58%) rather than the London-wide movement
+(78%); for a strict cap NO~2~ error still decides
+(11%). If the asking premium is real, a £1,550 budget buys almost none of the
+nominal set: the budget should be checked against adverts in the shortlisted districts, not against the ONS table. The
+deterministic Pareto set does not survive either: of its 60 LSOAs,
+1 stays non-dominated in half the draws.
+
+![Rightmove one-bed advert lower quartiles against the ONS table moved to 2026, by postcode district.](../figures/10_adverts_vs_ons.png){width=50%}
+
+## 4.7 RQ3: who lives with more NO~2~, at which scale
 
 Distance from the centre dominates (Spearman −0.88). OLS explains 84% of the variance, but
 its residuals are clustered (Moran's I 0.79; robust LM error 449, lag 141),
@@ -241,18 +313,22 @@ not significant): area means include the busy roads that dear central areas cont
 
 **Unit of analysis.** A first version compared LSOA and MSOA spatial-error models with a borough OLS, each in its own
 standard deviations, so the unit, the model and the scaling all changed at once. With the same two models at every
-unit and all coefficients in LSOA standard deviations (Figure 7), LSOAs and MSOAs broadly agree. Boroughs do not: income
+unit and all coefficients in LSOA standard deviations (Figure 9), LSOAs and MSOAs broadly agree. Boroughs do not: income
 deprivation is negative under both models (OLS −1.66, 95% CI
 −3.01 to −0.31; spatial error
 −1.39), and the renting coefficients grow several-fold. Leaving out any one
 borough never changes a borough-level sign (income deprivation stays between −2.1 and
 −1.2). The reversal is a genuine aggregation effect, not an artefact of model or
 scaling (the old scaling had shrunk it to −0.9), but it rests on 33 units with wide intervals:
-it describes how boroughs differ, not neighbourhoods.
+it describes how boroughs differ, not neighbourhoods. With the decay surface as the outcome, private renting
+(+0.66), minority share (+0.23) and rent keep their
+signs; income deprivation stays near zero (−0.03), and social renting becomes positive
+(+0.29): social housing is more often beside main roads, which the decay surface
+resolves.
 
 ![Spatial-error coefficients across exposure measures (left); both models at three units, in LSOA s.d., 95% CI (right).](../figures/05_scale_coefficients.png){width=100%}
 
-## 4.7 Summer heat and tree canopy
+## 4.8 Summer heat and tree canopy
 
 Landsat surface temperature on two clear 2022 heatwave afternoons, sampled at homes, against GLA's 2024 canopy: ten
 more percentage points of canopy within 250 m of homes go with a change of **−1.1 °C** in surface
@@ -264,7 +340,7 @@ and the GLA heat risk class mixes exposure with social vulnerability, so it cann
 
 ![Land surface temperature on 18 July 2022 (Landsat 9) and tree canopy 2024.](../figures/06_lst_canopy.png){width=88%}
 
-## 4.8 Where should the next monitors go?
+## 4.9 Where should the next monitors go?
 
 Section 4.3 showed the sample sets the level; choosing new sites is then a facility-location problem. Treating the
 tubes as candidate sites with real measurements, a greedy p-median choice (minimising each home's distance in feature
@@ -272,7 +348,7 @@ space to its nearest site) cuts the home-weighted error at the remaining tubes f
 6.15 to 5.49 µg/m³ with
 ten sites, where ten random sites give 6.29, ten roadside sites
 6.39 and the ten most polluted sites
-7.06 (Figure 8). Greedy siting reduces error but barely moves the level
+7.06 (Figure 11). Greedy siting reduces error but barely moves the level
 (32% above 25 with twenty sites): siting and re-weighting fix different
 parts of the problem.
 
@@ -281,10 +357,12 @@ parts of the problem.
 # 5 Limitations
 
 LAEI is a dispersion model whose traffic inputs also feed the LUR. Tubes are passive samplers (roughly ±20% for an
-annual mean) and mostly kerbside even on minor roads, so "home-weighted" corrects distance to a main road, not set-back
-from the kerb; LAEI's verification may have used some of them. Four Westminster monitors have no site type; eleven
-were typed from borough reports. OS Open UPRN includes non-residential points. Rents are postcode-district statistics;
-rent error is assumed. The commute omits buses to stations, uses one destination, and its errors are drawn independently
+annual mean) and mostly kerbside; the decay model addresses set-back, but address points sit inside buildings, distances
+are to centrelines, there is no street-canyon or wind term, and minor-road flows are cell totals spread evenly. LAEI's
+verification may have used some tubes. Four Westminster monitors have no site type; eleven
+were typed from borough reports. OS Open UPRN includes non-residential points. Rents are postcode-district statistics; the rent error rests on one advert snapshot (which over-represents
+slow-letting flats), overlapping growth windows since 2015, and sale prices of all flats as a proxy for rent variation
+inside a district. The commute omits buses to stations, uses one destination, and its errors are drawn independently
 per LSOA. Coverage counts renting households, not vacancies. Heat is two afternoons of surface temperature. All equity
 results are ecological: they describe areas, not individuals.
 
@@ -293,18 +371,20 @@ results are ecological: they describe areas, not individuals.
 Four methodological points carry beyond London. **Validation design changes the ranking of methods**: spatial folds are
 the honest test for a map. **Validation on a preferentially sampled network cannot detect a level error**: the training
 sample alone moved the share of households above a threshold four-fold while cross-validated error stood still, and an
-independent, re-weighted test set was needed to see it, and then to correct my own first reading. **Decisions should
-be judged on their robustness**: half a choice set and almost all of a Pareto frontier change under errors measured in
-the project itself. **The unit of analysis matters more than the exposure measure**, and only a like-for-like
+independent test set, and then a model of distance to every road, were needed to see it and to correct my own first
+reading; the calibration slope, not only the error, showed which model's spread to trust. **Decisions should be judged
+on their robustness, with errors measured rather than assumed**: an assumed rent error made half a choice set look
+robust; measured, an eighth is. **The unit of analysis matters more than the exposure measure**, and only a like-for-like
 comparison shows that the change is the unit's.
 
 Substantively, in 2022 London cleaner air near Canary Wharf is bought with time, not money; private renters and
 ethnic-minority residents live in modestly more polluted areas than centrality predicts; and heat, which follows
 canopy, falls on the smaller budgets and on income-deprived areas.
 
-Next steps: a façade-height or residential-sited test set to settle the level at homes; a second destination and a
-bus-aware commute; rent uncertainty from listing data; more heat days and evening overpasses; and a zoning experiment
-(random regions of equal size) to separate the zoning from the scale effect of the MAUP.
+Next steps: residential-façade measurements to pin the level at set-back homes; repeated advert snapshots to separate
+the asking premium from slow-letting flats; a second destination and a bus-aware commute; more heat days and evening
+overpasses; and a zoning experiment (random regions of equal size) to separate the zoning from the scale effect of the
+MAUP.
 
 *Code and data sources: `no2-housing-london` (Python: geopandas, rasterio, scikit-learn, PyKrige, PySAL, SciPy). Every
 number in this report is read from `results/results.json`, written by the notebooks.*

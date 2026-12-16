@@ -1,7 +1,6 @@
 """P2: which neighbourhoods still qualify when the inputs are uncertain?
 
-A Monte Carlo over the four inputs of the choice, each perturbed by an error estimated in this project
-(not by assumption, except rent, which has no error estimate in the open data):
+A Monte Carlo over the four inputs of the choice, each perturbed by an error estimated in this project:
 
   commute   station-based minutes + a residual resampled from the 200 random LSOAs checked against
             direct TfL journeys (week 4: mean +2.8 min slow, MAE 4.0), drawn independently per LSOA.
@@ -13,9 +12,10 @@ A Monte Carlo over the four inputs of the choice, each perturbed by an error est
             tube measurement error, which an LSOA's household mean does not carry, so it is not simulated.
             The field is drawn at LSOA centroids (Cholesky). The error is centred: the tubes' mean
             difference from LAEI is reported, not imposed, because tube bias adjustment is itself uncertain.
-  rent      one-bed lower quartile x exp(common + local): common ~ N(0, 0.05) for London-wide rent
-            movement against the budget by the move date, local ~ N(0, 0.05) for the noise of a postcode-
-            district statistic. Assumed, and varied in the sensitivity runs.
+  rent      measured (rent_error.RentModel): ONS district sampling error, known borough growth to date and
+            a past window's growth for the months to the move (PIPR), district error beyond sampling (adverts)
+            and LSOA-within-district spread (Land Registry flat prices x rent elasticity).
+            The first version assumed 5% London-wide + 5% local; that is kept as rent_sd for comparison.
   heat      one of the two heatwave afternoons, at random, each with its own "hottest quarter" cut.
 
 Output: for each LSOA, the probability that it meets a scenario (budget, commute limit, NO2 cap, heat);
@@ -88,8 +88,10 @@ def table():
 class Draws:
     """Random versions of the four inputs, one LSOA table per draw."""
 
-    def __init__(self, d, cres, L, seed=0, rent_sd=(0.05, 0.05), sources=("commute", "no2", "rent", "heat")):
+    def __init__(self, d, cres, L, seed=0, rent_sd=(0.05, 0.05), sources=("commute", "no2", "rent", "heat"),
+                 rent_model=None):
         self.d, self.cres, self.L, self.rent_sd, self.sources = d, cres, L, rent_sd, set(sources)
+        self.rm = rent_model
         self.rng = np.random.default_rng(seed)
         self.days = [f"lst_{s}" for s in SCENES]
         self.cuts = {c: tradeoff.hot_cut(d.assign(lst=d[c])) for c in self.days}
@@ -100,7 +102,9 @@ class Draws:
         cw = d.cw_min.values + (rng.choice(self.cres, N) if "commute" in src else 0)
         no2 = d.no2_homes.values + (self.L @ rng.standard_normal(N) if "no2" in src else 0)
         rent = d.one_lq.values
-        if "rent" in src:
+        if self.rm is not None:
+            rent = self.rm.draw() if "rent" in src else self.rm.nominal_move()
+        elif "rent" in src:
             rent = rent * np.exp(rng.normal(0, self.rent_sd[0]) + rng.normal(0, self.rent_sd[1], N))
         if "heat" in src:
             day = self.days[rng.integers(2)]
@@ -120,10 +124,11 @@ def qualifies(x, B, T, cap, heat):
     return m
 
 
-def simulate(d, cres, L, scenarios, n=1000, seed=0, rent_sd=(0.05, 0.05), sources=("commute", "no2", "rent", "heat")):
+def simulate(d, cres, L, scenarios, n=1000, seed=0, rent_sd=(0.05, 0.05), sources=("commute", "no2", "rent", "heat"),
+             rent_model=None):
     """scenarios: dict name -> (budget, commute, NO2 cap or None, heat True/False); L from field_factor().
     Returns P(qualify) per LSOA."""
-    g = Draws(d, cres, L, seed, rent_sd, sources)
+    g = Draws(d, cres, L, seed, rent_sd, sources, rent_model)
     hits = {k: np.zeros(len(d)) for k in scenarios}
     for _ in range(n):
         x = g.draw()
@@ -132,9 +137,9 @@ def simulate(d, cres, L, scenarios, n=1000, seed=0, rent_sd=(0.05, 0.05), source
     return pd.DataFrame({k: v / n for k, v in hits.items()}, index=d.index)
 
 
-def pareto_probability(d, cres, L, n=200, seed=0, objs=("one_lq", "cw_min", "no2_homes")):
+def pareto_probability(d, cres, L, n=200, seed=0, objs=("one_lq", "cw_min", "no2_homes"), rent_model=None):
     """Share of draws in which each LSOA is non-dominated."""
-    g = Draws(d, cres, L, seed)
+    g = Draws(d, cres, L, seed, rent_model=rent_model)
     hits = np.zeros(len(d))
     for _ in range(n):
         hits += tradeoff.pareto(g.draw(), list(objs)).values

@@ -56,7 +56,11 @@ commands with `PYTHONPATH=src`. The notebooks add `../src` to the path themselve
 | GLA Tree Canopy 2024 | canopy polygons (2 km tiles), rasterised at 10 m | 2024 | 10 m | London Datastore |
 | GLA Climate Risk Maps | heat risk class; Arup modelled summer air temperature 2018–22 | 2024 | LSOA | City Hall ArcGIS |
 | Diffusion tubes | bias-adjusted annual mean NO₂, the boroughs' tubes compiled by the GLA; 1,901 kept (> 50 m from a monitor; 85% roadside) | 2022 | points | London Datastore, "Air Quality Monitoring - Diffusion Tube Results" |
-| LAEI 2022 road traffic | annual average daily flow by vehicle type, major-road links; minor-road vkm per 1 km cell | 2022 | 79,437 links | London Datastore |
+| LAEI 2022 road traffic | annual average daily flow by vehicle type, major-road links; minor-road vkm a year per 1 km cell | 2022 | 79,437 links | London Datastore |
+| OS Open Roads | every road centreline (TQ and TL tiles); minor, local and local-access roads not in LAEI | Oct 2026 | 10,949 km | OS Data Hub |
+| ONS Price Index of Private Rents | one-bed index by borough, monthly | Jan 2015 – Aug 2026 | 32 boroughs + London | ONS |
+| Rightmove one-bed adverts | one snapshot (11 Oct 2026) from the Housing repository; only the postcode-district summary is kept | Oct 2026 | 6,041 adverts, 4,141 with a district | `inputs/rightmove_onebed_district_2026-10-11.csv` |
+| Land Registry Price Paid | standard flat sales in London, for rent variation inside a district | 2023–2025 | 130,887 sales | HM Land Registry |
 
 Notes:
 
@@ -84,6 +88,10 @@ Notes:
       trade-off surface, money vs time, Pareto set (`08_tradeoffs`)
 - [x] P2: Monte Carlo over measured input errors, robust choice sets and Pareto probability; monitor siting as a
       p-median problem tested on the tubes (`09_uncertainty_placement`)
+- [x] Rent error measured, not assumed: ONS sampling error, PIPR borough growth, adverts vs ONS, Land Registry
+      within-district spread; Monte Carlo rerun (`10_rent_error`)
+- [x] NO₂ decay model: distance to every road segment, monotone decay curve fitted to monitors + tubes;
+      set-back test, calibration, exposure at homes, RQ2/RQ3 rerun on the new surface (`11_road_decay`)
 
 ## Main results (numbers: `results/results.json`; text: `report/report.pdf`)
 
@@ -93,12 +101,16 @@ Notes:
 * **Sampling sets the level.** Re-weighting only the training monitors moves the LUR's share of households above
   25 µg/m³ from 7% to 34% while CV error at the monitors stays near 8.2–8.7. Against diffusion tubes re-weighted
   to where homes are, the 80-monitor LUR is as accurate as LAEI, and a LUR trained on monitors + tubes is the most
-  accurate (home-weighted RMSE 5.4 out of sample vs LAEI 6.3) and puts ~25% above 25 (LAEI 15%). The first reading
-  of the LUR's 34% as an error does not survive the independent test.
+  accurate of the buffer models (home-weighted RMSE 5.4 out of sample vs LAEI 6.3).
+* **Distance to every road.** A model fitted on the distance from every road segment finds a short decay (a busy
+  road adds ~6 µg/m³ at 5 m, under 2 at 20 m); it is the most accurate in spatial CV and its spread is calibrated
+  (slope ≈ 1, the buffer LUR's 0.8). It puts 11–18% of households above 25, bracketing LAEI's 15%: the first
+  LUR's 34% was the monitor sample plus kerb levels carried to set-back homes.
 * **Money vs time:** under NO₂ ≤ 20, +£300 adds nothing to the 45-minute market at £1,550; +15 minutes adds 292%;
   below ~20 µg/m³ every budget needs the same commute.
-* **Uncertainty:** about half of a point-estimate choice set is robust (P ≥ 0.8) to the measured errors; strict-cap
-  sets and the deterministic Pareto set are not. NO₂ error matters most, the assumed rent error second.
+* **Uncertainty:** with rent error measured (mostly local, ~13%; asking rents ~14% above the ONS lower quartile),
+  only ~13% of the £1,550 / 45 min / NO₂ ≤ 25 set is robust (P ≥ 0.8), 34% at £1,850; the assumed 5% + 5% had
+  given about half. Rent error now decides most for NO₂ ≤ 25 sets; NO₂ error for strict caps.
 * **MAUP:** with model and units fixed, LSOA and MSOA agree; at borough level income deprivation turns negative
   (−1.7, 95% CI −3.0 to −0.3), in both models and with any one borough left out.
 * **Heat:** +10 pp canopy within 250 m ≈ −1.1 °C surface; heat falls on smaller budgets and income-deprived areas.
@@ -112,10 +124,12 @@ src/no2h/        fetch.py (downloads), exposure.py (NO₂ at four scales), featu
                  features), models.py (six methods, random and spatial CV), commute.py,
                  rents.py, choice.py (RQ2), equity.py (RQ3, MAUP), heat.py (extension 2),
                  tubes.py, sampling.py (P1 sampling bias), tradeoff.py (P1 Pareto / surface),
-                 uncertainty.py, placement.py (P2), results.py (results file), paths.py
-notebooks/       01_data … 06_heat_canopy, 07_sampling_bias, 08_tradeoffs, 09_uncertainty_placement
+                 uncertainty.py, placement.py (P2), rent_error.py (measured rent error),
+                 decay.py (road-distance decay model), results.py (results file), paths.py
+notebooks/       01_data … 06_heat_canopy, 07_sampling_bias, 08_tradeoffs, 09_uncertainty_placement,
+                 10_rent_error, 11_road_decay
 results/         results.json: every number the report quotes
-inputs/          small tracked inputs (station commute times)
+inputs/          small tracked inputs (station commute times, site types, advert summary)
 figures/         saved figures
 report/          report.src.md (text with placeholders), build.py, report.md / report.pdf (generated)
 ```
