@@ -1,6 +1,8 @@
 """Build the report from results/results.json, so every number in it comes from a notebook run.
 
-    python report/build.py          # writes report/report.md and report/report.pdf
+    python report/build.py          # writes report/report.md + .pdf and report/summary.md + .pdf
+
+`summary.src.md` is the two-page research summary built the same way.
 
 `report.src.md` holds the text; a placeholder `{{section.key.subkey:fmt}}` is replaced by that value from the
 results file, formatted with Python's format spec (e.g. `.1f`, `.0%`, `,.0f`, `+.2f`). A placeholder with no
@@ -56,11 +58,14 @@ def render(src, r):
 
 def main():
     r = json.loads(RESULTS.read_text())
-    md = render((HERE / "report.src.md").read_text(), r)
-    (HERE / "report.md").write_text(md)
-    subprocess.run(["pandoc", "report.md", "-o", "report.pdf", "--pdf-engine=xelatex", "--resource-path=."],
-                   cwd=HERE, check=True)
-    print("wrote report.md and report.pdf")
+    for name in ("report", "summary"):
+        src = HERE / f"{name}.src.md"
+        if not src.exists():
+            continue
+        (HERE / f"{name}.md").write_text(render(src.read_text(), r))
+        subprocess.run(["pandoc", f"{name}.md", "-o", f"{name}.pdf", "--pdf-engine=xelatex", "--resource-path=."],
+                       cwd=HERE, check=True)
+        print(f"wrote {name}.md and {name}.pdf")
 
 
 if __name__ == "__main__":
