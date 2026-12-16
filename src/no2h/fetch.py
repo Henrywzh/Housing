@@ -200,6 +200,12 @@ def monitoring():
     g.loc[lt.str.contains("traffic|kerb|road"), "site_type"] = "roadside"
     g.loc[lt.str.contains("background"), "site_type"] = "background"
     g.loc[lt.str.contains("industrial"), "site_type"] = "industrial"
+    # DEFRA's metadata has no type for some London Air sites; the boroughs' annual status
+    # reports do (inputs/site_types_manual.csv, with the source of each)
+    from .paths import ROOT
+    man = pd.read_csv(ROOT / "inputs" / "site_types_manual.csv").set_index("code").site_type
+    hit = g.code.isin(man.index) & (g.site_type == "unknown")
+    g.loc[hit, "site_type"] = g.loc[hit, "code"].map(man)
     g[["code", "site_name", "network", "provider", "location_type", "site_type", "no2", "capture", "kept", "geometry"]] \
         .to_file(SITES, driver="GPKG")
     print(f"  {len(g)} London NO2 sites in 2022, {g.kept.sum()} with >= {MIN_CAPTURE:.0%} capture")

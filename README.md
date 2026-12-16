@@ -38,7 +38,7 @@ commands with `PYTHONPATH=src`. The notebooks add `../src` to the path themselve
 | Data | What | Year | Unit | Source |
 |---|---|---|---|---|
 | LAEI 2022 concentrations | modelled annual mean NO₂ | 2022 (file V1, Nov 2025) | 20 m grid | London Datastore |
-| Monitoring sites | annual mean NO₂, data capture | 2022 | 94 London sites, 80 with ≥ 75% capture | DEFRA openair: AURN and locally managed networks (incl. London Air / LAQN) |
+| Monitoring sites | annual mean NO₂, data capture | 2022 | 94 London sites, 80 with ≥ 75% capture (46 roadside, 24 background, 6 industrial, 4 unknown) | DEFRA openair: AURN and locally managed networks (incl. London Air / LAQN) |
 | LSOA 2021 boundaries | full resolution, clipped to the coastline | 2021 | 4,994 LSOAs | ONS Open Geography Portal |
 | OA → LSOA → MSOA → borough lookup | | 2021 | 1,002 MSOAs, 33 boroughs | ONS Open Geography Portal |
 | Census 2021 | population (TS001), tenure (TS054), ethnic group (TS021) | 2021 | LSOA | Nomis |
@@ -54,10 +54,11 @@ Notes:
 
 * The London Air API (api.erg.ic.ac.uk) is the primary source for LAQN data but did not respond
   in December 2026; DEFRA republishes the same London Air sites with annual statistics.
-* LAEI was revised in May 2026 (construction, industrial and cooking emissions). Check whether the
-  concentration files on the Datastore have a newer version than V1 before the final run.
-* 13 London Air sites have no site type in DEFRA's metadata; fill them from the London Air site
-  pages (`notebooks/01_data.ipynb` lists them).
+* 15 London Air sites have no site type in DEFRA's metadata. 11 are filled from the boroughs' annual
+  status reports (`inputs/site_types_manual.csv`, source per site); 4 Westminster sites (GV1, GV2,
+  WMB, WMC) remain unknown. London Air's own site pages and API did not respond in December 2026.
+* The LAEI 2022 concentration files (V1, last modified 17 Dec 2025) are current: the May 2026
+  revision changed emissions (construction, industrial, cooking), not the concentration grids.
 
 ## Progress
 
@@ -69,7 +70,7 @@ Notes:
 - [x] Week 6: report (`report/report.pdf`, 6 pages; source `report/report.md`)
 
 First result (week 1): LAEI's 20 m cell against the 80 monitors, 2022: MAE 5.5 µg/m³,
-bias −0.9. Background sites MAE 2.9; roadside sites MAE 7.4 with LAEI 2.9 µg/m³ low on average.
+bias −0.9. Background sites MAE 3.0; roadside sites MAE 7.0 with LAEI 2.7 µg/m³ low on average.
 Not an independent test (LAEI was checked against these monitors), but it already shows the
 roadside / background gap that RQ1 is about.
 
@@ -85,7 +86,7 @@ barely moves (7.8 → 8.3) and matches LAEI's own agreement with the monitors (7
 (≈ 0.1–0.25): street-scale effects at roadside monitors. LUR residuals show no spatial
 autocorrelation (Moran's I ≈ 0), so regression kriging adds nothing. Mapped to homes, the LUR
 ranks like LAEI (Spearman 0.70; 0.79 across LSOAs) but puts 34% of households above 25 µg/m³
-against LAEI's 15%: half the monitors are roadside (preferential sampling), which
+against LAEI's 15%: 46 of the 80 monitors are roadside (preferential sampling), which
 cross-validation on the monitors cannot reveal. RQ2–RQ3 therefore use LAEI for exposure.
 
 Week 4 (RQ2): in 2022 London NO₂ rises with rent (LSOA Spearman 0.83), even at equal commute

@@ -19,7 +19,7 @@ air, whether that answer depends on the spatial scale at which exposure is measu
 with more nitrogen dioxide. Using only open data (the GLA's LAEI 2022 20 m NO~2~ model, 80 monitoring
 sites, 5.3 million address points, ONS 2025 rents, Census 2021 and the 2025 Indices of Deprivation), I
 find: (1) a land-use regression trained on the monitors validates as well as the official model, yet
-puts more than twice as many households above 25 µg/m³, because half the monitors are roadside;
+puts more than twice as many households above 25 µg/m³, because most monitors are roadside;
 random cross-validation hides a large loss of accuracy for proximity-based methods that spatial
 cross-validation reveals; (2) in 2022 London, NO~2~ *rises* with rent, so cleaner air is bought with
 commute time, not money; (3) holding centrality and spatial dependence constant, areas with more
@@ -110,7 +110,7 @@ ranked by where people live rather than by the area mean (Figure 2).
 Methods that use only *where the monitors are* look acceptable under random folds and degrade under
 spatial ones; methods that use *what surrounds a place* barely move (Figure 3). The land-use regression
 reaches the official model's agreement with the monitors, but with R² of only 0.14–0.23: roadside
-monitors (39 of 80) vary at a street scale that open features cannot see, and every method, LAEI
+monitors (46 of 80) vary at a street scale that open features cannot see, and every method, LAEI
 included, errs most there. Its residuals show no spatial autocorrelation (Moran's I ≈ 0), which is
 why kriging them adds nothing.
 
@@ -166,7 +166,7 @@ Changing the **unit of analysis** moves them a lot: across the 33 boroughs, inco
 # 5 Limitations
 
 LAEI is a dispersion model, smoothed at 20 m, and its traffic inputs also feed the land-use regression,
-so the two are not independent. Thirteen monitors lack a site type in DEFRA's metadata. OS Open UPRN
+so the two are not independent. Four Westminster monitors have no site type in any source that could be reached; eleven others were typed from borough reports. OS Open UPRN
 includes non-residential points; household weights correct totals per output area, not positions
 within it. Rents are a sample of lets at postcode-district level, coarser than LSOAs. The commute omits
 buses to stations and uses one destination. All equity results are ecological: they describe areas,
