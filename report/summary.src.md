@@ -68,9 +68,9 @@ draws ({{rent_error.scenarios.b1550_t45_25.robust_pct_assumed:.0f}}% under the a
 {{decay.mc.b1550_45_no2_25.decay.pct:.0f}}% and {{decay.mc.b1850_45_no2_25.decay.pct:.0f}}%. The deterministic Pareto set does
 not survive ({{uncertainty.pareto_det_robust}} of {{uncertainty.pareto_det}} LSOAs stay non-dominated in half the draws).
 In a retrospective monitoring-site selection experiment framed as a p-median problem, ten tubes chosen to cover
-homes' conditions cut the home-weighted prediction RMSE at the remaining tubes from
-{{uncertainty.placement.none_0.tube_home_rmse:.2f}} to {{uncertainty.placement.greedy_10.tube_home_rmse:.2f}} µg/m³ (10.7%);
-random, roadside and worst-first siting do not.
+homes' conditions cut the home-weighted prediction RMSE on a fixed held-out set of tubes by
+{{placement_fixed.spatial.greedy_10.red:.1f}}% on average ({{placement_fixed.spatial.greedy_10.red_p5:.0f}}–{{placement_fixed.spatial.greedy_10.red_p95:.0f}}%
+across {{placement_fixed.n_splits}} spatial splits) and beat random, roadside and worst-first siting in every split.
 
 **5. Who lives with more NO~2~ depends on the size of the units.** In spatial error models (GMM, PySAL), areas with more
 private renters and ethnic-minority residents have modestly higher NO~2~ at equal centrality. Income deprivation's

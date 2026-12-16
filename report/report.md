@@ -374,10 +374,16 @@ Section 4.3 showed the sample sets the level; choosing new sites is then a facil
 tubes as candidate sites with real measurements, a greedy p-median choice (minimising each home's distance in feature
 space to its nearest site) cuts the home-weighted RMSE at the tubes not added from
 6.15 to 5.49 µg/m³ with
-ten sites (a retrospective experiment: tubes re-weighted to homes' distance to a main road; each strategy is scored on
-the tubes it did not add, so the test sets differ slightly between strategies), where ten random sites give 6.29, ten roadside sites
+ten sites (a retrospective experiment: tubes re-weighted to homes' distance to a main road, each strategy scored on
+the tubes it did not add), where ten random sites give 6.29, ten roadside sites
 6.39 and the ten most polluted sites
-7.06 (Figure 12). Greedy siting reduces error but barely moves the level
+7.06 (Figure 12). Because those test sets differ slightly between strategies, the comparison was repeated on
+20 spatial splits that fix one held-out set of tubes for every strategy (half of 20 tube
+clusters; candidates only from the rest): ten greedy sites cut the home-weighted RMSE by
+9.8% on average (90% of splits 4% to
+18%), improve it in 100% of splits and
+beat random, roadside and worst-first siting in every split; random splits give 9.8%.
+Greedy siting reduces error but barely moves the level
 (32% above 25 with twenty sites): siting and re-weighting fix different
 parts of the problem.
 

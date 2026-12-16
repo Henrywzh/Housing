@@ -374,10 +374,16 @@ Section 4.3 showed the sample sets the level; choosing new sites is then a facil
 tubes as candidate sites with real measurements, a greedy p-median choice (minimising each home's distance in feature
 space to its nearest site) cuts the home-weighted RMSE at the tubes not added from
 {{uncertainty.placement.none_0.tube_home_rmse:.2f}} to {{uncertainty.placement.greedy_10.tube_home_rmse:.2f}} µg/m³ with
-ten sites (a retrospective experiment: tubes re-weighted to homes' distance to a main road; each strategy is scored on
-the tubes it did not add, so the test sets differ slightly between strategies), where ten random sites give {{uncertainty.placement.random_10.tube_home_rmse:.2f}}, ten roadside sites
+ten sites (a retrospective experiment: tubes re-weighted to homes' distance to a main road, each strategy scored on
+the tubes it did not add), where ten random sites give {{uncertainty.placement.random_10.tube_home_rmse:.2f}}, ten roadside sites
 {{uncertainty.placement.roadside_10.tube_home_rmse:.2f}} and the ten most polluted sites
-{{uncertainty.placement.worst_10.tube_home_rmse:.2f}} (Figure 12). Greedy siting reduces error but barely moves the level
+{{uncertainty.placement.worst_10.tube_home_rmse:.2f}} (Figure 12). Because those test sets differ slightly between strategies, the comparison was repeated on
+{{placement_fixed.n_splits}} spatial splits that fix one held-out set of tubes for every strategy (half of 20 tube
+clusters; candidates only from the rest): ten greedy sites cut the home-weighted RMSE by
+{{placement_fixed.spatial.greedy_10.red:.1f}}% on average (90% of splits {{placement_fixed.spatial.greedy_10.red_p5:.0f}}% to
+{{placement_fixed.spatial.greedy_10.red_p95:.0f}}%), improve it in {{placement_fixed.spatial.greedy_10.improved:.0f}}% of splits and
+beat random, roadside and worst-first siting in every split; random splits give {{placement_fixed.random.greedy_10.red:.1f}}%.
+Greedy siting reduces error but barely moves the level
 ({{uncertainty.placement.greedy_20.above_25:.0%}} above 25 with twenty sites): siting and re-weighting fix different
 parts of the problem.
 
