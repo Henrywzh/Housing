@@ -296,6 +296,8 @@ details.fold .note{margin-top:4px;font-size:11px;line-height:1.5;color:var(--mut
   header h1{font-size:15px}
   header .sub{display:none}
 }
+.crtab tr[data-c]{cursor:pointer}.crtab tr.on td{font-weight:600}
+.crdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
 </style>
 
 <div id="app">
@@ -1368,6 +1370,151 @@ function nearestStation(x, y){
   }
   return best && {s:best, m:Math.round(bd)};
 }
+// ---- Street-level crime around a place: police.uk records, counts only (no rates, ranks or scores) ----
+const CRIME_ZH = {'Violence and sexual offences':'暴力与性犯罪', 'Robbery':'抢劫', 'Possession of weapons':'持有武器',
+  'Burglary':'入室盗窃', 'Vehicle crime':'车辆犯罪', 'Bicycle theft':'自行车盗窃', 'Theft from the person':'人身盗窃（扒窃、抢夺）',
+  'Other theft':'其他盗窃', 'Criminal damage and arson':'毁坏财物与纵火', 'Drugs':'毒品', 'Public order':'扰乱公共秩序',
+  'Anti-social behaviour':'反社会行为', 'Shoplifting':'商店行窃', 'Other crime':'其他'};
+const CRIME_COL = ['#c2402a', '#e0612f', '#8e1b10', '#2f62a3', '#4f86b5', '#7fb0d6', '#d89a2b', '#e3c06a',
+  '#8a6d4b', '#3e8e5a', '#8b5fb0', '#b49ad1', '#9aa3ab', '#c4cbd1'];
+const CR = {meta:null, tiles:new Map(), x:null, y:null, R:400, cat:-1, show:true, el:null, data:null};
+async function crimeMeta(){
+  if (!CR.meta) CR.meta = await fetch('data/crime/meta.json').then(r => r.ok ? r.json() : null).catch(() => null);
+  return CR.meta;
+}
+async function crimeTile(k){
+  if (!CR.tiles.has(k)) CR.tiles.set(k, fetch(`data/crime/${k}.json`).then(r => r.ok ? r.json() : null).catch(() => null));
+  return CR.tiles.get(k);
+}
+async function crimeNear(x, y, R){
+  const M = await crimeMeta(); if (!M) return null;
+  const kx = 111320 * Math.cos(y * Math.PI / 180), ky = 110540, have = new Set(M.tiles), keys = [];
+  for (let i = Math.floor((x - R / kx - M.lon0) / M.dlon); i <= Math.floor((x + R / kx - M.lon0) / M.dlon); i++)
+    for (let j = Math.floor((y - R / ky - M.lat0) / M.dlat); j <= Math.floor((y + R / ky - M.lat0) / M.dlat); j++)
+      if (have.has(i + '_' + j)) keys.push(i + '_' + j);
+  const tiles = await Promise.all(keys.map(crimeTile));
+  const nM = M.months.length, nC = M.cats.length, pts = [];
+  for (const t of tiles){
+    if (!t) continue;
+    const keep = new Map();
+    t.p.forEach(([lo, la, s], i) => {
+      const px = lo / 1e5, py = la / 1e5, dm = Math.hypot((px - x) * kx, (py - y) * ky);
+      if (dm <= R) { const p = {x:px, y:py, s:t.s[s], m:Math.round(dm), mc:new Int32Array(nM * nC), n:0}; keep.set(i, p); pts.push(p); }
+    });
+    const r = t.r;
+    for (let k = 0; k < r.length; k += 4){ const p = keep.get(r[k]); if (p){ p.mc[r[k + 1] * nC + r[k + 2]] += r[k + 3]; p.n += r[k + 3]; } }
+  }
+  return {M, pts};
+}
+function crimeCircle(x, y, R){
+  const pts = [], d = 180 / Math.PI / 6378137;
+  for (let i = 0; i <= 64; i++){ const a = i / 64 * 2 * Math.PI; pts.push([x + R * Math.cos(a) * d / Math.cos(y * Math.PI / 180), y + R * Math.sin(a) * d]); }
+  return {type:'Feature', geometry:{type:'LineString', coordinates:pts}, properties:{ring:1}};
+}
+function crimeClear(){
+  CR.x = null; CR.data = null;
+  if (MAP && MAP.getSource('crime')) MAP.getSource('crime').setData({type:'FeatureCollection', features:[]});
+}
+function crimeMap(){
+  if (!MAP || !MAP.getSource('crime')) return;
+  if (!CR.data || !CR.show){ MAP.getSource('crime').setData({type:'FeatureCollection', features:CR.x == null ? [] : [crimeCircle(CR.x, CR.y, CR.R)]}); return; }
+  const {M, pts} = CR.data, nC = M.cats.length, nM = M.months.length, f = [crimeCircle(CR.x, CR.y, CR.R)];
+  for (const p of pts){
+    const byC = new Array(nC).fill(0);
+    for (let m = 0; m < nM; m++) for (let c = 0; c < nC; c++) byC[c] += p.mc[m * nC + c];
+    const n = CR.cat < 0 ? p.n : byC[CR.cat]; if (!n) continue;
+    const top = CR.cat < 0 ? byC.indexOf(Math.max(...byC)) : CR.cat;
+    f.push({type:'Feature', geometry:{type:'Point', coordinates:[p.x, p.y]},
+      properties:{n, col:CRIME_COL[top], s:p.s, m:p.m,
+        top:byC.map((v, c) => [v, c]).filter(a => a[0]).sort((a, b) => b[0] - a[0]).slice(0, 4)
+          .map(([v, c]) => (CRIME_ZH[M.cats[c]] || M.cats[c]) + ' ' + v).join('<br>')}});
+  }
+  MAP.getSource('crime').setData({type:'FeatureCollection', features:f});
+}
+function crimeChart(series, hi, months){
+  const W = 360, H = 120, pad = 22, n = series.length, bw = (W - pad) / n, mx = Math.max(1, ...series);
+  let s = `<svg viewBox="0 0 ${W} ${H + 16}" width="100%" role="img" aria-label="每月犯罪数" style="display:block">`;
+  for (const t of [0.5, 1]) s += `<line x1="${pad}" x2="${W}" y1="${H - t * H * 0.92}" y2="${H - t * H * 0.92}" stroke="var(--rule)" stroke-width="0.6"/>`
+    + `<text x="${pad - 3}" y="${H - t * H * 0.92 + 3}" font-size="8.5" text-anchor="end" fill="var(--muted)">${Math.round(t * mx)}</text>`;
+  series.forEach((v, i) => {
+    const h = v / mx * H * 0.92, x = pad + i * bw;
+    s += `<rect x="${x + 0.6}" y="${H - h}" width="${bw - 1.2}" height="${h}" fill="${hi ? '#c9d1d8' : '#6a7884'}"><title>${months[i]}：${v}</title></rect>`;
+    if (hi){ const g = hi[i] / mx * H * 0.92; s += `<rect x="${x + 0.6}" y="${H - g}" width="${bw - 1.2}" height="${g}" fill="${hi.col}"><title>${months[i]}：${hi[i]}</title></rect>`; }
+    if (months[i].endsWith('-01') || i === 0) s += `<text x="${x}" y="${H + 12}" font-size="8.5" fill="var(--muted)">${months[i].slice(0, 4)}${i === 0 && !months[i].endsWith('-01') ? '.' + +months[i].slice(5) : ''}</text>`;
+  });
+  return s + '</svg>';
+}
+function crimeRender(){
+  const box = CR.el; if (!box || !box.isConnected) return;
+  const seg = `<div class="seg" style="margin:4px 0 8px">${[200, 400, 800].map(r => `<button data-r="${r}" aria-pressed="${CR.R === r}">${r} 米</button>`).join('')}
+    <label style="margin-left:10px;font-size:12px"><input type="checkbox" class="crShow"${CR.show ? ' checked' : ''}> 地图上显示点位</label></div>`;
+  if (!CR.data){ box.innerHTML = seg + '<p class="caveat">犯罪数据加载中…</p>'; crimeWire(); return; }
+  const {M, pts} = CR.data, nC = M.cats.length, nM = M.months.length;
+  const byM = new Array(nM).fill(0), byC = new Array(nC).fill(0), byMC = Array.from({length:nC}, () => new Array(nM).fill(0));
+  for (const p of pts) for (let m = 0; m < nM; m++) for (let c = 0; c < nC; c++){ const v = p.mc[m * nC + c]; if (v){ byM[m] += v; byC[c] += v; byMC[c][m] += v; } }
+  const tot = byM.reduce((a, b) => a + b, 0);
+  if (!tot){ box.innerHTML = seg + `<p class="caveat">${CR.R} 米内 ${nM} 个月没有记录。</p>`; crimeWire(); crimeMap(); return; }
+  const last = a => a.slice(-12).reduce((p, q) => p + q, 0), prev = a => a.slice(-24, -12).reduce((p, q) => p + q, 0);
+  const chg = (a, b) => b ? ((a / b - 1) * 100).toFixed(0).replace(/^(?!-)/, '+') + '%' : '—';
+  const rows = byC.map((v, c) => [v, c]).filter(a => a[0]).sort((a, b) => b[0] - a[0]);
+  const hi = CR.cat >= 0 ? Object.assign(byMC[CR.cat].slice(), {col:CRIME_COL[CR.cat]}) : null;
+  const near = pts.filter(p => p.n).sort((a, b) => b.n - a.n).slice(0, 6);
+  box.innerHTML = seg + `<dl class="kv">
+      <dt>${nM} 个月合计</dt><dd><b>${tot.toLocaleString()}</b> 条 · 每月约 ${(tot / nM).toFixed(0)} 条 · 分布在 ${pts.filter(p => p.n).length} 个位置点</dd>
+      <dt>最近 12 个月</dt><dd>${last(byM).toLocaleString()} 条<span class="na"> · 比之前 12 个月 ${chg(last(byM), prev(byM))}</span></dd>
+    </dl>
+    <div style="font-size:11.5px;color:var(--muted);margin:2px 0">每月记录数${CR.cat >= 0 ? ' · 彩色 = ' + (CRIME_ZH[M.cats[CR.cat]] || M.cats[CR.cat]) : ''}（${M.months[0]} 至 ${M.months[nM - 1]}）</div>
+    ${crimeChart(byM, hi, M.months)}
+    <table class="ptab crtab"><thead><tr><th>类型 · 点一行看它的走势和点位</th><th class="n">${nM} 月</th><th class="n">近 12 月</th><th class="n">变化</th></tr></thead><tbody>
+      ${rows.map(([v, c]) => `<tr data-c="${c}"${CR.cat === c ? ' class="on"' : ''}><td><i class="crdot" style="background:${CRIME_COL[c]}"></i>${CRIME_ZH[M.cats[c]] || M.cats[c]}</td>
+        <td class="n">${v.toLocaleString()} <span class="na">${(v / tot * 100).toFixed(0)}%</span></td><td class="n">${last(byMC[c])}</td><td class="n">${chg(last(byMC[c]), prev(byMC[c]))}</td></tr>`).join('')}
+    </tbody></table>
+    <div style="font-size:11.5px;color:var(--muted);margin:8px 0 2px">记录最多的位置点</div>
+    <table class="ptab">${near.map(p => `<tr><td>${String(p.s || '（无名）').replace(/</g, '&lt;')}</td><td class="n">${p.m} 米</td><td class="n">${p.n} 条</td></tr>`).join('')}</table>
+    <p class="caveat">data.police.uk 的逐条记录（伦敦警察厅 + 伦敦金融城警察），只到<b>月份</b>，没有日期和时间。位置是警方匿名化后的"位置点"：
+      每条记录被挪到最近的一个固定点（街道中点、车站、公园、商场），一个点至少覆盖 8 个邮寄地址，所以"On or near X Street"已经是公开数据里最精确的位置，
+      不是案发门牌。车站、超市、商业街的点会汇集周围很多记录；商店行窃基本发生在商店里。这里只列原始计数，不折算成率，也不打分。</p>`;
+  crimeWire(); crimeMap();
+}
+function crimeWire(){
+  const box = CR.el; if (!box) return;
+  box.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { CR.R = +b.dataset.r; crimeLoad(); });
+  const cb = box.querySelector('.crShow'); if (cb) cb.onchange = () => { CR.show = cb.checked; crimeMap(); };
+  box.querySelectorAll('tr[data-c]').forEach(t => t.onclick = () => { const c = +t.dataset.c; CR.cat = CR.cat === c ? -1 : c; crimeRender(); });
+}
+async function crimeLoad(){
+  const x = CR.x, y = CR.y, R = CR.R; CR.data = null; crimeRender();
+  const d = await crimeNear(x, y, R);
+  if (CR.x !== x || CR.y !== y || CR.R !== R) return;
+  if (!d){ if (CR.el) CR.el.innerHTML = '<p class="caveat">犯罪数据没能加载。</p>'; return; }
+  CR.data = d; crimeRender();
+}
+function crimeMount(el, x, y){
+  if (x == null || y == null) return;
+  const sect = document.createElement('div'); sect.className = 'sect'; sect.textContent = '周边犯罪 · 逐条记录（police.uk）';
+  const box = document.createElement('div'); box.className = 'crbox';
+  const link = el.querySelector(':scope > a[target="_blank"]');
+  if (link) { el.insertBefore(sect, link); el.insertBefore(box, link); } else { el.append(sect, box); }
+  Object.assign(CR, {x, y, el:box, cat:-1});
+  crimeLoad();
+}
+function selectPoint(ll){
+  SEL = null; RSEL = null;
+  const el = $('#detail');
+  MAP.getSource('ring').setData(ringFC(null));
+  MAP.getSource('amen').setData(amenFC({x:ll.lng, y:ll.lat}));
+  el.hidden = false; $('#app').classList.add('with-detail'); requestAnimationFrame(() => MAP.resize()); el.scrollTop = 0;
+  el.innerHTML = `<button class="close" aria-label="关闭">&times;</button><h2>地图上的位置</h2>
+    <div class="where">${ll.lat.toFixed(5)}, ${ll.lng.toFixed(5)} · 右键（或双指长按）地图任意位置可以换一个点</div>`;
+  crimeMount(el, ll.lng, ll.lat);
+  el.querySelector('.close').onclick = () => {
+    el.hidden = true; $('#app').classList.remove('with-detail');
+    MAP.getSource('amen').setData(amenFC(null)); crimeClear();
+    requestAnimationFrame(() => MAP.resize()); draw();
+  };
+  draw();
+}
+
 function selectDev(d){
   if (!d) return;
   SEL = null;
@@ -1423,10 +1570,11 @@ function selectDev(d){
       : '；位置按页面上的邮编定位，精度到邮编（几十米）'}。${(d.plots || []).length ? ' 绿色 = £550k 预算以内。' : ''}
       中位成交是车站周边所有公寓（新旧混合）的 Land Registry 成交价，
       一房和两房混在一起，所以"起价比中位"只是量级参考。${ns && ns.m > 1200 ? ` 这个盘不在任何 Zone 1–6 车站的步行范围内：地图只收了 Zone 1–6 的车站，最近的一个在 ${(ns.m / 1000).toFixed(1)} 公里外，上面的车站数据只能当参考。` : ''}</p>`;
+  crimeMount(el, d.lon, d.lat);
   el.querySelector('.close').onclick = () => {
     el.hidden = true;
     $('#app').classList.remove('with-detail');
-    MAP.getSource('ring').setData(ringFC(null));
+    MAP.getSource('ring').setData(ringFC(null)); crimeClear();
     MAP.getSource('amen').setData(amenFC(null));
     requestAnimationFrame(() => MAP.resize());
     draw();
@@ -1600,10 +1748,11 @@ function selectRent(d){
     <dl class="kv"><dt>Studio</dt><dd>${sum(aSt)}</dd><dt>1 房</dt><dd>${sum(aOne)}</dd></dl>
     <p class="caveat">Rightmove ${RENT.checked} 的挂牌快照，之后可能已经租出。房源按坐标和楼名归到楼盘，少数可能是隔壁的楼，点开挂牌核对。
       面积以挂牌写的为准，很多挂牌没写。BTR 一般没有中介费、可以直接找运营方；业主出租的同楼盘价格差别更大。</p>`;
+  crimeMount(el, d.x, d.y);
   el.querySelector('.close').onclick = () => {
     el.hidden = true; RSEL = null;
     $('#app').classList.remove('with-detail');
-    MAP.getSource('ring').setData(ringFC(null));
+    MAP.getSource('ring').setData(ringFC(null)); crimeClear();
     MAP.getSource('amen').setData(amenFC(null));
     requestAnimationFrame(() => MAP.resize());
     draw();
@@ -1619,7 +1768,7 @@ function setView(v){
   const d = $('#detail');
   if (!d.hidden){ d.hidden = true; $('#app').classList.remove('with-detail'); requestAnimationFrame(() => MAP.resize()); }
   RSEL = null; SEL = null;
-  MAP.getSource('ring').setData(ringFC(null));
+  MAP.getSource('ring').setData(ringFC(null)); crimeClear();
   MAP.getSource('amen').setData(amenFC(null));
   const rent = VIEW === 'rent';
   for (const id of ['scheme-ring', 'scheme-dot', 'listing-dot', 'listing-count'])
@@ -1835,7 +1984,7 @@ function selectGroup(g){
   d.hidden = false;
   $('#app').classList.add('with-detail');
   requestAnimationFrame(() => MAP.resize());
-  MAP.getSource('ring').setData(ringFC(null));
+  MAP.getSource('ring').setData(ringFC(null)); crimeClear();
   MAP.getSource('amen').setData(amenFC(null));
   d.scrollTop = 0;
   const dev = SHORT.developments[g.dev] || {};
@@ -1982,10 +2131,11 @@ function selectScheme(x){
     ${warn.map(w => `<p class="caveat">⚠ ${w}</p>`).join('')}
     <p class="caveat">${x.p ? '上面「开发项目」是整个项目的数字；这一节和下面的周边、通勤是项目里最大的一栋楼（一个邮编）的。' : ''}邮编 = 一栋楼或一个小区，这是 Price Paid 里成交之间唯一不变的地址单位。二手 = 该邮编首批新房开卖之后的非新房成交。
       这里只有已登记成交，没有挂牌价——挂牌那半边要手工收集，见「在售房源」。</p>`;
+  crimeMount(d, x.x, x.y);
   d.querySelector('.close').onclick = () => {
     d.hidden = true;
     $('#app').classList.remove('with-detail');
-    MAP.getSource('ring').setData(ringFC(null));
+    MAP.getSource('ring').setData(ringFC(null)); crimeClear();
     MAP.getSource('amen').setData(amenFC(null));
     requestAnimationFrame(() => MAP.resize());
     draw();
@@ -2046,10 +2196,11 @@ function select(s){
       人口分母会让住得少、人流大的地方（Soho 每千居民 16,987 起）看起来极危险，而那些案子几乎与住户无关。
       警方把商铺入室和住宅入室记成同一类，所以「住宅入室」是按住宅数与实体铺面数两个暴露面拟合后拆出来的<b>估算值</b>——
       Bank 站原始每千户 156 起，拆完住宅部分只有 10 起。估算的代价是同构的两个地方会得到同样的拆分，不管实际发生了什么。</p>`;
+  crimeMount(d, s.x, s.y);
   d.querySelector('.close').onclick = () => {
     d.hidden = true; SEL = null;
     $('#app').classList.remove('with-detail');
-    MAP.getSource('ring').setData(ringFC(null));
+    MAP.getSource('ring').setData(ringFC(null)); crimeClear();
     MAP.getSource('amen').setData(amenFC(null));
     requestAnimationFrame(() => MAP.resize());
     draw();
@@ -2729,6 +2880,19 @@ async function boot(){
     MAP.on('click', 'rent-dot', e => selectRent(RENT.devs[e.features[0].properties.i]));
     MAP.on('mouseenter', 'rent-dot', () => MAP.getCanvas().style.cursor = 'pointer');
     MAP.on('mouseleave', 'rent-dot', () => MAP.getCanvas().style.cursor = '');
+
+    // Crime around the selected place: police.uk location points, size = records, colour = commonest type.
+    MAP.addSource('crime', {type:'geojson', data:{type:'FeatureCollection', features:[]}});
+    MAP.addLayer({id:'crime-ring', type:'line', source:'crime', filter:['==', ['get', 'ring'], 1],
+      paint:{'line-color':'#c2402a', 'line-width':1.4, 'line-dasharray':[2, 2], 'line-opacity':0.8}});
+    MAP.addLayer({id:'crime-dot', type:'circle', source:'crime', filter:['has', 'n'],
+      paint:{'circle-radius':['interpolate', ['linear'], ['zoom'], 12, ['+', 2, ['*', 0.5, ['sqrt', ['get', 'n']]]], 16, ['+', 3, ['*', 1.3, ['sqrt', ['get', 'n']]]]],
+             'circle-color':['get', 'col'], 'circle-opacity':0.78, 'circle-stroke-color':'#ffffff', 'circle-stroke-width':0.8}});
+    const cpop = new maplibregl.Popup({closeButton:false, closeOnClick:false, offset:8});
+    MAP.on('mousemove', 'crime-dot', e => { const p = e.features[0].properties;
+      cpop.setLngLat(e.features[0].geometry.coordinates).setHTML(`<div style="font:12px/1.45 Archivo,sans-serif;color:#16202b"><b>${String(p.s || '（无名）').replace(/</g, '&lt;')}</b> · ${p.m} 米<br>${p.n} 条（${CR.data ? CR.data.M.months.length : 36} 个月）<br><span style="color:#6a7884">${p.top}</span></div>`).addTo(MAP); });
+    MAP.on('mouseleave', 'crime-dot', () => cpop.remove());
+    MAP.on('contextmenu', e => selectPoint(e.lngLat));
 
     // Schools, optional: the colour is the school's own 0-1 quality number.
     MAP.addSource('schools', {type:'geojson', data:{type:'FeatureCollection', features:SCH.map((s, i) => ({
