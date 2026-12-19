@@ -1,0 +1,67 @@
+"""Supermarkets for the map: Waitrose and M&S in every format, plus the big chains' full-size stores.
+
+Reads the OSM shops already fetched into data/raw/osm/shops.json and writes
+web/data/grocers.json as [[lat, lon, chain, name], ...].
+
+Tesco Express, Sainsbury's Local and the like are left out: OSM tags them
+shop=convenience, and the map is meant to show where a weekly shop can be done,
+not every corner shop. Waitrose and M&S keep their small formats (Little
+Waitrose, M&S Simply Food) as before.
+"""
+import json
+import pathlib
+
+import pandas as pd
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+RAW = ROOT / "data" / "raw" / "osm" / "shops.json"
+OUT = ROOT / "web" / "data" / "grocers.json"
+
+# (key, substrings matched against brand|name, lower case). Order matters: first match wins.
+CHAINS = [
+    ("W", ("waitrose",)),
+    ("M", ("marks & spencer", "m&s")),
+    ("WF", ("whole foods",)),
+    ("T", ("tesco",)),
+    ("S", ("sainsbury",)),
+    ("A", ("asda",)),
+    ("MO", ("morrisons",)),
+    ("AL", ("aldi",)),
+    ("L", ("lidl",)),
+]
+PREMIUM = {"W", "M", "WF"}
+SMALL = ("express", "local", "petrol", "cafe", "café", "news", "outlet", "closed")
+
+
+def chain_of(lab):
+    for key, subs in CHAINS:
+        if any(s in lab for s in subs):
+            return key
+    return None
+
+
+def main():
+    d = pd.DataFrame(json.loads(RAW.read_text()))
+    rows = []
+    for r in d.itertuples():
+        lab = f"{r.brand or ''}|{r.name or ''}".lower()
+        key = chain_of(lab)
+        if key is None:
+            continue
+        if key in PREMIUM:
+            # An M&S clothing store or cafe is not a food shop.
+            if r.kind not in ("supermarket", "convenience", "department_store", "greengrocer"):
+                continue
+            if any(x in lab for x in ("cafe", "café", "outlet", "closed", "petrol")):
+                continue
+        else:
+            if r.kind != "supermarket" or any(s in lab for s in SMALL):
+                continue
+        rows.append([round(r.lat, 5), round(r.lon, 5), key, r.name or r.brand or ""])
+    OUT.write_text(json.dumps(rows, separators=(",", ":"), ensure_ascii=False))
+    by = pd.Series([r[2] for r in rows]).value_counts().to_dict()
+    print(f"grocers.json: {len(rows)} stores {by}")
+
+
+if __name__ == "__main__":
+    main()

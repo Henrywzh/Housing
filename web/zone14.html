@@ -485,10 +485,8 @@ details.fold .note{margin-top:4px;font-size:11px;line-height:1.5;color:var(--mut
       <label class="chk"><input type="checkbox" id="lyLine" checked> 地铁线路</label>
       <label class="chk"><input type="checkbox" id="lyRail" checked> 国铁火车线</label>
       <label class="chk"><input type="checkbox" id="lyStn" checked> 车站</label>
-      <label class="chk"><input type="checkbox" id="lyPrem" checked> Waitrose / M&amp;S</label>
-      <label class="chk"><input type="checkbox" id="lyMkt"> 所有超市（放大后）</label>
+      <label class="chk"><input type="checkbox" id="lyPrem" checked> 大超市（Waitrose、M&amp;S、Tesco、Sainsbury's 等）</label>
       <label class="chk"><input type="checkbox" id="lyHome" checked> 楼盘与房源</label>
-      <label class="chk"><input type="checkbox" id="lySch"> 中学（颜色 = Ofsted + 成绩）</label>
     </div>
 
     <div class="block buyonly" id="keyBlock">
@@ -612,7 +610,6 @@ details.fold .note{margin-top:4px;font-size:11px;line-height:1.5;color:var(--mut
       <div class="row"><span class="w">便宜</span><input type="range" id="wCheap" min="0" max="3" step="1" value="1" aria-label="便宜权重"></div>
       <div class="row"><span class="w" title="8:40 到 Green Park 的通勤时间">通勤</span><input type="range" id="wConv" min="0" max="3" step="1" value="1" aria-label="通勤权重"></div>
       <div class="row"><span class="w" title="附近新房供给少为好；只在「出租·转手」口径里计入">供给</span><input type="range" id="wSup" min="0" max="3" step="1" value="1" aria-label="供给权重"></div>
-      <div class="row"><span class="w" title="1 公里内最好的小学、3 公里内最好的中学（不含选拔制和宗教学校），按 Ofsted 与考试成绩；只在「出租·转手」口径里计入">学校</span><input type="range" id="wSch" min="0" max="3" step="1" value="1" aria-label="学校权重"></div>
       <div class="row"><span class="w" title="1 公里内的居民职业与行业、2 公里内的就业人口；只在「出租·转手」口径里计入">需求</span><input type="range" id="wDem" min="0" max="3" step="1" value="1" aria-label="需求权重"></div>
     </div>
 
@@ -703,7 +700,7 @@ const $ = s => document.querySelector(s);
 const fmtK = v => v == null ? '—' : '£' + Math.round(v/1000) + 'k';
 const pct = v => Math.round(v*100);
 
-let MAP, S = [], AM = {}, SHORT = null, BREAKS = {}, SEL = null, metric = 'br', ready = false;
+let MAP, S = [], GRO = [], SHORT = null, BREAKS = {}, SEL = null, metric = 'br', ready = false;
 let GP_RANK = () => null, LGROUPS = [], SC = [], PJ = {}, LSOA = null, CMODE = 'single', DEVSEL = null, mode = 'station', RAIL_ON = null, DEV = null, SRC_ON = null;
 // Rent view: developments built since 2016 with studio / one-bed listings to let (data/rentals.json).
 let VIEW = 'buy', RENT = null, RSEL = null, rentSort = 'rent';
@@ -875,62 +872,6 @@ const demScore = o => { if (!o.dm) return null;
 // Over 12% means the price is a part-share or a data slip, not a flat: left blank rather than shown.
 const yieldOf = (o, price) => { const y = (o.dm && o.dm.rent && price) ? 12 * o.dm.rent / price * 100 : null;
   return y != null && y <= 12 ? y : null; };
-/* ---------- schools ----------
-   q is one 0-1 number per school: Ofsted and exam results, each ranked within its phase,
-   averaged (build_schools.py). A place scores on the best primary within 1 km and the best
-   secondary within 3 km, counting only schools that admit by distance in the first place:
-   selective and faith schools are listed but not scored, because living next to one does
-   not get a child a place. */
-let SCH = [];
-const schDist = (y, x, s) => Math.hypot((s.x - x) * Math.cos(51.5 * Math.PI / 180), s.y - y) * 111320;
-const posOf = o => [o.y ?? o.lat, o.x ?? o.lon];
-function schNear(o, R, ph){
-  const [y, x] = posOf(o), out = [];
-  for (const s of SCH){
-    if (s.p !== ph) continue;
-    if (Math.abs(s.y - y) > R / 111320 * 1.05) continue;
-    const m = schDist(y, x, s);
-    if (m <= R) out.push({s, m: Math.round(m)});
-  }
-  return out;
-}
-const schOpen = s => !s.sel && !s.fa;
-function schRaw(o){
-  const best = (R, ph) => { const v = schNear(o, R, ph).filter(r => schOpen(r.s) && r.s.q != null).map(r => r.s.q); return v.length ? Math.max(...v) : null; };
-  const p = best(1000, 'P'), q = best(3000, 'S');
-  const v = [p, q].filter(a => a != null);
-  return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
-}
-function schScoreAll(){
-  if (!SCH.length) return;
-  const all = [...S, ...SC];
-  for (const o of all) if (o._sr === undefined) o._sr = schRaw(o);
-  const rk = percentiles(all.map(o => o._sr));
-  for (const o of all) o.schS = o._sr == null ? null : rk(o._sr);
-}
-const OL = {oeif:'旧评级', rc:'新报告卡', ung:'简检'};
-const olText = s => { if (!s.ol) return '<span class="na">无 Ofsted 评级</span>';
-  const g = {Outstanding:'优秀', Good:'良好', 'Requires improvement':'需改进', Inadequate:'不合格',
-             'remains Outstanding':'维持优秀', 'remains Good':'维持良好', 'Standards maintained':'水平维持',
-             'Improved significantly':'明显进步', 'report card':'新报告卡'}[s.ol] || s.ol;
-  return `${g}<span class="na"> · ${s.od || ''}${s.ok === 'ung' ? ' 简检' : ''}</span>`; };
-const resText = s => s.p === 'P'
-  ? (s.r != null ? `阅读写作数学达标 ${s.r}%<span class="na"> · 三年均 ${s.r2 ?? '—'}%</span>` : '<span class="na">无成绩</span>')
-  : (s.r != null ? `Attainment 8 ${s.r}` : '') + (s.r2 != null ? `<span class="na"> · Progress 8 ${s.r2}（2023/24）</span>` : '') || '<span class="na">无成绩</span>';
-const schTags = s => [s.sel ? '选拔制' : null, s.fa ? s.fa + ' 学校' : null, s.sf ? '含 sixth form' : null].filter(Boolean)
-  .map(t => `<span class="pill z">${t}</span>`).join(' ');
-function schRows(o, R, ph, n){
-  const list = schNear(o, R, ph).sort((a, b) => (b.s.q ?? -1) - (a.s.q ?? -1)).slice(0, n);
-  return list.map(({s, m}) => `<tr><td><a href="https://reports.ofsted.gov.uk/provider/21/${s.u}" target="_blank" rel="noopener">${s.n}</a>
-      <div class="na" style="font-size:11px">${m} 米 · ${olText(s)}</div>
-      <div class="na" style="font-size:11px">${resText(s)} ${schTags(s)}</div></td>
-      <td class="n">${s.q != null ? Math.round(s.q * 100) : '—'}</td></tr>`).join('');
-}
-const schKv = o => { if (!SCH.length) return '';
-  const se = schRows(o, 3000, 'S', 3);
-  return `<table class="ptab"><tr><td class="na">中学 · 3 公里内质量最高的 3 所</td><td class="na n">综合</td></tr>${se || '<tr><td class="na">3 公里内没有中学</td><td></td></tr>'}</table>
-  <p class="caveat" style="margin-top:2px">综合 = Ofsted 与考试成绩各按同类学校排名后取平均（0–100）。Ofsted 自 2024 年 9 月起不再给总评，2025 年 11 月起改用分项报告卡，所以有的学校是旧评级、有的是新报告卡，日期写在后面。
-    <b>招生范围（catchment）没有全国数据</b>：每所学校按自己的招生规则，通常看「最后录取距离」，由各区议会每年单独公布。这里只给直线距离，不代表能入读。</p>`; };
 // Ethnic mix within 1 km: five broad groups as a bar, the detailed ones as rows.
 const ETH_BROAD = [['wh','白人','#8a9ba8'], ['as','亚裔','#c0722a'], ['bk','黑人','#4a7c59'], ['mx','混血','#8a5aa8'], ['ox','其他','#b0624a']];
 const ethKv = o => { const e = o.dm && o.dm.eth; if (!e) return '';
@@ -988,7 +929,6 @@ function score(){
   EMP_RANK = percentiles(S.map(s => best3(s.gp ? s.gp.min : null, s.cw, s.ls)));
   SUP_RANK = percentiles([...S.map(s => s.sup && s.sup.r), ...SC.map(x => x.sup && x.sup.r)]);
   demInit();
-  schScoreAll();
   for (const s of S){
     s.safe  = s.home  == null ? null : 1 - pHome(s.home);
     s.cheap = s.price == null ? null : 1 - pPrice(s.price);
@@ -1141,7 +1081,7 @@ function passesScheme(x){
 
 function composite(s){
   const w = state.w, parts = [[s.safe,w.safe],[s.cheap,w.cheap],[s.conv,w.conv]];
-  if (state.phase === 'let') parts.push([s.supS, w.sup], [s.demS, w.dem], [s.schS, w.sch]);
+  if (state.phase === 'let') parts.push([s.supS, w.sup], [s.demS, w.dem]);
   let n = 0, d = 0;
   for (const [v,k] of parts) if (v != null && k > 0){ n += v*k; d += k; }
   return d ? Math.max(0, n/d - nuPen(s)) : null;
@@ -1180,18 +1120,6 @@ function ringFC(s){
   return {type:'FeatureCollection', features:[
     {type:'Feature', geometry:{type:'LineString', coordinates:pts}, properties:{}}]};
 }
-function amenFC(s){
-  if (!s) return {type:'FeatureCollection', features:[]};
-  const out = [], dy = 0.0072, dx = 0.0115;   // ~800 m at this latitude
-  for (const [kind, rows] of Object.entries(AM))
-    for (const p of rows){
-      if (Math.abs(p[0]-s.y) > dy || Math.abs(p[1]-s.x) > dx) continue;
-      out.push({type:'Feature', geometry:{type:'Point', coordinates:[p[1], p[0]]},
-                properties:{k:kind, prem:p.length > 3 ? 1 : 0, name:p[3] || p[2]}});
-    }
-  return {type:'FeatureCollection', features:out};
-}
-
 // Thirty-two listings sit on fifteen points, because Price Paid knows streets and
 // not blocks and several listings share a street. One marker per point, carrying
 // how many are on it, beats scattering them at coordinates nobody measured.
@@ -1286,14 +1214,17 @@ function stationIcon(metro, sel, px = 44){
   g.strokeStyle = fg; g.lineWidth = px * 0.05; g.beginPath(); g.moveTo(c - px * 0.17, c + px * 0.28); g.lineTo(c - px * 0.09, c + px * 0.15); g.moveTo(c + px * 0.17, c + px * 0.28); g.lineTo(c + px * 0.09, c + px * 0.15); g.stroke();
   return cv;
 }
+const GRO_CHAIN = {W:['Waitrose', '#2c6f52', 'W'], M:['M&S', '#111111', 'M&S'], WF:['Whole Foods', '#00674b', 'WF'],
+  T:['Tesco', '#00539f', 'T'], S:["Sainsbury's", '#f06c00', 'S'], A:['Asda', '#5f9e1c', 'A'], MO:['Morrisons', '#00563f', 'Mo'],
+  AL:['Aldi', '#1b2f6e', 'Al'], L:['Lidl', '#0050aa', 'L']};
 function groceryIcon(kind, px = 40){
   const cv = document.createElement('canvas'); cv.width = cv.height = px;
-  const g = cv.getContext('2d'), c = px / 2, col = kind === 'M' ? '#111111' : kind === 'W' ? '#2c6f52' : '#6a8f7c';
+  const [, col, txt] = GRO_CHAIN[kind] || ['', '#6a8f7c', '超'], g = cv.getContext('2d'), c = px / 2;
   g.beginPath(); g.moveTo(c - px * 0.3, c - px * 0.14); g.lineTo(c + px * 0.3, c - px * 0.14); g.lineTo(c + px * 0.26, c + px * 0.38); g.lineTo(c - px * 0.26, c + px * 0.38); g.closePath();
   g.fillStyle = col; g.fill(); g.lineWidth = px * 0.07; g.strokeStyle = '#ffffff'; g.stroke();
   g.beginPath(); g.arc(c, c - px * 0.14, px * 0.15, Math.PI, 0); g.lineWidth = px * 0.07; g.strokeStyle = col; g.stroke();
-  g.fillStyle = '#ffffff'; g.font = `700 ${px * (kind === 'M' ? 0.26 : 0.34)}px Archivo, "Helvetica Neue", Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText(kind === 'M' ? 'M&S' : kind === 'W' ? 'W' : '超', c, c + px * 0.14);
+  g.fillStyle = kind === 'L' ? '#ffe500' : '#ffffff'; g.font = `700 ${px * (txt.length > 2 ? 0.26 : txt.length > 1 ? 0.28 : 0.34)}px Archivo, "Helvetica Neue", Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(txt, c, c + px * 0.14);
   return cv;
 }
 const imgData = cv => cv.getContext('2d').getImageData(0, 0, cv.width, cv.height);
@@ -1533,14 +1464,13 @@ function selectPoint(ll){
   SEL = null; RSEL = null;
   const el = $('#detail');
   MAP.getSource('ring').setData(ringFC(null));
-  MAP.getSource('amen').setData(amenFC({x:ll.lng, y:ll.lat}));
   el.hidden = false; $('#app').classList.add('with-detail'); requestAnimationFrame(() => MAP.resize()); el.scrollTop = 0;
   el.innerHTML = `<button class="close" aria-label="关闭">&times;</button><h2>地图上的位置</h2>
     <div class="where">${ll.lat.toFixed(5)}, ${ll.lng.toFixed(5)} · 右键（或双指长按）地图任意位置可以换一个点</div>`;
   crimeMount(el, ll.lng, ll.lat);
   el.querySelector('.close').onclick = () => {
     el.hidden = true; $('#app').classList.remove('with-detail');
-    MAP.getSource('amen').setData(amenFC(null)); crimeClear();
+crimeClear();
     requestAnimationFrame(() => MAP.resize()); draw();
   };
   draw();
@@ -1551,7 +1481,6 @@ function selectDev(d){
   SEL = null;
   MAP.easeTo({center:[d.lon, d.lat], zoom:Math.max(MAP.getZoom(), 14.5), duration:600});
   MAP.getSource('ring').setData(ringFC({x:d.lon, y:d.lat}));
-  MAP.getSource('amen').setData(amenFC({x:d.lon, y:d.lat}));
   const el = $('#detail');
   el.hidden = false;
   $('#app').classList.add('with-detail');
@@ -1575,7 +1504,6 @@ function selectDev(d){
         <div style="margin-top:4px">${routeChips(d.gp.route)}<span class="na" style="font-size:11px"> · 其中步行 ${d.gp.walk} 分 · TfL 工作日 8:40 前到达</span></div></dd>` : ''}
       ${d.cw != null || d.ls != null ? `<dt>到 Canary Wharf / Liverpool St</dt><dd>${d.cw ?? '—'} / ${d.ls ?? '—'} 分钟</dd>` : ''}
       ${nuText(d).length ? `<dt>负面邻居</dt><dd>${nuPills(d)}</dd>` : ''}
-      ${SCH.length ? `<dt>附近学校</dt><dd>${(() => { const a = schNear(d, 3000, 'S').filter(r => schOpen(r.s) && r.s.q != null).sort((p, q) => q.s.q - p.s.q)[0]; return a ? '最好的中学 ' + a.s.n + '（' + a.m + ' 米，综合 ' + Math.round(a.s.q * 100) + '）' : '3 公里内无中学'; })()}</dd>` : ''}
       ${d.dm ? `<dt>附近需求</dt><dd>2 公里内就业 ${d.dm.jb} 千${d.dm.fi != null ? ' · 居民金融业 ' + d.dm.fi + '%' : ''}${d.dm.pr != null ? ' · 管理/专业 ' + d.dm.pr + '%' : ''}${yieldOf(d, d.from) != null ? ' · 毛收益率约 ' + yieldOf(d, d.from).toFixed(1) + '%（按起价）' : ''}</dd>` : ''}
       ${d.sup ? `<dt>附近新房供给</dt><dd>近三年成交 ${d.sup.n3.toLocaleString()} 套${d.sup.r != null ? ' · 占住户 ' + d.sup.r + '%' : ''}${d.sup.pu != null ? ' · 在途 ' + d.sup.pu.toLocaleString() + ' 套已获批' : ''}${d.sup.dv > 1 ? ' · 另有 ' + (d.sup.dv - 1) + ' 个新盘在售' : ''}</dd>` : ''}
       ${Object.keys(byBeds).length ? `<dt>按户型起价</dt><dd>${Object.entries(byBeds)
@@ -1606,7 +1534,6 @@ function selectDev(d){
     el.hidden = true;
     $('#app').classList.remove('with-detail');
     MAP.getSource('ring').setData(ringFC(null)); crimeClear();
-    MAP.getSource('amen').setData(amenFC(null));
     requestAnimationFrame(() => MAP.resize());
     draw();
   };
@@ -1654,15 +1581,10 @@ function grocerName(n){
   if (t.includes('m&s') || t.includes('marks')) return 'M&S';
   return n || '超市';
 }
-function shopFC(kinds){
-  const out = [];
-  for (const p of (AM.shops || [])){
-    const prem = p.length > 3;
-    if (kinds === 'prem' ? !prem : !(p[2] === 'supermarket' && !prem)) continue;
-    out.push({type:'Feature', geometry:{type:'Point', coordinates:[p[1], p[0]]},
-              properties:{name:prem ? grocerName(p[3]) : '超市', icon:!prem ? 'gro-x' : grocerName(p[3]) === 'Waitrose' ? 'gro-w' : grocerName(p[3]) === 'M&S' ? 'gro-m' : 'gro-x'}});
-  }
-  return {type:'FeatureCollection', features:out};
+// Supermarkets from build_grocers.py: [lat, lon, chain, name]. Waitrose / M&S in every format, the other chains' full-size stores only.
+function grocerFC(){
+  return {type:'FeatureCollection', features:GRO.map(([la, lo, k, n]) => ({type:'Feature', geometry:{type:'Point', coordinates:[lo, la]},
+    properties:{name:k === 'W' || k === 'M' || k === 'WF' ? grocerName(n) : (GRO_CHAIN[k] || [n])[0], icon:'gro-' + k}}))};
 }
 
 /* ---------- render ---------- */
@@ -1740,7 +1662,6 @@ function selectRent(d){
   RSEL = d; SEL = null;
   MAP.easeTo({center:[d.x, d.y], zoom:Math.max(MAP.getZoom(), 15), duration:600});
   MAP.getSource('ring').setData(ringFC({x:d.x, y:d.y}));
-  MAP.getSource('amen').setData(amenFC({x:d.x, y:d.y}));
   const el = $('#detail');
   el.hidden = false;
   $('#app').classList.add('with-detail');
@@ -1784,7 +1705,6 @@ function selectRent(d){
     el.hidden = true; RSEL = null;
     $('#app').classList.remove('with-detail');
     MAP.getSource('ring').setData(ringFC(null)); crimeClear();
-    MAP.getSource('amen').setData(amenFC(null));
     requestAnimationFrame(() => MAP.resize());
     draw();
   };
@@ -1800,7 +1720,6 @@ function setView(v){
   if (!d.hidden){ d.hidden = true; $('#app').classList.remove('with-detail'); requestAnimationFrame(() => MAP.resize()); }
   RSEL = null; SEL = null;
   MAP.getSource('ring').setData(ringFC(null)); crimeClear();
-  MAP.getSource('amen').setData(amenFC(null));
   const rent = VIEW === 'rent';
   for (const id of ['scheme-ring', 'scheme-dot', 'listing-dot', 'listing-count'])
     MAP.setLayoutProperty(id, 'visibility', rent ? 'none' : 'visible');
@@ -2016,7 +1935,6 @@ function selectGroup(g){
   $('#app').classList.add('with-detail');
   requestAnimationFrame(() => MAP.resize());
   MAP.getSource('ring').setData(ringFC(null)); crimeClear();
-  MAP.getSource('amen').setData(amenFC(null));
   d.scrollTop = 0;
   const dev = SHORT.developments[g.dev] || {};
   d.innerHTML = `<button class="close" aria-label="关闭">&times;</button>
@@ -2115,7 +2033,6 @@ function selectScheme(x){
   SEL = null;
   MAP.easeTo({center:[x.x, x.y], zoom:Math.max(MAP.getZoom(), 15), duration:600});
   MAP.getSource('ring').setData(ringFC({x:x.x, y:x.y}));
-  MAP.getSource('amen').setData(amenFC({x:x.x, y:x.y}));
   const d = $('#detail');
   d.hidden = false;
   $('#app').classList.add('with-detail');
@@ -2129,7 +2046,7 @@ function selectScheme(x){
   d.innerHTML = `<button class="close" aria-label="关闭">&times;</button>
     <h2>${pjName(x)}</h2>
     <div class="where">${x.st_name} · ${x.pc} · ${x.st} 步行 ${x.d} 米 · Zone ${x.z}${x.gp != null ? ` · 8:40 到 Green Park 约 ${x.gp} 分钟` : ''}</div>
-    <div class="bars">${bar('安全', x.safe)}${bar('便宜', x.cheap)}${bar(BARLAB(), x.conv)}${bar('供给', x.supS)}${bar('需求', x.demS)}${bar('学校', x.schS)}</div>
+    <div class="bars">${bar('安全', x.safe)}${bar('便宜', x.cheap)}${bar(BARLAB(), x.conv)}${bar('供给', x.supS)}${bar('需求', x.demS)}</div>
     ${nuText(x).length ? `<p class="caveat">${nuText(x).map(t => '⚠ 附近有 ' + t).join('；')}。每个扣综合分 10 分（上限 30）。</p>` : ''}
     <div class="sect">到达 · 工作日 8:40</div>${commuteKv(x.gp, x.cw, x.ls, (S.find(q => q.n === x.st) || {}).gp, x.gp != null ? '先步行约 ' + Math.max(1, Math.round(x.d / 80)) + ' 分到 ' + x.st + ' 站（总时间已含），再乘车' : '')}
     ${projKv(x)}
@@ -2146,7 +2063,6 @@ function selectScheme(x){
     </dl>
     <div class="sect">人口构成 · 族裔</div>${ethKv(x)}
     <div class="sect">附近需求 · 谁会租、谁会买</div>${demKv(x, x.price)}
-    <div class="sect">附近学校</div>${schKv(x)}
     <div class="sect">附近供给 · 1 公里</div>${supKv(x)}
     <div class="sect">治安 · 步行 800 米</div>
     <dl class="kv">
@@ -2163,7 +2079,6 @@ function selectScheme(x){
     d.hidden = true;
     $('#app').classList.remove('with-detail');
     MAP.getSource('ring').setData(ringFC(null)); crimeClear();
-    MAP.getSource('amen').setData(amenFC(null));
     requestAnimationFrame(() => MAP.resize());
     draw();
   };
@@ -2175,7 +2090,6 @@ function select(s){
   SEL = s;
   MAP.easeTo({center:[s.x, s.y], zoom:Math.max(MAP.getZoom(), 14), duration:600});
   MAP.getSource('ring').setData(ringFC(s));
-  MAP.getSource('amen').setData(amenFC(s));
   const d = $('#detail');
   const sl = SHORT && Object.entries(SHORT.developments).find(([, v]) => v.station === s.n);
   d.hidden = false;
@@ -2185,7 +2099,7 @@ function select(s){
   d.innerHTML = `<button class="close" aria-label="关闭">&times;</button>
     <h2>${s.n}</h2>
     <div class="where">Zone ${s.z} · ${s.pop.toLocaleString()} 人住在步行 800 米内</div>
-    <div class="bars">${bar('安全', s.safe)}${bar('便宜', s.cheap)}${bar(BARLAB(), s.conv)}${bar('供给', s.supS)}${bar('需求', s.demS)}${bar('学校', s.schS)}</div>
+    <div class="bars">${bar('安全', s.safe)}${bar('便宜', s.cheap)}${bar(BARLAB(), s.conv)}${bar('供给', s.supS)}${bar('需求', s.demS)}</div>
     ${nuText(s).length ? `<p class="caveat">${nuText(s).map(t => '⚠ 车站附近有 ' + t).join('；')}。</p>` : ''}
     <div class="sect">到达 · 工作日 8:40</div>${commuteKv(s.gp ? s.gp.min : null, s.cw ?? null, s.ls ?? null, s.gp)}
     <div class="sect">线路</div>
@@ -2199,7 +2113,6 @@ function select(s){
     </dl>
     <div class="sect">人口构成 · 族裔</div>${ethKv(s)}
     <div class="sect">附近需求 · 谁会租、谁会买</div>${demKv(s, s.price)}
-    <div class="sect">附近学校</div>${schKv(s)}
     <div class="sect">附近供给 · 1 公里</div>${supKv(s)}
     <div class="sect">治安 · 警方 36 个月</div>
     <dl class="kv">
@@ -2220,7 +2133,6 @@ function select(s){
     d.hidden = true; SEL = null;
     $('#app').classList.remove('with-detail');
     MAP.getSource('ring').setData(ringFC(null)); crimeClear();
-    MAP.getSource('amen').setData(amenFC(null));
     requestAnimationFrame(() => MAP.resize());
     draw();
   };
@@ -2379,9 +2291,9 @@ function wire(){
     state.layers = {line:$('#lyLine').checked, rail:$('#lyRail').checked,
                     stn:$('#lyStn').checked,
                     prem:$('#lyPrem').checked,
-                    mkt:$('#lyMkt').checked, home:$('#lyHome').checked, sch:$('#lySch').checked};
+                    home:$('#lyHome').checked};
     state.soon = $('#homeSoon').checked;
-    state.w = {safe:+$('#wSafe').value, cheap:+$('#wCheap').value, conv:+$('#wConv').value, sup:+$('#wSup').value, dem:+$('#wDem').value, sch:+$('#wSch').value};
+    state.w = {safe:+$('#wSafe').value, cheap:+$('#wCheap').value, conv:+$('#wConv').value, sup:+$('#wSup').value, dem:+$('#wDem').value};
     $('#priceV').textContent = state.pmin <= 100 && state.pmax >= 1000 ? '不限'
       : state.pmin <= 100 ? '≤ £' + state.pmax + 'k' : state.pmax >= 1000 ? '≥ £' + state.pmin + 'k'
       : '£' + state.pmin + 'k – £' + state.pmax + 'k';
@@ -2396,9 +2308,7 @@ function wire(){
       for (const [id, on] of [['line-path', state.layers.line], ['line-casing', state.layers.line],
                               ['rail-path', state.layers.rail], ['rail-casing', state.layers.rail],
                               ['grocer-dot', state.layers.prem], ['grocer-label', state.layers.prem],
-                              ['market-dot', state.layers.mkt],
                               ['dev-icon', state.layers.home && VIEW !== 'rent'], ['dev-label', state.layers.home && VIEW !== 'rent'],
-                              ['school-dot', state.layers.sch], ['school-label', state.layers.sch],
                               ['stations-label', state.layers.stn]])
         MAP.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
       $('#railBlock').classList.toggle('off', !state.layers.rail);
@@ -2407,8 +2317,8 @@ function wire(){
     draw();
   };
   for (const id of ['tmax','crime','prem','multi','unk','noNu','op',
-                    'lyLine','lyRail','lyStn','lyPrem','lyMkt','lyHome','lySch','homeSoon','railStn',
-                    'wSafe','wCheap','wConv','wSup','wDem','wSch'])
+                    'lyLine','lyRail','lyStn','lyPrem','lyHome','homeSoon','railStn',
+                    'wSafe','wCheap','wConv','wSup','wDem'])
     $('#' + id).addEventListener('input', () => { sync(); saveFilter(); });
   // The two price handles cannot cross: dragging one past the other pushes it.
   $('#pmin').addEventListener('input', () => {
@@ -2685,19 +2595,18 @@ async function boot(){
   const opt = {cache:'no-cache'};
   const j = p => fetch(p, opt).then(r => r.json());
   note('底图 14.7 MB…');
-  const [buffer, lsoa, bor, stations, amen, breaks, schemes, lines, short, devs, schools, pjs, rentals] =
+  const [buffer, lsoa, bor, stations, gro, breaks, schemes, lines, short, devs, pjs, rentals] =
     await Promise.all([
       fetch('data/london.pmtiles.wasm', opt).then(r => r.arrayBuffer()),
       j('data/lsoa.geojson'), j('data/boroughs.geojson'), j('data/stations.json'),
-      j('data/amenities.json'), j('data/breaks.json'),
+      j('data/grocers.json').catch(() => []), j('data/breaks.json'),
       j('data/schemes.json').catch(() => []),
       j('data/lines.geojson').catch(() => ({type:'FeatureCollection', features:[]})),
       j('data/shortlist.json').catch(() => null),
       j('data/devs.json').catch(() => null),
-      j('data/schools.json').catch(() => []),
       j('data/projects.json').catch(() => []),
       j('data/rentals.json').catch(() => null)]);
-  S = stations; AM = amen; BREAKS = breaks; SHORT = short; DEV = devs; SCH = schools;
+  S = stations; GRO = gro; BREAKS = breaks; SHORT = short; DEV = devs;
   RENT = rentals;
   if (RENT) RENT.devs.forEach((d, i) => {
     d.i = i; d.lat = d.y; d.lon = d.x;
@@ -2794,17 +2703,6 @@ async function boot(){
     MAP.addLayer({id:'ring-line', type:'line', source:'ring',
       paint:{'line-color':'#c2402a', 'line-width':1.6, 'line-dasharray':[3,3]}});
 
-    MAP.addSource('amen', {type:'geojson', data:amenFC(null)});
-    MAP.addLayer({id:'amen-dot', type:'circle', source:'amen',
-      paint:{
-        'circle-radius':['case', ['==', ['get','prem'], 1], 6, 3.4],
-        'circle-color':['match', ['get','k'],
-          'shops', '#1f6f4a', 'parks', '#3e7d34', 'health_edu', '#4a5c8f', 'food', '#8a5a1f',
-          '#666666'],
-        'circle-stroke-color':'#ffffff',
-        'circle-stroke-width':['case', ['==', ['get','prem'], 1], 1.6, 0.5],
-        'circle-opacity':0.9}});
-
     MAP.addSource('stations', {type:'geojson', data:stationFC(S.filter(passes))});
     for (const [k, m, sel] of [['stn-m', true, false], ['stn-r', false, false], ['stn-m-sel', true, true], ['stn-r-sel', false, true]])
       MAP.addImage(k, imgData(stationIcon(m, sel)), {pixelRatio:2});
@@ -2817,23 +2715,19 @@ async function boot(){
               'text-offset':[0, 1.1], 'text-anchor':'top', 'text-allow-overlap':false},
       paint:{'text-color':'#16202b', 'text-halo-color':'#ffffff', 'text-halo-width':1.6}});
 
-    // Waitrose and M&S are on the map because a retailer's own catchment model
-    // put them there -- a second opinion on the area, formed independently.
-    MAP.addSource('grocers', {type:'geojson', data:shopFC('prem')});
-    for (const k of ['W', 'M', 'X']) MAP.addImage('gro-' + k.toLowerCase(), imgData(groceryIcon(k)), {pixelRatio:2});
+    // Big supermarkets only: Waitrose and M&S (a retailer's own catchment model put them there -- a second
+    // opinion on the area), plus where the weekly shop at Tesco, Sainsbury's, Asda, Morrisons, Aldi or Lidl is.
+    // The basemap's own points of interest (cafes, shops, schools...) are off: the map shows supermarkets only.
+    if (MAP.getLayer('pois')) MAP.setLayoutProperty('pois', 'visibility', 'none');
+    MAP.addSource('grocers', {type:'geojson', data:grocerFC()});
+    for (const k of Object.keys(GRO_CHAIN)) MAP.addImage('gro-' + k, imgData(groceryIcon(k)), {pixelRatio:2});
     MAP.addLayer({id:'grocer-dot', type:'symbol', source:'grocers',
       layout:{'icon-image':['get', 'icon'], 'icon-allow-overlap':true, 'icon-ignore-placement':true,
-              'icon-size':['interpolate', ['linear'], ['zoom'], 9, 0.34, 12, 0.5, 15, 0.75]}});
+              'icon-size':['interpolate', ['linear'], ['zoom'], 9, 0.4, 12, 0.62, 15, 1.0]}});
     MAP.addLayer({id:'grocer-label', type:'symbol', source:'grocers', minzoom:13,
       layout:{'text-field':['get','name'], 'text-font':['NotoSansMedium'], 'text-size':10.5,
               'text-offset':[0, 1], 'text-anchor':'top'},
       paint:{'text-color':'#1f5a41', 'text-halo-color':'#ffffff', 'text-halo-width':1.4}});
-
-    MAP.addSource('markets', {type:'geojson', data:shopFC('mkt')});
-    MAP.addLayer({id:'market-dot', type:'circle', source:'markets', minzoom:13,
-      layout:{visibility:'none'},
-      paint:{'circle-radius':3.2, 'circle-color':'#6a8f7c', 'circle-stroke-color':'#ffffff',
-             'circle-stroke-width':0.8, 'circle-opacity':0.9}});
 
     MAP.addSource('schemes', {type:'geojson', data:schemeFC(SC.filter(passesScheme))});
     // a development: the developer's badge, ringed in its resale-outlook colour; one marker per development, visible at every zoom
@@ -2913,29 +2807,11 @@ async function boot(){
     MAP.on('mouseleave', 'crime-dot', () => cpop.remove());
     MAP.on('contextmenu', e => selectPoint(e.lngLat));
 
-    // Schools, optional: the colour is the school's own 0-1 quality number.
-    MAP.addSource('schools', {type:'geojson', data:{type:'FeatureCollection', features:SCH.map((s, i) => [s, i]).filter(([s]) => s.p === 'S').map(([s, i]) => ({
-      type:'Feature', geometry:{type:'Point', coordinates:[s.x, s.y]},
-      properties:{i, n:s.n, q:s.q ?? -1, p:s.p}}))}});
-    MAP.addLayer({id:'school-dot', type:'circle', source:'schools', minzoom:11.5, layout:{visibility:'none'},
-      paint:{'circle-radius':['interpolate', ['linear'], ['zoom'], 11.5, 2.5, 15, 6],
-             'circle-color':['step', ['get','q'], '#9aa3ab', 0, '#c2402a', 0.4, '#d89a2b', 0.6, '#8bb04a', 0.8, '#2f7d4f'],
-             'circle-stroke-color':['case', ['==', ['get','p'], 'S'], '#16202b', '#ffffff'],
-             'circle-stroke-width':['case', ['==', ['get','p'], 'S'], 1.6, 0.8]}});
-    MAP.addLayer({id:'school-label', type:'symbol', source:'schools', minzoom:14, layout:{visibility:'none',
-      'text-field':['get','n'], 'text-font':['NotoSansMedium'], 'text-size':10.5, 'text-offset':[0, 1], 'text-anchor':'top'},
-      paint:{'text-color':'#16202b', 'text-halo-color':'#ffffff', 'text-halo-width':1.4}});
-    MAP.on('click', 'school-dot', e => {
-      const s = SCH[e.features[0].properties.i];
-      new maplibregl.Popup({closeButton:false, maxWidth:'280px'}).setLngLat([s.x, s.y]).setHTML(
-        `<div style="font:12px/1.45 Archivo,sans-serif;color:#16202b"><b>${s.n}</b><br>${s.p === 'P' ? '小学' : '中学'} · ${s.la}${s.np ? ' · ' + s.np + ' 人' : ''}<br>
-         Ofsted：${olText(s)}<br>${resText(s)}<br>${schTags(s)}<br><a href="https://reports.ofsted.gov.uk/provider/21/${s.u}" target="_blank" rel="noopener">Ofsted 报告</a></div>`).addTo(MAP);
-    });
     MAP.on('click', 'stations-dot', e => select(S.find(s => s.n === e.features[0].properties.n)));
     MAP.on('click', 'listing-dot', e => selectGroup(LGROUPS[e.features[0].properties.i]));
     MAP.on('click', 'scheme-dot', e => selectScheme(SC[e.features[0].properties.i]));
     MAP.on('click', 'dev-icon', e => selectDev(DEV.developments[e.features[0].properties.i]));
-    for (const id of ['scheme-dot', 'grocer-dot', 'market-dot', 'school-dot']){
+    for (const id of ['scheme-dot', 'grocer-dot']){
       MAP.on('mouseenter', id, () => MAP.getCanvas().style.cursor = 'pointer');
       MAP.on('mouseleave', id, () => MAP.getCanvas().style.cursor = '');
     }
@@ -2943,19 +2819,15 @@ async function boot(){
       MAP.on('mouseenter', id, () => MAP.getCanvas().style.cursor = 'pointer');
       MAP.on('mouseleave', id, () => MAP.getCanvas().style.cursor = '');
     }
-    for (const id of ['stations-dot', 'amen-dot']){
+    for (const id of ['stations-dot']){
       MAP.on('mouseenter', id, () => MAP.getCanvas().style.cursor = 'pointer');
       MAP.on('mouseleave', id, () => MAP.getCanvas().style.cursor = '');
     }
-    const pop = new maplibregl.Popup({closeButton:false, closeOnClick:false, offset:8});
-    MAP.on('mouseenter', 'amen-dot', e => pop
-      .setLngLat(e.lngLat).setText(e.features[0].properties.name || '').addTo(MAP));
-    MAP.on('mouseleave', 'amen-dot', () => pop.remove());
 
     {
       const im = cv => cv.toDataURL(), key = (src, t) => `<span style="display:inline-flex;align-items:center;gap:4px;margin:0 10px 3px 0;white-space:nowrap"><img alt="" src="${src}" style="width:18px;height:18px">${t}</span>`;
       const ring = `<span style="display:inline-flex;align-items:center;gap:4px;margin:0 10px 3px 0;white-space:nowrap"><span style="display:inline-block;width:18px;height:18px;border-radius:50%;background:#2f9e6b;position:relative"><img alt="" src="${im(badge('berkeley', false, 52))}" style="width:14px;height:14px;position:absolute;left:2px;top:2px"></span>二手新楼项目：开发商徽章 + 外圈</span>`;
-      $('#iconKey').innerHTML = '<b>图标</b><br>' + key(im(stationIcon(true, false)), '地铁 / DLR / 伊丽莎白线') + key(im(stationIcon(false, false)), '国铁') + key(im(groceryIcon('W')), 'Waitrose') + key(im(groceryIcon('M')), 'M&S') + '<br>' + ring
+      $('#iconKey').innerHTML = '<b>图标</b><br>' + key(im(stationIcon(true, false)), '地铁 / DLR / 伊丽莎白线') + key(im(stationIcon(false, false)), '国铁') + '<br>' + Object.keys(GRO_CHAIN).map(k => key(im(groceryIcon(k)), GRO_CHAIN[k][0])).join('') + '<br>' + ring
         + '<span style="display:block;margin-top:2px">徽章大小 = 套数；红色外框 = 有手工收集的挂牌；在售新盘是没有外圈的徽章。</span>';
     }
     ready = true;
