@@ -1588,10 +1588,11 @@ function grocerName(n){
   if (t.includes('m&s') || t.includes('marks')) return 'M&S';
   return n || '超市';
 }
-// Supermarkets from build_grocers.py: [lat, lon, chain, name]. Waitrose / M&S in every format, the other chains' full-size stores only.
+// Supermarkets from build_grocers.py: [lat, lon, chain, name]. Waitrose, M&S, Co-op, Tesco and Sainsbury's in every format; Asda, Morrisons, Aldi, Lidl full-size only.
 function grocerFC(){
   return {type:'FeatureCollection', features:GRO.map(([la, lo, k, n]) => ({type:'Feature', geometry:{type:'Point', coordinates:[lo, la]},
-    properties:{name:k === 'W' || k === 'M' || k === 'WF' ? grocerName(n) : (GRO_CHAIN[k] || [n])[0], icon:'gro-' + k}}))};
+    properties:{name:k === 'W' || k === 'M' || k === 'WF' ? grocerName(n)
+      : k === 'T' && /express/i.test(n) ? 'Tesco Express' : k === 'S' && /local/i.test(n) ? "Sainsbury's Local" : (GRO_CHAIN[k] || [n])[0], icon:'gro-' + k}}))};
 }
 
 /* ---------- render ---------- */
