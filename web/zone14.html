@@ -282,15 +282,22 @@ details.fold .note{margin-top:4px;font-size:11px;line-height:1.5;color:var(--mut
 
 @media (max-width:1100px){
   #app.with-detail{grid-template-columns:300px minmax(0,1fr)}
-  #detail{position:absolute;grid-row:auto;grid-column:auto;left:12px;right:12px;bottom:12px;
+  /* Floats over the map only (the rail is the first 300px), so the menu stays reachable. */
+  #detail{position:absolute;grid-row:auto;grid-column:auto;left:312px;right:12px;bottom:12px;
     top:auto;max-height:46%;z-index:6;border:1px solid var(--rule);border-radius:9px;
     box-shadow:var(--shadow);padding:13px 14px 16px}
   #legend{display:none}
 }
 @media (max-width:760px){
   #app,#app.with-detail{grid-template-columns:1fr;grid-template-rows:auto 56vh minmax(0,1fr)}
-  #rail{grid-row:3;border-right:0;border-top:1px solid var(--rule)}
-  #controls{max-height:none;flex:0 0 auto}
+  /* Stacked under the map, the whole menu scrolls as one; the result list keeps its own scroll. */
+  #rail{grid-row:3;border-right:0;border-top:1px solid var(--rule);overflow-y:auto;-webkit-overflow-scrolling:touch}
+  #controls{max-height:none;flex:0 0 auto;overflow:visible}
+  #listwrap{flex:0 0 auto;max-height:70vh}
+  /* Stacked: an open detail takes the menu's place under the map; closing it brings the menu back. */
+  #app.with-detail > #detail{position:static;grid-row:3;grid-column:1;max-height:none;min-height:0;overflow-y:auto;
+    left:auto;right:auto;bottom:auto;border:0;border-top:1px solid var(--rule);border-radius:0;box-shadow:none}
+  #app.with-detail > #rail{display:none}
   #mapwrap{grid-row:2}
   #app.trend{grid-template-rows:auto minmax(0,1fr)}
   header h1{font-size:15px}
@@ -485,7 +492,7 @@ details.fold .note{margin-top:4px;font-size:11px;line-height:1.5;color:var(--mut
       <label class="chk"><input type="checkbox" id="lyLine" checked> 地铁线路</label>
       <label class="chk"><input type="checkbox" id="lyRail" checked> 国铁火车线</label>
       <label class="chk"><input type="checkbox" id="lyStn" checked> 车站</label>
-      <label class="chk"><input type="checkbox" id="lyPrem" checked> 大超市（Waitrose、M&amp;S、Tesco、Sainsbury's 等）</label>
+      <label class="chk"><input type="checkbox" id="lyPrem" checked> 大超市（Waitrose、M&amp;S、Tesco、Sainsbury's、Co-op 等）</label>
       <label class="chk"><input type="checkbox" id="lyHome" checked> 楼盘与房源</label>
     </div>
 
@@ -1216,7 +1223,7 @@ function stationIcon(metro, sel, px = 44){
 }
 const GRO_CHAIN = {W:['Waitrose', '#2c6f52', 'W'], M:['M&S', '#111111', 'M&S'], WF:['Whole Foods', '#00674b', 'WF'],
   T:['Tesco', '#00539f', 'T'], S:["Sainsbury's", '#f06c00', 'S'], A:['Asda', '#5f9e1c', 'A'], MO:['Morrisons', '#00563f', 'Mo'],
-  AL:['Aldi', '#1b2f6e', 'Al'], L:['Lidl', '#0050aa', 'L']};
+  AL:['Aldi', '#1b2f6e', 'Al'], L:['Lidl', '#0050aa', 'L'], C:['Co-op', '#00a1d6', 'Co']};
 function groceryIcon(kind, px = 40){
   const cv = document.createElement('canvas'); cv.width = cv.height = px;
   const [, col, txt] = GRO_CHAIN[kind] || ['', '#6a8f7c', '超'], g = cv.getContext('2d'), c = px / 2;

@@ -5,8 +5,8 @@ web/data/grocers.json as [[lat, lon, chain, name], ...].
 
 Tesco Express, Sainsbury's Local and the like are left out: OSM tags them
 shop=convenience, and the map is meant to show where a weekly shop can be done,
-not every corner shop. Waitrose and M&S keep their small formats (Little
-Waitrose, M&S Simply Food) as before.
+not every corner shop. Waitrose, M&S and Co-op keep their small formats (Little
+Waitrose, M&S Simply Food, Co-op Food).
 """
 import json
 import pathlib
@@ -28,8 +28,12 @@ CHAINS = [
     ("MO", ("morrisons",)),
     ("AL", ("aldi",)),
     ("L", ("lidl",)),
+    ("C", ("co-op", "co-operative", "cooperative")),
 ]
 PREMIUM = {"W", "M", "WF"}
+# Co-op: OSM tags its London stores shop=supermarket or shop=convenience more or less at random
+# (same format, same size), so every Co-op food store is kept.
+ALL_FORMATS = PREMIUM | {"C"}
 SMALL = ("express", "local", "petrol", "cafe", "café", "news", "outlet", "closed")
 
 
@@ -48,7 +52,7 @@ def main():
         key = chain_of(lab)
         if key is None:
             continue
-        if key in PREMIUM:
+        if key in ALL_FORMATS:
             # An M&S clothing store or cafe is not a food shop.
             if r.kind not in ("supermarket", "convenience", "department_store", "greengrocer"):
                 continue
