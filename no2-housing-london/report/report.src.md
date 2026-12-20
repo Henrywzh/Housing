@@ -48,7 +48,8 @@ adverts, I find:
 6. **Two extensions test the data themselves.** A pre-registered test on {{wind_canyon.n_tube_months:,}} monthly tube readings
    (2021–2024) with LiDAR street geometry finds the street-canyon signature: more hours downwind raise NO~2~ on open
    roads and lower it in canyons, in every year. And police.uk's location anonymisation moves crime hotspots more than
-   two years of real change on grids finer than about 200 m, while 400 m results are robust.
+   two years of real change on grids finer than about 200 m, while 400 m results are robust. Hot months bring
+   more violence (about {{heat_violence.h1.violence.pct:.0f}}% per °C), though less precisely than a time-series standard error claims.
 
 # 1 Questions
 
@@ -449,6 +450,29 @@ practical rule for the map is to report counts within 200–800 m of a place and
 
 ![Hotspot agreement between the published (snapped) points and relocated records, by grid size (left, centre), and how much snapping concentrates crime (right).](../figures/14_crime_snap_scale.png){width=100%}
 
+## 4.12 Extension: hot months and violent crime, a pre-registered test
+
+Heat is the project's second environmental exposure, and violence is the crime outcome most often linked to it. Again
+the test was committed before it was run (`prereg/15_heat_violence.md`, commit {{heat_violence.prereg_commit}}): London's
+monthly police.uk counts over {{heat_violence.n_months}} months against the month's temperature anomaly (mean daily
+maximum minus the 1991–2020 mean for that calendar month; these months averaged {{heat_violence.anom_mean:+.1f}} °C), with
+calendar-month effects and a trend (H1), and LSOA × month counts with LSOA and year-month fixed effects asking whether
+hotter neighbourhoods by Landsat surface temperature respond more (H2).
+
+A month 1 °C warmer than normal has {{heat_violence.h1.violence.pct:.1f}}% more violence and sexual offences (90% interval
+{{heat_violence.h1.violence.lo90:.1f}}–{{heat_violence.h1.violence.hi90:.1f}}%), {{heat_violence.h1.public_order.pct:.1f}}% more public
+order offences and {{heat_violence.h1.asb.pct:.1f}}% more anti-social behaviour; burglary and vehicle crime do not follow and
+shoplifting falls (Figure 15). The pre-registered falsification test failed, however: next month's anomaly also
+"predicts" this month's violence. An exploratory placebo, refitting the model with the weather of 29 other years, shows
+that the time-series standard error is about three times too small; against that yardstick violence still stands out
+(no placebo year reaches the real estimate), anti-social behaviour is borderline and public order is not clearly
+distinguishable. Hotter neighbourhoods do not clearly respond more: violence's interaction just passes with surface
+temperature ({{heat_violence.h2.violence.pct:+.2f}}% per °C per standard deviation) and vanishes with the GLA's modelled air
+temperature ({{heat_violence.r5.pct:+.2f}}%). Monthly data average heatwaves away; a day-level design would need daily crime
+records, which are not public.
+
+![Monthly violence and temperature anomaly (left); H1 net of season and trend (centre); estimates by crime type (right).](../figures/15_heat_violence.png){width=100%}
+
 # 5 Limitations
 
 LAEI is a dispersion model whose traffic inputs also feed the LUR. Tubes are passive samplers (roughly ±20% for an
@@ -475,7 +499,7 @@ comparison shows that the change is the unit's (a sign change in the spatial err
 negative coefficient in OLS), and only random zonings show that it is the unit's size, not its boundaries. The same holds
 for how points are made: police.uk's anonymisation moves crime hotspots more than two years of real change below about
 200 m, and hardly at all at 400 m. **A hypothesis found by looking should be tested on data it was not found in**: the
-canyon effect, pre-registered and tested within tubes over four years, held; its cross-sectional form did not.
+canyon effect, pre-registered and tested within tubes over four years, held; its cross-sectional form did not. The heat–violence test shows the other side of pre-registration: a falsification check written in advance caught a time-series standard error three times too small.
 
 Substantively, in 2022 London cleaner air near Canary Wharf is bought with time, not money; private renters and
 ethnic-minority residents live in modestly more polluted areas than centrality predicts; and heat, which follows

@@ -95,12 +95,12 @@ calibration of a model's spread mattered as much as its RMSE. When the residuals
 before running it: on 29,589 monthly tube readings with LiDAR street geometry, more hours downwind
 raise NO~2~ on open roads and lower it in street canyons, in each of four years, while the cross-sectional version did not
 hold. A Monte Carlo on police.uk's anonymised crime points showed the same lesson as the zoning experiment: below
-about 200 m the anonymisation moves hotspots more than two years of real change.
+about 200 m the anonymisation moves hotspots more than two years of real change. A second pre-registered test found 2.3% more violence per °C in hotter-than-usual months, and its own falsification check showed the standard error was too optimistic.
 
 **Limits and next steps.** Ecological associations describe areas, not people; one advert snapshot; no canyon term in
 the maps (the effect is real but modest); the years differ (2021–2026), so the choice analysis is a scenario. Next: a street-scale dispersion model of the canyon effect, façade-level measurements, repeated
 advert snapshots, and multilevel models that estimate neighbourhood and borough associations together.
 
 *Methods: spatial cross-validation, lasso land-use regression, random forest, kriging, constrained least squares,
-Monte Carlo with correlated errors, Pareto analysis, p-median siting, spatial econometrics, random zoning, a pre-registered two-way fixed-effects panel with LiDAR (Python:
+Monte Carlo with correlated errors, Pareto analysis, p-median siting, spatial econometrics, random zoning, pre-registered fixed-effects panels (LiDAR, Poisson), placebo tests (Python:
 geopandas, scikit-learn, SciPy, PySAL). Full report and code: `no2-housing-london`.*
