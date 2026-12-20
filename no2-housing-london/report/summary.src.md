@@ -91,12 +91,16 @@ income-deprived areas.
 simply an error, kerbside tubes do not measure homes, and my assumed rent error was far too small. Each time the
 correction came from data the first model had not used (an independent tube test set, then spatial cross-validation
 across monitors and tubes) or a measured error, not from a better score on the same data, and the
-calibration of a model's spread mattered as much as its RMSE.
+calibration of a model's spread mattered as much as its RMSE. When the residuals hinted at a wind effect, I wrote the test down and committed it
+before running it: on {{wind_canyon.n_tube_months:,}} monthly tube readings with LiDAR street geometry, more hours downwind
+raise NO~2~ on open roads and lower it in street canyons, in each of four years, while the cross-sectional version did not
+hold. A Monte Carlo on police.uk's anonymised crime points showed the same lesson as the zoning experiment: below
+about 200 m the anonymisation moves hotspots more than two years of real change.
 
-**Limits and next steps.** Ecological associations describe areas, not people; one advert snapshot; no street-canyon or
-wind term; the years differ (2021–2026), so the choice analysis is a scenario. Next: façade-level measurements, repeated
+**Limits and next steps.** Ecological associations describe areas, not people; one advert snapshot; no canyon term in
+the maps (the effect is real but modest); the years differ (2021–2026), so the choice analysis is a scenario. Next: a street-scale dispersion model of the canyon effect, façade-level measurements, repeated
 advert snapshots, and multilevel models that estimate neighbourhood and borough associations together.
 
 *Methods: spatial cross-validation, lasso land-use regression, random forest, kriging, constrained least squares,
-Monte Carlo with correlated errors, Pareto analysis, p-median siting, spatial econometrics, random zoning (Python:
+Monte Carlo with correlated errors, Pareto analysis, p-median siting, spatial econometrics, random zoning, a pre-registered two-way fixed-effects panel with LiDAR (Python:
 geopandas, scikit-learn, SciPy, PySAL). Full report and code: `no2-housing-london`.*

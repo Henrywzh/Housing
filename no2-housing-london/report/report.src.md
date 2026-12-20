@@ -45,6 +45,10 @@ adverts, I find:
    deprivation changes sign, robustly: the modifiable areal unit problem, not a modelling artefact.
 5. **Summer surface heat follows tree canopy**, weighs most on the smaller budgets and on income-deprived areas, the
    mirror image of NO~2~.
+6. **Two extensions test the data themselves.** A pre-registered test on {{wind_canyon.n_tube_months:,}} monthly tube readings
+   (2021–2024) with LiDAR street geometry finds the street-canyon signature: more hours downwind raise NO~2~ on open
+   roads and lower it in canyons, in every year. And police.uk's location anonymisation moves crime hotspots more than
+   two years of real change on grids finer than about 200 m, while 400 m results are robust.
 
 # 1 Questions
 
@@ -389,11 +393,67 @@ parts of the problem.
 
 ![Adding sites to the 80 monitors: accuracy where people live (left) and the level at homes (right).](../figures/09_placement.png){width=92%}
 
+## 4.10 Extension: wind direction and street canyons, a pre-registered test
+
+The decay model has no wind term. An exploratory look at its 2022 residuals suggested that close to busy roads the
+side of the road relative to the wind matters, with the sign flipping in enclosed streets, as street-canyon physics
+predicts: the wind above the roofs drives a vortex whose near-ground flow carries exhaust to the leeward side. Because
+that split was found by looking, the test was written down and committed before it was run (`prereg/13_wind_canyon.md`,
+commit {{wind_canyon.prereg_commit}}). It uses the boroughs' monthly tube readings for 2021–2024
+({{wind_canyon.n_tubes}} tubes 2–30 m from a road with ≥ 10,000 vehicles a day, {{wind_canyon.n_tube_months:,}} tube-months),
+hourly ERA5 wind, and each street's height-to-width ratio H/W from Environment Agency 1 m LiDAR (surface minus terrain)
+inside OpenStreetMap building footprints. With tube-year and year-month fixed effects, the effect of the share of a
+month's hours a tube spends downwind of its road is identified only from the interaction of its orientation with that
+month's wind, so nothing fixed about the site and nothing common to London that month can explain it.
+
+All four hypotheses were supported by the pre-registered rule (Figure 13). The downwind effect falls with enclosure
+(b1 = {{wind_canyon.tests.H1.estimate:.2f}}, 90% bootstrap interval {{wind_canyon.tests.H1.lo90:.2f}} to {{wind_canyon.tests.H1.hi90:.2f}}).
+On open roads (H/W < 0.3, {{wind_canyon.hw.n_open}} tubes) ten percentage points more hours downwind raise NO~2~ by
+{{wind_canyon.tests.H2.pct_per10pp:.1f}}%; in canyons (H/W ≥ 0.65, {{wind_canyon.hw.n_canyon}} tubes) they lower it by
+{{wind_canyon.tests.H3.pct_per10pp:.1f}}%: the leeward side reads higher. The sign holds in each of the four years
+(b1 from {{wind_canyon.by_year.2021.b1:.2f}} to {{wind_canyon.by_year.2024.b1:.2f}}) and under calendar-month × orientation terms that absorb any
+seasonal side-of-road effect such as sunlight (b1 = {{wind_canyon.robust.R2.b1:.2f}}). The effect is modest (a typical month-to-month
+change in wind moves a canyon tube by about 2%) and it does not carry over to a cross-section: comparing different
+tubes' annual means against LAEI, upwind-side canyon tubes are not higher, so the exploratory cross-sectional reading
+is not reproduced in that form. The within-tube design is the one that rules out site differences, and it supports the
+canyon mechanism; a street-scale dispersion model would be needed to measure it.
+
+![Downwind effect by street height/width, 2021–2024 (left); H1 in each year (centre); street geometry of the sample (right).](../figures/13_wind_canyon.png){width=100%}
+
+## 4.11 Extension: does police.uk's anonymisation move crime hotspots?
+
+The housing map reports street-level crime from data.police.uk, whose coordinates are not where crimes happened: every
+record is moved to the nearest of a master list of anonymous map points, each covering at least eight addresses or none.
+This is a data-generating process of the same kind as zones and monitor sites. The true locations are unknowable, so I
+asked how far conclusions could move under locations consistent with the published data: each of the last twelve
+months' {{crime_snap.n_records_12m:,}} London records was put back at a random address in its snap point's catchment
+(the addresses nearer to that point than to any other; median {{crime_snap.addr_per_point_median:.0f}} per point), and
+hotspots were recomputed {{crime_snap.n_relocations}} times. Two references keep this honest: two relocations compared
+with each other (chance alone), and the snapped hotspots of two years compared with each other (real change).
+
+Scale decides whether snapping matters (Figure 14). Getis-Ord Gi\* hotspots on the published points share
+{{crime_snap.hotspots.all.gi.50.snap_vs_rel:.0%}} of their cells with relocated versions on a 50 m grid,
+{{crime_snap.hotspots.all.gi.100.snap_vs_rel:.0%}} at 100 m, {{crime_snap.hotspots.all.gi.200.snap_vs_rel:.0%}} at 200 m and
+{{crime_snap.hotspots.all.gi.400.snap_vs_rel:.0%}} at 400 m, while two relocations agree on
+{{crime_snap.hotspots.all.gi.50.rel_vs_rel:.0%}}–{{crime_snap.hotspots.all.gi.400.rel_vs_rel:.0%}}: the gap is systematic. Hotspots two
+years apart share {{crime_snap.hotspots.all.gi.50.year_vs_year:.0%}}–{{crime_snap.hotspots.all.gi.400.year_vs_year:.0%}}, so below
+about 200 m the anonymisation moves hotspots more than two years of real change. It mostly shrinks hotspots rather than
+inventing them: at 50 m, {{crime_snap.hotspots.all.gi.50.robust_pct:.0f}}% of the snapped hotspot cells are hot in at least 95% of
+relocations, but about {{crime_snap.hotspots.all.gi.50.hidden:,.0f}} further cells are hot in most relocations and not in the
+published map. The same mechanism manufactures concentration: on a 50 m grid the published points put half of the
+year's crime into {{crime_snap.concentration.all.50.snapped:.1%}} of cells, the relocated records into
+{{crime_snap.concentration.all.50.relocated:.1%}}; at 400 m the two are {{crime_snap.concentration.all.400.snapped:.1%}} and
+{{crime_snap.concentration.all.400.relocated:.1%}}. Limiting catchments to 150 m changes none of this. Relocating to addresses is the
+largest movement the published data allow (street robbery happened in the street), so these are upper bounds; the
+practical rule for the map is to report counts within 200–800 m of a place and never to rank single streets.
+
+![Hotspot agreement between the published (snapped) points and relocated records, by grid size (left, centre), and how much snapping concentrates crime (right).](../figures/14_crime_snap_scale.png){width=100%}
+
 # 5 Limitations
 
 LAEI is a dispersion model whose traffic inputs also feed the LUR. Tubes are passive samplers (roughly ±20% for an
 annual mean) and mostly kerbside; the decay model addresses set-back, but address points sit inside buildings, distances
-are to centrelines, there is no street-canyon or wind term, and minor-road flows are cell totals spread evenly. LAEI's
+are to centrelines, the maps have no street-canyon or wind term (section 4.10 shows the effect is real but modest), and minor-road flows are cell totals spread evenly. The canyon test uses one wind grid point for the whole city and the geometry of the nearest major link; the crime relocation is an upper bound on how far records can move. LAEI's
 verification may have used some tubes. Four Westminster monitors have no site type; eleven
 were typed from borough reports. OS Open UPRN includes non-residential points. Rents are postcode-district statistics; the rent error rests on one advert snapshot (which over-represents
 slow-letting flats), overlapping growth windows since 2015, and sale prices of all flats as a proxy for rent variation
@@ -403,7 +463,7 @@ results are ecological: they describe areas, not individuals.
 
 # 6 Conclusions
 
-Four methodological points carry beyond London. **Validation design changes the ranking of methods**: spatial folds are
+Five methodological points carry beyond London. **Validation design changes the ranking of methods**: spatial folds are
 the honest test for a map. **Validation on a preferentially sampled network cannot detect a level error**: the training
 sample alone moved the share of households above a threshold four-fold while cross-validated error stood still, and an
 independent test set (tubes, for the monitor-only models), and then a model of distance to every road scored by spatial
@@ -412,13 +472,16 @@ reading; the calibration slope, not only the error, showed which model's spread 
 on their robustness, with errors measured rather than assumed**: an assumed rent error made half a choice set look
 robust; measured, an eighth is. **The unit of analysis matters more than the exposure measure**: only a like-for-like
 comparison shows that the change is the unit's (a sign change in the spatial error model, a fourteen-fold stronger
-negative coefficient in OLS), and only random zonings show that it is the unit's size, not its boundaries.
+negative coefficient in OLS), and only random zonings show that it is the unit's size, not its boundaries. The same holds
+for how points are made: police.uk's anonymisation moves crime hotspots more than two years of real change below about
+200 m, and hardly at all at 400 m. **A hypothesis found by looking should be tested on data it was not found in**: the
+canyon effect, pre-registered and tested within tubes over four years, held; its cross-sectional form did not.
 
 Substantively, in 2022 London cleaner air near Canary Wharf is bought with time, not money; private renters and
 ethnic-minority residents live in modestly more polluted areas than centrality predicts; and heat, which follows
 canopy, falls on the smaller budgets and on income-deprived areas.
 
-Next steps: residential-façade measurements to pin the level at set-back homes; repeated advert snapshots to separate
+Next steps: a street-scale dispersion model (or a 2-D advection–diffusion solver) to reproduce the canyon sign flip; residential-façade measurements to pin the level at set-back homes; repeated advert snapshots to separate
 the asking premium from slow-letting flats; a second destination and a bus-aware commute; more heat days and evening
 overpasses; and fixed-effects or multilevel models that estimate the neighbourhood and borough associations together.
 

@@ -61,6 +61,11 @@ commands with `PYTHONPATH=src`. The notebooks add `../src` to the path themselve
 | ONS Price Index of Private Rents | one-bed index by borough, monthly | Jan 2015 – Aug 2026 | 32 boroughs + London | ONS |
 | Rightmove one-bed adverts | one snapshot (11 Oct 2026) from the Housing repository; only the postcode-district summary is kept | Oct 2026 | 6,041 adverts, 4,141 with a district | `inputs/rightmove_onebed_district_2026-10-11.csv` |
 | Land Registry Price Paid | standard flat sales in London, for rent variation inside a district | 2023–2025 | 130,887 sales | HM Land Registry |
+| Diffusion tubes, monthly | the boroughs' monthly raw tube readings, for the canyon test | 2021–2024 | 868 tubes near busy roads, 29,589 tube-months | London Datastore (same dataset, four yearly files) |
+| ERA5 hourly wind | 10 m wind speed and direction at central London | 2021–2024 | one grid point | Open-Meteo archive API |
+| Environment Agency LiDAR | composite 1 m DSM (first return) and DTM, 120 m windows at each tube | latest composite | 1 m | environment.data.gov.uk WCS |
+| OpenStreetMap buildings | footprints near the tubes, from the Geofabrik Greater London extract | Oct 2026 | 16,161 footprints | Geofabrik |
+| police.uk street-level crime | every record, Metropolitan and City of London Police, anonymised to snap points | Aug 2023 – Jul 2026 | 3.41 m records, 60,150 points | data.police.uk bulk archive |
 
 Notes:
 
@@ -94,6 +99,9 @@ Notes:
       set-back test, calibration, exposure at homes, RQ2/RQ3 and the Monte Carlo rerun on the new surface (`11_road_decay`)
 - [x] P3: random-zoning experiment separating scale from zoning in the MAUP (`12_zoning`)
 - [x] Two-page research summary (`report/summary.pdf`)
+- [x] Extension: wind direction × street canyons, **pre-registered** (`prereg/13_wind_canyon.md`, committed before the
+      run), monthly tubes 2021–2024, LiDAR street geometry, two-way fixed effects (`13_wind_canyon`)
+- [x] Extension: does police.uk's location anonymisation move crime hotspots? Monte Carlo relocation to addresses (`14_crime_snap`)
 
 ## Main results (numbers: `results/results.json`; text: `report/report.pdf`)
 
@@ -124,6 +132,13 @@ Notes:
 * **Monitor siting:** in a retrospective experiment, ten greedy p-median sites cut the home-weighted RMSE on a fixed
   held-out set of tubes by 9.8% on average (4–18% across 20 spatial splits) and beat random, roadside and
   worst-first siting in every split.
+* **Street canyons (pre-registered):** with tube-year and year-month fixed effects, 10 pp more hours downwind raise
+  NO₂ by 0.3% on open roads (H/W < 0.3) and lower it by 1.4% in canyons (H/W ≥ 0.65): the leeward side reads higher.
+  All four hypotheses supported; same sign in each of 2021–2024 and with month × orientation terms. The cross-sectional
+  version (annual means vs LAEI) does not reproduce it.
+* **Crime anonymisation:** below about 200 m, police.uk's snap points move Gi* hotspots more than two years of real
+  change (agreement with relocated records 39% at 50 m, 93% at 400 m) and make crime look about five times more
+  concentrated on a 50 m grid; 400 m results are robust.
 
 ## Layout
 
@@ -134,9 +149,11 @@ src/no2h/        fetch.py (downloads), exposure.py (NO₂ at four scales), featu
                  tubes.py, sampling.py (P1 sampling bias), tradeoff.py (P1 Pareto / surface),
                  uncertainty.py, placement.py (P2), rent_error.py (measured rent error),
                  decay.py (road-distance decay model), zoning.py (random zoning, P3),
+                 canyon.py (wind × street canyon test), crime.py (police.uk snap-point Monte Carlo),
                  results.py (results file), paths.py
 notebooks/       01_data … 06_heat_canopy, 07_sampling_bias, 08_tradeoffs, 09_uncertainty_placement,
-                 10_rent_error, 11_road_decay, 12_zoning
+                 10_rent_error, 11_road_decay, 12_zoning, 13_wind_canyon, 14_crime_snap
+prereg/          pre-registration of the canyon test (committed before it was run)
 results/         results.json: every number the report quotes
 inputs/          small tracked inputs (station commute times, site types, advert summary)
 figures/         saved figures
