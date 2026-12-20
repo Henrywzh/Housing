@@ -63,6 +63,7 @@ commands with `PYTHONPATH=src`. The notebooks add `../src` to the path themselve
 | Land Registry Price Paid | standard flat sales in London, for rent variation inside a district | 2023–2025 | 130,887 sales | HM Land Registry |
 | Diffusion tubes, monthly | the boroughs' monthly raw tube readings, for the canyon test | 2021–2024 | 868 tubes near busy roads, 29,589 tube-months | London Datastore (same dataset, four yearly files) |
 | ERA5 hourly wind | 10 m wind speed and direction at central London | 2021–2024 | one grid point | Open-Meteo archive API |
+| ERA5 daily temperature | daily maximum 2 m temperature and precipitation, central London | 1991–2026 | one grid point | Open-Meteo archive API |
 | Environment Agency LiDAR | composite 1 m DSM (first return) and DTM, 120 m windows at each tube | latest composite | 1 m | environment.data.gov.uk WCS |
 | OpenStreetMap buildings | footprints near the tubes, from the Geofabrik Greater London extract | Oct 2026 | 16,161 footprints | Geofabrik |
 | police.uk street-level crime | every record, Metropolitan and City of London Police, anonymised to snap points | Aug 2023 – Jul 2026 | 3.41 m records, 60,150 points | data.police.uk bulk archive |
@@ -102,6 +103,7 @@ Notes:
 - [x] Extension: wind direction × street canyons, **pre-registered** (`prereg/13_wind_canyon.md`, committed before the
       run), monthly tubes 2021–2024, LiDAR street geometry, two-way fixed effects (`13_wind_canyon`)
 - [x] Extension: does police.uk's location anonymisation move crime hotspots? Monte Carlo relocation to addresses (`14_crime_snap`)
+- [x] Extension: hot months and violent crime, **pre-registered** (`prereg/15_heat_violence.md`), monthly London counts, LSOA × month Poisson fixed effects, placebo years (`15_heat_violence`)
 
 ## Main results (numbers: `results/results.json`; text: `report/report.pdf`)
 
@@ -139,6 +141,10 @@ Notes:
 * **Crime anonymisation:** below about 200 m, police.uk's snap points move Gi* hotspots more than two years of real
   change (agreement with relocated records 39% at 50 m, 93% at 400 m) and make crime look about five times more
   concentrated on a 50 m grid; 400 m results are robust.
+* **Heat and violence (pre-registered):** a month 1 °C warmer than normal has 2.3% more violence and sexual offences,
+  more public order and anti-social behaviour, no more burglary or vehicle crime. The falsification test (next month's
+  temperature) failed; placebo years show the time-series s.e. is ~3× too small, but violence still exceeds all 29
+  placebo years. Hotter neighbourhoods do not clearly respond more.
 
 ## Layout
 
@@ -150,10 +156,12 @@ src/no2h/        fetch.py (downloads), exposure.py (NO₂ at four scales), featu
                  uncertainty.py, placement.py (P2), rent_error.py (measured rent error),
                  decay.py (road-distance decay model), zoning.py (random zoning, P3),
                  canyon.py (wind × street canyon test), crime.py (police.uk snap-point Monte Carlo),
+                 heatcrime.py (heat × violence test),
                  results.py (results file), paths.py
 notebooks/       01_data … 06_heat_canopy, 07_sampling_bias, 08_tradeoffs, 09_uncertainty_placement,
-                 10_rent_error, 11_road_decay, 12_zoning, 13_wind_canyon, 14_crime_snap
-prereg/          pre-registration of the canyon test (committed before it was run)
+                 10_rent_error, 11_road_decay, 12_zoning, 13_wind_canyon, 14_crime_snap,
+                 15_heat_violence
+prereg/          pre-registrations of the canyon and heat–violence tests (committed before they were run)
 results/         results.json: every number the report quotes
 inputs/          small tracked inputs (station commute times, site types, advert summary)
 figures/         saved figures
